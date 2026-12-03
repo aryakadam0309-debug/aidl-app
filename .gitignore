@@ -1,0 +1,8 @@
+# Archives
+*.zip
+
+# Office lock files
+.~lock.*#
+
+# Golden test failure output
+aidl_vlab/test/failures/
