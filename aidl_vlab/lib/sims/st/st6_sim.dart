@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// ST-6: Statistical Quality Control & Shewhart Charts
-/// 
-/// Monitor process stability using control charts (X̄, R, p-charts).
+///
+/// Monitor process stability using control charts (XÌ„, R, p-charts).
 /// Detect special cause variation and understand control limits.
 class St6Sim extends StatefulWidget {
   const St6Sim({super.key});
@@ -19,7 +20,7 @@ class _St6SimState extends State<St6Sim> {
   double _processStdDev = 2.0;
   int _sampleSize = 5;
   bool _inControl = true;
-  
+
   final _random = math.Random();
 
   // Control limits
@@ -48,12 +49,14 @@ class _St6SimState extends State<St6Sim> {
 
   void _calculateControlLimits() {
     if (_processData.isEmpty) return;
-    
+
     if (_chartType == 'xbar') {
       _centerLine = _processData.reduce((a, b) => a + b) / _processData.length;
-      final variance = _processData
-          .map((x) => math.pow(x - _centerLine!, 2))
-          .reduce((a, b) => a + b) / _processData.length;
+      final variance =
+          _processData
+              .map((x) => math.pow(x - _centerLine!, 2))
+              .reduce((a, b) => a + b) /
+          _processData.length;
       final stdDev = math.sqrt(variance);
       _ucl = _centerLine! + 3 * stdDev;
       _lcl = _centerLine! - 3 * stdDev;
@@ -62,7 +65,8 @@ class _St6SimState extends State<St6Sim> {
       _centerLine = _processData.reduce((a, b) => a + b) / _processData.length;
       _ucl = _centerLine! * 2.114; // D4 for n=5
       _lcl = 0; // D3 for n=5
-    } else { // p-chart
+    } else {
+      // p-chart
       _centerLine = 0.1; // Assumed proportion defective
       final n = _sampleSize;
       final se = math.sqrt(_centerLine! * (1 - _centerLine!) / n);
@@ -83,7 +87,8 @@ class _St6SimState extends State<St6Sim> {
 
   void _injectShift() {
     setState(() {
-      final sample = _processTarget + 10 + _random.nextGaussian() * _processStdDev;
+      final sample =
+          _processTarget + 10 + _random.nextGaussian() * _processStdDev;
       _processData.add(sample);
       _calculateControlLimits();
     });
@@ -92,10 +97,6 @@ class _St6SimState extends State<St6Sim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ST-6: Quality Control Charts'),
-        backgroundColor: const Color(0xFF1565C0),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -129,7 +130,7 @@ class _St6SimState extends State<St6Sim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'EXPERIMENT ST-6 · QUALITY CONTROL',
+            'EXPERIMENT ST-6 Â· QUALITY CONTROL',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -158,14 +159,18 @@ class _St6SimState extends State<St6Sim> {
       children: [
         const Text(
           'CHART TYPE',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           children: [
             ChoiceChip(
-              label: const Text('X̄ Chart'),
+              label: const Text('XÌ„ Chart'),
               selected: _chartType == 'xbar',
               onSelected: (_) => setState(() {
                 _chartType = 'xbar';
@@ -193,12 +198,19 @@ class _St6SimState extends State<St6Sim> {
         const SizedBox(height: 16),
         const Text(
           'PROCESS CONTROL',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
-            const Text('Process State:', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text(
+              'Process State:',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(width: 12),
             Switch(
               value: _inControl,
@@ -250,7 +262,11 @@ class _St6SimState extends State<St6Sim> {
         children: [
           Text(
             '${_chartType.toUpperCase()} CONTROL CHART',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -280,9 +296,14 @@ class _St6SimState extends State<St6Sim> {
   }
 
   Widget _buildStatistics() {
-    final outOfControl = _processData.where((x) => 
-      x > (_ucl ?? double.infinity) || x < (_lcl ?? double.negativeInfinity)).length;
-    
+    final outOfControl = _processData
+        .where(
+          (x) =>
+              x > (_ucl ?? double.infinity) ||
+              x < (_lcl ?? double.negativeInfinity),
+        )
+        .length;
+
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -292,9 +313,9 @@ class _St6SimState extends State<St6Sim> {
       mainAxisSpacing: 12,
       children: [
         _buildStatCard('Sample Count', '${_processData.length}'),
-        _buildStatCard('Center Line', _centerLine?.toStringAsFixed(2) ?? '—'),
-        _buildStatCard('UCL', _ucl?.toStringAsFixed(2) ?? '—'),
-        _buildStatCard('LCL', _lcl?.toStringAsFixed(2) ?? '—'),
+        _buildStatCard('Center Line', _centerLine?.toStringAsFixed(2) ?? 'â€”'),
+        _buildStatCard('UCL', _ucl?.toStringAsFixed(2) ?? 'â€”'),
+        _buildStatCard('LCL', _lcl?.toStringAsFixed(2) ?? 'â€”'),
         _buildStatCard('Out of Control', '$outOfControl'),
         _buildStatCard('Status', outOfControl == 0 ? 'Stable' : 'Unstable'),
       ],
@@ -336,12 +357,12 @@ class _St6SimState extends State<St6Sim> {
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 SizedBox(height: 8),
-                Text('UCL = μ + 3σ'),
-                Text('CL = μ'),
-                Text('LCL = μ - 3σ'),
+                Text('UCL = Î¼ + 3Ïƒ'),
+                Text('CL = Î¼'),
+                Text('LCL = Î¼ - 3Ïƒ'),
                 SizedBox(height: 8),
                 Text(
-                  'False alarm rate ≈ 0.27% (assuming normality)',
+                  'False alarm rate â‰ˆ 0.27% (assuming normality)',
                   style: TextStyle(fontStyle: FontStyle.italic, fontSize: 12),
                 ),
               ],
@@ -375,9 +396,15 @@ class _St6SimState extends State<St6Sim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: Colors.black54),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
         ],
       ),
     );
@@ -422,17 +449,25 @@ class _ControlChartPainter extends CustomPainter {
     canvas.drawLine(
       Offset(0, clY),
       Offset(size.width, clY),
-      Paint()..color = Colors.green..strokeWidth = 2,
+      Paint()
+        ..color = Colors.green
+        ..strokeWidth = 2,
     );
     canvas.drawLine(
       Offset(0, uclY),
       Offset(size.width, uclY),
-      Paint()..color = Colors.red..strokeWidth = 2..style = PaintingStyle.stroke,
+      Paint()
+        ..color = Colors.red
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
     );
     canvas.drawLine(
       Offset(0, lclY),
       Offset(size.width, lclY),
-      Paint()..color = Colors.red..strokeWidth = 2..style = PaintingStyle.stroke,
+      Paint()
+        ..color = Colors.red
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
     );
 
     // Plot data points
@@ -440,7 +475,7 @@ class _ControlChartPainter extends CustomPainter {
     for (int i = 0; i < data.length; i++) {
       final x = (i + 1) * spacing;
       final y = size.height - ((data[i] - minVal) / range) * size.height;
-      
+
       final outOfControl = data[i] > ucl || data[i] < lcl;
       canvas.drawCircle(
         Offset(x, y),
@@ -450,11 +485,14 @@ class _ControlChartPainter extends CustomPainter {
 
       if (i > 0) {
         final prevX = i * spacing;
-        final prevY = size.height - ((data[i - 1] - minVal) / range) * size.height;
+        final prevY =
+            size.height - ((data[i - 1] - minVal) / range) * size.height;
         canvas.drawLine(
           Offset(prevX, prevY),
           Offset(x, y),
-          Paint()..color = Colors.blue.withOpacity(0.5)..strokeWidth = 1.5,
+          Paint()
+            ..color = Colors.blue.withOpacity(0.5)
+            ..strokeWidth = 1.5,
         );
       }
     }

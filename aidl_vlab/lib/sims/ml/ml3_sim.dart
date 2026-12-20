@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/ml_algorithms.dart';
 
 /// ML-3: K-Means Clustering Simulation
-/// 
+///
 /// Interactive visualization of the K-Means clustering algorithm showing
 /// centroid initialization, cluster assignment, and iterative updates.
 class Ml3Sim extends StatefulWidget {
@@ -16,13 +18,13 @@ class Ml3Sim extends StatefulWidget {
 class _Ml3SimState extends State<Ml3Sim> {
   late List<Point2D> _data;
   late KMeans _kmeans;
-  
+
   int _k = 3;
   String _initMethod = 'random';
   int _currentIteration = 0;
   bool _isAnimating = false;
   Timer? _animationTimer;
-  
+
   final List<Color> _clusterColors = [
     Colors.blue.shade700,
     Colors.red.shade700,
@@ -72,17 +74,19 @@ class _Ml3SimState extends State<Ml3Sim> {
 
   void _startAnimation() {
     if (_isAnimating) return;
-    
+
     // Reset and fit
     _kmeans = KMeans(_k, maxIterations: 50, seed: 123);
     _kmeans.fit(_data, initMethod: _initMethod);
-    
+
     setState(() {
       _isAnimating = true;
       _currentIteration = 0;
     });
 
-    _animationTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+    _animationTimer = Timer.periodic(const Duration(milliseconds: 500), (
+      timer,
+    ) {
       if (_currentIteration >= _kmeans.inertiaHistory.length) {
         timer.cancel();
         setState(() => _isAnimating = false);
@@ -109,102 +113,98 @@ class _Ml3SimState extends State<Ml3Sim> {
   @override
   Widget build(BuildContext context) {
     final showCentroids = _currentIteration > 0;
-    
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ML-3: K-Means Clustering'),
-        backgroundColor: const Color(0xFF388E3C),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Header
+        Container(
           padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFF66BB6A).withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF66BB6A).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'MACHINE LEARNING · ML-3',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF388E3C),
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'K-Means Clustering',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Step through centroid assignment and updates, compare initialization strategies, and inspect clustering quality.',
-                      style: TextStyle(fontSize: 14, color: Colors.black87),
-                    ),
-                  ],
+              Text(
+                'MACHINE LEARNING Â· ML-3',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF388E3C),
+                  letterSpacing: 1.2,
                 ),
               ),
-              const SizedBox(height: 24),
-
-              // Controls
+              const SizedBox(height: 8),
               const Text(
-                'Configuration',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                'K-Means Clustering',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 4),
+              const Text(
+                'Step through centroid assignment and updates, compare initialization strategies, and inspect clustering quality.',
+                style: TextStyle(fontSize: 14, color: Colors.black87),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
 
-              // K clusters slider
-              Row(
-                children: [
-                  const SizedBox(width: 120, child: Text('K clusters:')),
-                  Expanded(
-                    child: Slider(
-                      value: _k.toDouble(),
-                      min: 2,
-                      max: 6,
-                      divisions: 4,
-                      activeColor: const Color(0xFF388E3C),
-                      label: _k.toString(),
-                      onChanged: _isAnimating ? null : (value) {
+        // Controls
+        const Text(
+          'Configuration',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 16),
+
+        // K clusters slider
+        Row(
+          children: [
+            const SizedBox(width: 120, child: Text('K clusters:')),
+            Expanded(
+              child: Slider(
+                value: _k.toDouble(),
+                min: 2,
+                max: 6,
+                divisions: 4,
+                activeColor: const Color(0xFF388E3C),
+                label: _k.toString(),
+                onChanged: _isAnimating
+                    ? null
+                    : (value) {
                         setState(() {
                           _k = value.toInt();
                           _reset();
                         });
                       },
-                    ),
-                  ),
-                  SizedBox(
-                    width: 40,
-                    child: Text(
-                      _k.toString(),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ],
               ),
+            ),
+            SizedBox(
+              width: 40,
+              child: Text(
+                _k.toString(),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+                textAlign: TextAlign.right,
+              ),
+            ),
+          ],
+        ),
 
-              // Initialization method
-              Row(
+        // Initialization method
+        Row(
+          children: [
+            const SizedBox(width: 120, child: Text('Initialization:')),
+            Expanded(
+              child: Wrap(
+                spacing: 8,
                 children: [
-                  const SizedBox(width: 120, child: Text('Initialization:')),
-                  Expanded(
-                    child: Wrap(
-                      spacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: const Text('Random'),
-                          selected: _initMethod == 'random',
-                          onSelected: _isAnimating ? null : (selected) {
+                  ChoiceChip(
+                    label: const Text('Random'),
+                    selected: _initMethod == 'random',
+                    onSelected: _isAnimating
+                        ? null
+                        : (selected) {
                             if (selected) {
                               setState(() {
                                 _initMethod = 'random';
@@ -212,15 +212,19 @@ class _Ml3SimState extends State<Ml3Sim> {
                               });
                             }
                           },
-                          selectedColor: const Color(0xFF388E3C),
-                          labelStyle: TextStyle(
-                            color: _initMethod == 'random' ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                        ChoiceChip(
-                          label: const Text('K-Means++'),
-                          selected: _initMethod == 'kmeans++',
-                          onSelected: _isAnimating ? null : (selected) {
+                    selectedColor: const Color(0xFF388E3C),
+                    labelStyle: TextStyle(
+                      color: _initMethod == 'random'
+                          ? Colors.white
+                          : Colors.black87,
+                    ),
+                  ),
+                  ChoiceChip(
+                    label: const Text('K-Means++'),
+                    selected: _initMethod == 'kmeans++',
+                    onSelected: _isAnimating
+                        ? null
+                        : (selected) {
                             if (selected) {
                               setState(() {
                                 _initMethod = 'kmeans++';
@@ -228,254 +232,269 @@ class _Ml3SimState extends State<Ml3Sim> {
                               });
                             }
                           },
-                          selectedColor: const Color(0xFF388E3C),
-                          labelStyle: TextStyle(
-                            color: _initMethod == 'kmeans++' ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                      ],
+                    selectedColor: const Color(0xFF388E3C),
+                    labelStyle: TextStyle(
+                      color: _initMethod == 'kmeans++'
+                          ? Colors.white
+                          : Colors.black87,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
 
-              // Control Buttons
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+        // Control Buttons
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ElevatedButton.icon(
+              onPressed: _isAnimating ? null : _startAnimation,
+              icon: const Icon(Icons.play_arrow, size: 18),
+              label: const Text('Animate'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF388E3C),
+              ),
+            ),
+            ElevatedButton.icon(
+              onPressed: _isAnimating ? _stopAnimation : null,
+              icon: const Icon(Icons.pause, size: 18),
+              label: const Text('Pause'),
+            ),
+            ElevatedButton.icon(
+              onPressed: _isAnimating ? null : _stepAnimation,
+              icon: const Icon(Icons.skip_next, size: 18),
+              label: const Text('Step'),
+            ),
+            ElevatedButton.icon(
+              onPressed: _isAnimating ? null : _runKMeans,
+              icon: const Icon(Icons.fast_forward, size: 18),
+              label: const Text('Run All'),
+            ),
+            ElevatedButton.icon(
+              onPressed: _isAnimating ? null : _reset,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Reset'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Iteration counter
+        if (showCentroids)
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.refresh, color: Colors.blue.shade700, size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  'Iteration: $_currentIteration / ${_kmeans.inertiaHistory.length}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue.shade700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 24),
+
+        // Clustering Visualization
+        const Text(
+          'Clustering Visualization',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          height: 400,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey.shade300),
+          ),
+          child: CustomPaint(
+            painter: KMeansPlotPainter(
+              data: _data,
+              kmeans: _kmeans,
+              currentIteration: _currentIteration,
+              clusterColors: _clusterColors,
+            ),
+            size: const Size(double.infinity, 400),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Legend
+        if (showCentroids) ...[
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            children: List.generate(_k, (i) {
+              return Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  ElevatedButton.icon(
-                    onPressed: _isAnimating ? null : _startAnimation,
-                    icon: const Icon(Icons.play_arrow, size: 18),
-                    label: const Text('Animate'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF388E3C),
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: _clusterColors[i % _clusterColors.length],
+                      shape: BoxShape.circle,
                     ),
                   ),
-                  ElevatedButton.icon(
-                    onPressed: _isAnimating ? _stopAnimation : null,
-                    icon: const Icon(Icons.pause, size: 18),
-                    label: const Text('Pause'),
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: _isAnimating ? null : _stepAnimation,
-                    icon: const Icon(Icons.skip_next, size: 18),
-                    label: const Text('Step'),
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: _isAnimating ? null : _runKMeans,
-                    icon: const Icon(Icons.fast_forward, size: 18),
-                    label: const Text('Run All'),
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: _isAnimating ? null : _reset,
-                    icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Reset'),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Cluster ${i + 1}',
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ],
+              );
+            }),
+          ),
+          const SizedBox(height: 24),
+        ],
+
+        // Inertia Chart
+        if (_kmeans.inertiaHistory.isNotEmpty) ...[
+          const Text(
+            'Inertia Over Iterations',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Inertia measures within-cluster sum of squared distances. Lower is better.',
+            style: TextStyle(fontSize: 13, color: Colors.black54),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 200,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: CustomPaint(
+              painter: InertiaChartPainter(
+                inertiaHistory: _kmeans.inertiaHistory,
+                currentIteration: _currentIteration,
               ),
-              const SizedBox(height: 16),
-
-              // Iteration counter
-              if (showCentroids)
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.refresh, color: Colors.blue.shade700, size: 20),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Iteration: $_currentIteration / ${_kmeans.inertiaHistory.length}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue.shade700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 24),
-
-              // Clustering Visualization
-              const Text(
-                'Clustering Visualization',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                height: 400,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: CustomPaint(
-                  painter: KMeansPlotPainter(
-                    data: _data,
-                    kmeans: _kmeans,
-                    currentIteration: _currentIteration,
-                    clusterColors: _clusterColors,
-                  ),
-                  size: const Size(double.infinity, 400),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Legend
-              if (showCentroids) ...[
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 8,
-                  children: List.generate(_k, (i) {
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: _clusterColors[i % _clusterColors.length],
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text('Cluster ${i + 1}', style: const TextStyle(fontSize: 12)),
-                      ],
-                    );
-                  }),
-                ),
-                const SizedBox(height: 24),
-              ],
-
-              // Inertia Chart
-              if (_kmeans.inertiaHistory.isNotEmpty) ...[
-                const Text(
-                  'Inertia Over Iterations',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Inertia measures within-cluster sum of squared distances. Lower is better.',
-                  style: TextStyle(fontSize: 13, color: Colors.black54),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  height: 200,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: CustomPaint(
-                    painter: InertiaChartPainter(
-                      inertiaHistory: _kmeans.inertiaHistory,
-                      currentIteration: _currentIteration,
-                    ),
-                    size: const Size(double.infinity, 200),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      Column(
-                        children: [
-                          const Text('Initial Inertia', style: TextStyle(fontSize: 12)),
-                          const SizedBox(height: 4),
-                          Text(
-                            _kmeans.inertiaHistory.first.toStringAsFixed(2),
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        children: [
-                          const Text('Final Inertia', style: TextStyle(fontSize: 12)),
-                          const SizedBox(height: 4),
-                          Text(
-                            _kmeans.inertiaHistory.last.toStringAsFixed(2),
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF388E3C)),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        children: [
-                          const Text('Iterations', style: TextStyle(fontSize: 12)),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${_kmeans.inertiaHistory.length}',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ],
-
-              // How It Works
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.blue.shade200),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              size: const Size(double.infinity, 200),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                Column(
                   children: [
-                    Row(
-                      children: [
-                        Icon(Icons.lightbulb_outline, color: Colors.blue.shade700),
-                        const SizedBox(width: 8),
-                        Text(
-                          'How K-Means Works',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.blue.shade700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
                     const Text(
-                      '1. Initialize K centroids (randomly or with K-Means++)\n'
-                      '2. Assign each point to its nearest centroid\n'
-                      '3. Update centroids to the mean of assigned points\n'
-                      '4. Repeat steps 2-3 until convergence',
-                      style: TextStyle(fontSize: 14, height: 1.5),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      '💡 Initialization Methods:',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      'Initial Inertia',
+                      style: TextStyle(fontSize: 12),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      '• Random: Select K random points as initial centroids\n'
-                      '• K-Means++: Choose centroids that are far apart (usually better)',
-                      style: TextStyle(fontSize: 13, height: 1.5),
+                    Text(
+                      _kmeans.inertiaHistory.first.toStringAsFixed(2),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
                   ],
                 ),
+                Column(
+                  children: [
+                    const Text('Final Inertia', style: TextStyle(fontSize: 12)),
+                    const SizedBox(height: 4),
+                    Text(
+                      _kmeans.inertiaHistory.last.toStringAsFixed(2),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Color(0xFF388E3C),
+                      ),
+                    ),
+                  ],
+                ),
+                Column(
+                  children: [
+                    const Text('Iterations', style: TextStyle(fontSize: 12)),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${_kmeans.inertiaHistory.length}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+
+        // How It Works
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.blue.shade200),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.lightbulb_outline, color: Colors.blue.shade700),
+                  const SizedBox(width: 8),
+                  Text(
+                    'How K-Means Works',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue.shade700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                '1. Initialize K centroids (randomly or with K-Means++)\n'
+                '2. Assign each point to its nearest centroid\n'
+                '3. Update centroids to the mean of assigned points\n'
+                '4. Repeat steps 2-3 until convergence',
+                style: TextStyle(fontSize: 14, height: 1.5),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'ðŸ’¡ Initialization Methods:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'â€¢ Random: Select K random points as initial centroids\n'
+                'â€¢ K-Means++: Choose centroids that are far apart (usually better)',
+                style: TextStyle(fontSize: 13, height: 1.5),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -535,22 +554,23 @@ class KMeansPlotPainter extends CustomPainter {
     }
 
     // Draw data points
-    final showAssignments = currentIteration > 0 && kmeans.assignments.isNotEmpty;
-    
+    final showAssignments =
+        currentIteration > 0 && kmeans.assignments.isNotEmpty;
+
     for (var i = 0; i < data.length; i++) {
       final point = data[i];
       final pos = toCanvas(point.x, point.y);
-      
+
       final color = showAssignments
           ? clusterColors[kmeans.assignments[i] % clusterColors.length]
           : Colors.grey.shade600;
-      
+
       final paint = Paint()
         ..color = color.withOpacity(0.7)
         ..style = PaintingStyle.fill;
-      
+
       canvas.drawCircle(pos, 5, paint);
-      
+
       final borderPaint = Paint()
         ..color = Colors.white
         ..strokeWidth = 1
@@ -564,19 +584,19 @@ class KMeansPlotPainter extends CustomPainter {
         final centroid = kmeans.centroids[i];
         final pos = toCanvas(centroid.x, centroid.y);
         final color = clusterColors[i % clusterColors.length];
-        
+
         // Outer glow
         final glowPaint = Paint()
           ..color = color.withOpacity(0.3)
           ..style = PaintingStyle.fill;
         canvas.drawCircle(pos, 15, glowPaint);
-        
+
         // Centroid marker (X shape)
         final markerPaint = Paint()
           ..color = color
           ..strokeWidth = 3
           ..strokeCap = StrokeCap.round;
-        
+
         canvas.drawLine(
           Offset(pos.dx - 8, pos.dy - 8),
           Offset(pos.dx + 8, pos.dy + 8),
@@ -587,13 +607,13 @@ class KMeansPlotPainter extends CustomPainter {
           Offset(pos.dx + 8, pos.dy - 8),
           markerPaint,
         );
-        
+
         // White border
         final borderPaint = Paint()
           ..color = Colors.white
           ..strokeWidth = 5
           ..strokeCap = StrokeCap.round;
-        
+
         canvas.drawLine(
           Offset(pos.dx - 8, pos.dy - 8),
           Offset(pos.dx + 8, pos.dy + 8),
@@ -604,7 +624,7 @@ class KMeansPlotPainter extends CustomPainter {
           Offset(pos.dx + 8, pos.dy - 8),
           borderPaint,
         );
-        
+
         // Draw again on top
         canvas.drawLine(
           Offset(pos.dx - 8, pos.dy - 8),
@@ -676,7 +696,7 @@ class InertiaChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final visibleIterations = currentIteration.clamp(0, inertiaHistory.length);
-    
+
     if (visibleIterations > 1) {
       final path = Path();
       for (var i = 0; i < visibleIterations; i++) {

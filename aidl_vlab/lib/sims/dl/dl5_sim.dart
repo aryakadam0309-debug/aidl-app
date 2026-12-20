@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 // DL-5: Transfer Learning Concept
@@ -34,31 +35,30 @@ class _Dl5SimState extends State<Dl5Sim> {
     // Transfer learning - fast convergence
     _transferAcc = List.generate(_epochs, (i) {
       final frozenBoost = _frozenLayers / 4.0;
-      return 0.5 + frozenBoost * 0.2 + 
-             0.4 * (1 - exp(-i / 10.0)) + 
-             random.nextDouble() * 0.03;
+      return 0.5 +
+          frozenBoost * 0.2 +
+          0.4 * (1 - exp(-i / 10.0)) +
+          random.nextDouble() * 0.03;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(),
-          const SizedBox(height: 16),
-          _buildVisualization(),
-          const SizedBox(height: 16),
-          _buildArchitectureComparison(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(),
+        const SizedBox(height: 16),
+        _buildVisualization(),
+        const SizedBox(height: 16),
+        _buildArchitectureComparison(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -70,17 +70,23 @@ class _Dl5SimState extends State<Dl5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('DEEP LEARNING · DL-5',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'DEEP LEARNING Â· DL-5',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Transfer Learning',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Transfer Learning',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Leverage pre-trained models to solve new tasks faster.',
@@ -99,8 +105,10 @@ class _Dl5SimState extends State<Dl5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Transfer Learning Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Transfer Learning Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             CheckboxListTile(
               title: const Text('Use Pre-trained Weights'),
@@ -110,8 +118,10 @@ class _Dl5SimState extends State<Dl5Sim> {
             ),
             const SizedBox(height: 16),
             Text('Frozen Layers: $_frozenLayers'),
-            const Text('Lock early layers to retain learned features',
-                style: TextStyle(fontSize: 12, color: Colors.grey)),
+            const Text(
+              'Lock early layers to retain learned features',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
             Slider(
               value: _frozenLayers.toDouble(),
               min: 0,
@@ -135,8 +145,10 @@ class _Dl5SimState extends State<Dl5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Performance Comparison',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Performance Comparison',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -178,13 +190,16 @@ class _Dl5SimState extends State<Dl5Sim> {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            Text(label,
-                style: const TextStyle(fontSize: 11),
-                textAlign: TextAlign.center),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -198,8 +213,10 @@ class _Dl5SimState extends State<Dl5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Learning Curves',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Learning Curves',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 1.5,
@@ -232,23 +249,37 @@ class _Dl5SimState extends State<Dl5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Model Architecture',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Model Architecture',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
-                  child: _buildArchitectureDiagram(
-                    'From Scratch',
-                    ['Input', 'Conv1', 'Conv2', 'Conv3', 'Conv4', 'Dense', 'Output'],
-                    List.filled(7, true),
-                  ),
+                  child: _buildArchitectureDiagram('From Scratch', [
+                    'Input',
+                    'Conv1',
+                    'Conv2',
+                    'Conv3',
+                    'Conv4',
+                    'Dense',
+                    'Output',
+                  ], List.filled(7, true)),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: _buildArchitectureDiagram(
                     'Transfer Learning',
-                    ['Input', 'Conv1', 'Conv2', 'Conv3', 'Conv4', 'Dense', 'Output'],
+                    [
+                      'Input',
+                      'Conv1',
+                      'Conv2',
+                      'Conv3',
+                      'Conv4',
+                      'Dense',
+                      'Output',
+                    ],
                     [false, false, false, true, true, true, true],
                   ),
                 ),
@@ -267,11 +298,16 @@ class _Dl5SimState extends State<Dl5Sim> {
   }
 
   Widget _buildArchitectureDiagram(
-      String title, List<String> layers, List<bool> trainable) {
+    String title,
+    List<String> layers,
+    List<bool> trainable,
+  ) {
     return Column(
       children: [
-        Text(title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
         const SizedBox(height: 8),
         ...layers.asMap().entries.map((entry) {
           final i = entry.key;
@@ -292,9 +328,11 @@ class _Dl5SimState extends State<Dl5Sim> {
                   width: 2,
                 ),
               ),
-              child: Text(layer,
-                  style: const TextStyle(fontSize: 11),
-                  textAlign: TextAlign.center),
+              child: Text(
+                layer,
+                style: const TextStyle(fontSize: 11),
+                textAlign: TextAlign.center,
+              ),
             ),
           );
         }),
@@ -310,15 +348,17 @@ class _Dl5SimState extends State<Dl5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Transfer Learning',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About Transfer Learning',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Transfer learning uses knowledge from a pre-trained model (e.g., trained on ImageNet with millions of images) and adapts it to a new task with limited data.\n\n'
-              '• Early layers learn general features (edges, textures)\n'
-              '• Later layers learn task-specific features\n'
-              '• Freezing layers preserves learned features\n'
-              '• Fine-tuning adapts the model to new data\n\n'
+              'â€¢ Early layers learn general features (edges, textures)\n'
+              'â€¢ Later layers learn task-specific features\n'
+              'â€¢ Freezing layers preserves learned features\n'
+              'â€¢ Fine-tuning adapts the model to new data\n\n'
               'Benefits: Faster training, better performance with less data, reduced computational cost.',
               style: TextStyle(fontSize: 14),
             ),
@@ -340,11 +380,7 @@ class _LegendItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 20,
-          height: 3,
-          color: color,
-        ),
+        Container(width: 20, height: 3, color: color),
         const SizedBox(width: 6),
         Text(label, style: const TextStyle(fontSize: 12)),
       ],
@@ -356,10 +392,7 @@ class _LearningCurvePainter extends CustomPainter {
   final List<double> scratchAcc;
   final List<double> transferAcc;
 
-  _LearningCurvePainter({
-    required this.scratchAcc,
-    required this.transferAcc,
-  });
+  _LearningCurvePainter({required this.scratchAcc, required this.transferAcc});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -378,7 +411,11 @@ class _LearningCurvePainter extends CustomPainter {
 
     for (var i = 0; i <= 5; i++) {
       final y = toY(i / 5);
-      canvas.drawLine(Offset(padding, y), Offset(size.width - padding, y), gridPaint);
+      canvas.drawLine(
+        Offset(padding, y),
+        Offset(size.width - padding, y),
+        gridPaint,
+      );
     }
 
     // Draw scratch curve
@@ -425,7 +462,9 @@ class _LearningCurvePainter extends CustomPainter {
     );
     textPainter.layout();
     textPainter.paint(
-        canvas, Offset(size.width - padding, size.height - padding + 20));
+      canvas,
+      Offset(size.width - padding, size.height - padding + 20),
+    );
   }
 
   @override

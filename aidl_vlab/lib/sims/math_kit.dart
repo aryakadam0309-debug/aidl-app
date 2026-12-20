@@ -22,7 +22,12 @@ class Mat2 {
 
   Offset apply(Offset v) => Offset(a * v.dx + b * v.dy, c * v.dx + d * v.dy);
 
-  Mat2 operator *(Mat2 o) => Mat2(a * o.a + b * o.c, a * o.b + b * o.d, c * o.a + d * o.c, c * o.b + d * o.d);
+  Mat2 operator *(Mat2 o) => Mat2(
+    a * o.a + b * o.c,
+    a * o.b + b * o.d,
+    c * o.a + d * o.c,
+    c * o.b + d * o.d,
+  );
 
   Mat2? get inverse {
     final dt = det;
@@ -30,30 +35,38 @@ class Mat2 {
     return Mat2(d / dt, -b / dt, -c / dt, a / dt);
   }
 
-  static Mat2 lerp(Mat2 p, Mat2 q, double t) =>
-      Mat2(p.a + (q.a - p.a) * t, p.b + (q.b - p.b) * t, p.c + (q.c - p.c) * t, p.d + (q.d - p.d) * t);
+  static Mat2 lerp(Mat2 p, Mat2 q, double t) => Mat2(
+    p.a + (q.a - p.a) * t,
+    p.b + (q.b - p.b) * t,
+    p.c + (q.c - p.c) * t,
+    p.d + (q.d - p.d) * t,
+  );
 
   bool closeTo(Mat2 o, [double eps = 1e-6]) =>
-      (a - o.a).abs() < eps && (b - o.b).abs() < eps && (c - o.c).abs() < eps && (d - o.d).abs() < eps;
+      (a - o.a).abs() < eps &&
+      (b - o.b).abs() < eps &&
+      (c - o.c).abs() < eps &&
+      (d - o.d).abs() < eps;
 
   @override
   String toString() => '[${fmtNum(a)} ${fmtNum(b)}; ${fmtNum(c)} ${fmtNum(d)}]';
 }
 
 String fmtNum(double v, [int digits = 2]) {
-  if (v.isNaN) return '—';
-  if (v.isInfinite) return v > 0 ? '∞' : '−∞';
+  if (v.isNaN) return 'â€”';
+  if (v.isInfinite) return v > 0 ? 'âˆž' : 'âˆ’âˆž';
   var s = v.toStringAsFixed(digits);
   if (s.contains('.')) s = s.replaceFirst(RegExp(r'\.?0+$'), '');
   if (s == '-0') s = '0';
-  return s.replaceFirst('-', '−');
+  return s.replaceFirst('-', 'âˆ’');
 }
 
 String fixed(double v, int digits) {
-  if (v.isNaN) return '—';
-  if (v.isInfinite) return v > 0 ? '∞' : '−∞';
+  if (v.isNaN) return 'â€”';
+  if (v.isInfinite) return v > 0 ? 'âˆž' : 'âˆ’âˆž';
   final s = v.toStringAsFixed(digits);
-  return (s.startsWith('-') && double.parse(s) == 0 ? s.substring(1) : s).replaceFirst('-', '−');
+  return (s.startsWith('-') && double.parse(s) == 0 ? s.substring(1) : s)
+      .replaceFirst('-', 'âˆ’');
 }
 
 class WorldView {
@@ -66,12 +79,23 @@ class WorldView {
     return WorldView(size, -r, r, -r * aspect, r * aspect);
   }
 
-  Offset toPx(Offset w) => Offset((w.dx - x0) / (x1 - x0) * size.width, (1 - (w.dy - y0) / (y1 - y0)) * size.height);
-  Offset toWorld(Offset p) => Offset(x0 + p.dx / size.width * (x1 - x0), y0 + (1 - p.dy / size.height) * (y1 - y0));
+  Offset toPx(Offset w) => Offset(
+    (w.dx - x0) / (x1 - x0) * size.width,
+    (1 - (w.dy - y0) / (y1 - y0)) * size.height,
+  );
+  Offset toWorld(Offset p) => Offset(
+    x0 + p.dx / size.width * (x1 - x0),
+    y0 + (1 - p.dy / size.height) * (y1 - y0),
+  );
   double get pxPerUnit => size.width / (x1 - x0);
 }
 
-void paintWorldGrid(Canvas canvas, WorldView v, {double step = 1, bool axes = true}) {
+void paintWorldGrid(
+  Canvas canvas,
+  WorldView v, {
+  double step = 1,
+  bool axes = true,
+}) {
   final p = Paint()
     ..color = AppColors.simGrid
     ..strokeWidth = 1;
@@ -85,8 +109,10 @@ void paintWorldGrid(Canvas canvas, WorldView v, {double step = 1, bool axes = tr
     final ax = Paint()
       ..color = Colors.white24
       ..strokeWidth = 1.4;
-    if (v.y0 <= 0 && v.y1 >= 0) canvas.drawLine(v.toPx(Offset(v.x0, 0)), v.toPx(Offset(v.x1, 0)), ax);
-    if (v.x0 <= 0 && v.x1 >= 0) canvas.drawLine(v.toPx(Offset(0, v.y0)), v.toPx(Offset(0, v.y1)), ax);
+    if (v.y0 <= 0 && v.y1 >= 0)
+      canvas.drawLine(v.toPx(Offset(v.x0, 0)), v.toPx(Offset(v.x1, 0)), ax);
+    if (v.x0 <= 0 && v.x1 >= 0)
+      canvas.drawLine(v.toPx(Offset(0, v.y0)), v.toPx(Offset(0, v.y1)), ax);
   }
 }
 
@@ -94,16 +120,36 @@ void paintAxisTicks(Canvas canvas, WorldView v, {double step = 1}) {
   final yLabel = (v.y0 <= 0 && v.y1 >= 0) ? 0.0 : v.y0;
   for (var x = (v.x0 / step).ceil() * step; x <= v.x1 - step * 0.5; x += step) {
     if (x.abs() < 1e-9) continue;
-    paintLabel(canvas, fmtNum(x), v.toPx(Offset(x, yLabel)) + const Offset(2, 2), color: Colors.white30, size: 9.5);
+    paintLabel(
+      canvas,
+      fmtNum(x),
+      v.toPx(Offset(x, yLabel)) + const Offset(2, 2),
+      color: Colors.white30,
+      size: 9.5,
+    );
   }
   final xLabel = (v.x0 <= 0 && v.x1 >= 0) ? 0.0 : v.x0;
   for (var y = (v.y0 / step).ceil() * step; y <= v.y1 - step * 0.5; y += step) {
     if (y.abs() < 1e-9) continue;
-    paintLabel(canvas, fmtNum(y), v.toPx(Offset(xLabel, y)) + const Offset(3, -12), color: Colors.white30, size: 9.5);
+    paintLabel(
+      canvas,
+      fmtNum(y),
+      v.toPx(Offset(xLabel, y)) + const Offset(3, -12),
+      color: Colors.white30,
+      size: 9.5,
+    );
   }
 }
 
-void paintArrow(Canvas canvas, Offset from, Offset to, Color color, {double width = 3, double head = 11, bool glow = true}) {
+void paintArrow(
+  Canvas canvas,
+  Offset from,
+  Offset to,
+  Color color, {
+  double width = 3,
+  double head = 11,
+  bool glow = true,
+}) {
   final dir = to - from;
   final len = dir.distance;
   if (glow) {
@@ -137,7 +183,14 @@ void paintArrow(Canvas canvas, Offset from, Offset to, Color color, {double widt
   canvas.drawPath(tri, Paint()..color = color);
 }
 
-void paintDashedLine(Canvas canvas, Offset a, Offset b, Paint paint, {double dash = 6, double gap = 5}) {
+void paintDashedLine(
+  Canvas canvas,
+  Offset a,
+  Offset b,
+  Paint paint, {
+  double dash = 6,
+  double gap = 5,
+}) {
   final d = b - a;
   final len = d.distance;
   if (len < 1e-6) return;
@@ -147,14 +200,33 @@ void paintDashedLine(Canvas canvas, Offset a, Offset b, Paint paint, {double das
   }
 }
 
-void paintTag(Canvas canvas, String text, Offset at, Color color, {bool center = false}) =>
-    paintLabel(canvas, text, at, color: color, size: 11, weight: FontWeight.w800, bg: Colors.black54, center: center);
+void paintTag(
+  Canvas canvas,
+  String text,
+  Offset at,
+  Color color, {
+  bool center = false,
+}) => paintLabel(
+  canvas,
+  text,
+  at,
+  color: color,
+  size: 11,
+  weight: FontWeight.w800,
+  bg: Colors.black54,
+  center: center,
+);
 
 class MathChip extends StatelessWidget {
   final String label;
   final String value;
   final Color color;
-  const MathChip(this.label, this.value, {super.key, this.color = AppColors.ink});
+  const MathChip(
+    this.label,
+    this.value, {
+    super.key,
+    this.color = AppColors.ink,
+  });
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -169,7 +241,11 @@ class MathChip extends StatelessWidget {
           children: [
             TextSpan(
               text: '$label  ',
-              style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600, fontSize: 12),
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
             ),
             TextSpan(
               text: value,
@@ -191,15 +267,27 @@ class SimSwitch extends StatelessWidget {
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
-  const SimSwitch({super.key, required this.label, required this.value, required this.onChanged});
+  const SimSwitch({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         Expanded(
-          child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          child: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          ),
         ),
-        Switch.adaptive(value: value, onChanged: onChanged, activeTrackColor: AppColors.maroon),
+        Switch.adaptive(
+          value: value,
+          onChanged: onChanged,
+          activeTrackColor: AppColors.maroon,
+        ),
       ],
     );
   }
@@ -219,9 +307,15 @@ class PresetChips extends StatelessWidget {
           ActionChip(
             label: Text(label),
             onPressed: onTap,
-            labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: label == selected ? AppColors.maroon : AppColors.ink),
+            labelStyle: TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              color: label == selected ? AppColors.maroon : AppColors.ink,
+            ),
             backgroundColor: label == selected ? AppColors.blush : Colors.white,
-            side: BorderSide(color: label == selected ? AppColors.maroon : AppColors.line),
+            side: BorderSide(
+              color: label == selected ? AppColors.maroon : AppColors.line,
+            ),
           ),
       ],
     );
@@ -236,7 +330,12 @@ class SimLabel extends StatelessWidget {
     padding: const EdgeInsets.only(top: 6, bottom: 6),
     child: Text(
       text.toUpperCase(),
-      style: const TextStyle(fontSize: 11.5, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: AppColors.muted),
+      style: const TextStyle(
+        fontSize: 11.5,
+        letterSpacing: 1.1,
+        fontWeight: FontWeight.w800,
+        color: AppColors.muted,
+      ),
     ),
   );
 }
@@ -245,7 +344,12 @@ class StatusBanner extends StatelessWidget {
   final String text;
   final Color color;
   final IconData icon;
-  const StatusBanner(this.text, {super.key, required this.color, required this.icon});
+  const StatusBanner(
+    this.text, {
+    super.key,
+    required this.color,
+    required this.icon,
+  });
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
@@ -263,7 +367,12 @@ class StatusBanner extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: Color.lerp(color, Colors.black, 0.35), fontWeight: FontWeight.w700, fontSize: 13.5, height: 1.35),
+              style: TextStyle(
+                color: Color.lerp(color, Colors.black, 0.35),
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+                height: 1.35,
+              ),
             ),
           ),
         ],

@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/ml_algorithms.dart';
 import '../../utils/ml_models.dart';
 
@@ -124,17 +126,23 @@ class _Ml11SimState extends State<Ml11Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('MACHINE LEARNING · ML-11',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'MACHINE LEARNING Â· ML-11',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Ensemble Learning',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Ensemble Learning',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Combine multiple models to improve predictive performance.',
@@ -153,13 +161,17 @@ class _Ml11SimState extends State<Ml11Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Ensemble Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Ensemble Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             const Text('Select Models to Include:'),
             CheckboxListTile(
               title: const Text('Logistic Regression'),
-              subtitle: Text('Accuracy: ${(_logisticAcc * 100).toStringAsFixed(1)}%'),
+              subtitle: Text(
+                'Accuracy: ${(_logisticAcc * 100).toStringAsFixed(1)}%',
+              ),
               value: _useLogistic,
               onChanged: (val) => setState(() {
                 _useLogistic = val!;
@@ -168,7 +180,9 @@ class _Ml11SimState extends State<Ml11Sim> {
             ),
             CheckboxListTile(
               title: const Text('Support Vector Machine'),
-              subtitle: Text('Accuracy: ${(_svmAcc * 100).toStringAsFixed(1)}%'),
+              subtitle: Text(
+                'Accuracy: ${(_svmAcc * 100).toStringAsFixed(1)}%',
+              ),
               value: _useSVM,
               onChanged: (val) => setState(() {
                 _useSVM = val!;
@@ -202,37 +216,43 @@ class _Ml11SimState extends State<Ml11Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Model Comparison',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Model Comparison',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _buildMetricCard(
-                      'Logistic',
-                      '${(_logisticAcc * 100).toStringAsFixed(1)}%',
-                      Colors.blue),
+                    'Logistic',
+                    '${(_logisticAcc * 100).toStringAsFixed(1)}%',
+                    Colors.blue,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildMetricCard(
-                      'SVM',
-                      '${(_svmAcc * 100).toStringAsFixed(1)}%',
-                      Colors.purple),
+                    'SVM',
+                    '${(_svmAcc * 100).toStringAsFixed(1)}%',
+                    Colors.purple,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildMetricCard(
-                      'Random Forest',
-                      '${(_rfAcc * 100).toStringAsFixed(1)}%',
-                      Colors.orange),
+                    'Random Forest',
+                    '${(_rfAcc * 100).toStringAsFixed(1)}%',
+                    Colors.orange,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildMetricCard(
-                      'Ensemble',
-                      '${(_ensembleAcc * 100).toStringAsFixed(1)}%',
-                      Colors.green),
+                    'Ensemble',
+                    '${(_ensembleAcc * 100).toStringAsFixed(1)}%',
+                    Colors.green,
+                  ),
                 ),
               ],
             ),
@@ -257,7 +277,8 @@ class _Ml11SimState extends State<Ml11Sim> {
                     _ensembleAcc > max(_logisticAcc, max(_svmAcc, _rfAcc))
                         ? Icons.check_circle
                         : Icons.info,
-                    color: _ensembleAcc > max(_logisticAcc, max(_svmAcc, _rfAcc))
+                    color:
+                        _ensembleAcc > max(_logisticAcc, max(_svmAcc, _rfAcc))
                         ? Colors.green
                         : Colors.orange,
                   ),
@@ -286,13 +307,16 @@ class _Ml11SimState extends State<Ml11Sim> {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            Text(label,
-                style: const TextStyle(fontSize: 11),
-                textAlign: TextAlign.center),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -306,16 +330,15 @@ class _Ml11SimState extends State<Ml11Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Ensemble Decision Boundary',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Ensemble Decision Boundary',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 1,
               child: CustomPaint(
-                painter: _EnsemblePainter(
-                  data: _data,
-                  ensemble: _ensemble,
-                ),
+                painter: _EnsemblePainter(data: _data, ensemble: _ensemble),
               ),
             ),
             const SizedBox(height: 8),
@@ -337,8 +360,10 @@ class _Ml11SimState extends State<Ml11Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Ensemble Learning',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About Ensemble Learning',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Ensemble methods combine multiple models to produce better predictive performance than any single model. By leveraging the strengths of different algorithms, ensembles can reduce overfitting and improve generalization. Common techniques include voting (classification) and averaging (regression).',

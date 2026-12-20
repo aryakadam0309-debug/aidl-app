@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// ST-2: Sampling Distribution and Central Limit Theorem
-/// 
-/// Demonstrates the Central Limit Theorem by drawing random samples from various 
+///
+/// Demonstrates the Central Limit Theorem by drawing random samples from various
 /// population distributions and showing how sample means form a normal distribution.
 class St2Sim extends StatefulWidget {
   const St2Sim({super.key});
@@ -27,7 +28,7 @@ class _St2SimState extends State<St2Sim> {
     'skewed': _Population(
       id: 'skewed',
       name: 'Skewed (Exponential)',
-      description: 'Exponential with λ=1: μ=1, σ=1, skewness=2.0',
+      description: 'Exponential with Î»=1: Î¼=1, Ïƒ=1, skewness=2.0',
       mean: 1.0,
       sd: 1.0,
       skewness: 2.0,
@@ -36,7 +37,7 @@ class _St2SimState extends State<St2Sim> {
     'uniform': _Population(
       id: 'uniform',
       name: 'Uniform',
-      description: 'Uniform distribution: μ=0.5, σ≈0.289',
+      description: 'Uniform distribution: Î¼=0.5, Ïƒâ‰ˆ0.289',
       mean: 0.5,
       sd: 0.2887,
       skewness: 0.0,
@@ -45,7 +46,7 @@ class _St2SimState extends State<St2Sim> {
     'bimodal': _Population(
       id: 'bimodal',
       name: 'Bimodal',
-      description: 'Two peaks: μ=0.5, σ≈0.35, negative skewness',
+      description: 'Two peaks: Î¼=0.5, Ïƒâ‰ˆ0.35, negative skewness',
       mean: 0.5,
       sd: 0.35,
       skewness: -0.1,
@@ -74,7 +75,11 @@ class _St2SimState extends State<St2Sim> {
     return List.generate(n, (_) => pop.generator(_random));
   }
 
-  List<double> _drawMultipleSampleMeans(_Population pop, int sampleSize, int count) {
+  List<double> _drawMultipleSampleMeans(
+    _Population pop,
+    int sampleSize,
+    int count,
+  ) {
     final means = <double>[];
     for (int i = 0; i < count; i++) {
       final sample = _drawSingleSample(pop, sampleSize);
@@ -88,7 +93,8 @@ class _St2SimState extends State<St2Sim> {
     final pop = _populations[_populationId]!;
     setState(() {
       _lastSampleData = _drawSingleSample(pop, _sampleSize);
-      final mean = _lastSampleData.reduce((a, b) => a + b) / _lastSampleData.length;
+      final mean =
+          _lastSampleData.reduce((a, b) => a + b) / _lastSampleData.length;
       _sampleMeans.add(mean);
     });
   }
@@ -136,7 +142,7 @@ class _St2SimState extends State<St2Sim> {
       'large': (_Preset('skewed', 120, 500)),
       'uniform': (_Preset('uniform', 30, 500)),
     };
-    
+
     final preset = presets[presetId];
     if (preset != null) {
       setState(() {
@@ -151,24 +157,24 @@ class _St2SimState extends State<St2Sim> {
     if (_sampleMeans.isEmpty) {
       return _SummaryStats(0, 0, 0, 0);
     }
-    
+
     final mean = _sampleMeans.reduce((a, b) => a + b) / _sampleMeans.length;
-    
+
     if (_sampleMeans.length < 2) {
       return _SummaryStats(_sampleMeans.length, mean, 0, 0);
     }
-    
-    final variance = _sampleMeans
-        .map((x) => math.pow(x - mean, 2))
-        .reduce((a, b) => a + b) / (_sampleMeans.length - 1);
+
+    final variance =
+        _sampleMeans.map((x) => math.pow(x - mean, 2)).reduce((a, b) => a + b) /
+        (_sampleMeans.length - 1);
     final sd = math.sqrt(variance);
-    
+
     // Simple skewness calculation
-    final m3 = _sampleMeans
-        .map((x) => math.pow(x - mean, 3))
-        .reduce((a, b) => a + b) / _sampleMeans.length;
+    final m3 =
+        _sampleMeans.map((x) => math.pow(x - mean, 3)).reduce((a, b) => a + b) /
+        _sampleMeans.length;
     final skewness = m3 / math.pow(sd, 3);
-    
+
     return _SummaryStats(_sampleMeans.length, mean, sd, skewness);
   }
 
@@ -180,10 +186,6 @@ class _St2SimState extends State<St2Sim> {
     final stats = _computeStats();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ST-2: Central Limit Theorem'),
-        backgroundColor: const Color(0xFF1565C0),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -201,7 +203,7 @@ class _St2SimState extends State<St2Sim> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'EXPERIMENT ST-2 · STATISTICAL MODELS',
+                      'EXPERIMENT ST-2 Â· STATISTICAL MODELS',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -212,11 +214,14 @@ class _St2SimState extends State<St2Sim> {
                     const SizedBox(height: 8),
                     const Text(
                       'Sampling Distribution and Central Limit Theorem',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Explore how sample averages transform any wild population distribution into an elegant, predictable bell curve with spread σ / √n.',
+                      'Explore how sample averages transform any wild population distribution into an elegant, predictable bell curve with spread Ïƒ / âˆšn.',
                       style: TextStyle(fontSize: 14, color: Colors.black87),
                     ),
                   ],
@@ -227,17 +232,33 @@ class _St2SimState extends State<St2Sim> {
               // Preset Scenarios
               const Text(
                 'GUIDED SCENARIOS',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.1,
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _buildPillButton('Small Sample (n=2)', () => _applyPreset('small_skewed')),
-                  _buildPillButton('Moderate Sample (n=30)', () => _applyPreset('moderate')),
-                  _buildPillButton('Large Sample (n=120)', () => _applyPreset('large')),
-                  _buildPillButton('Uniform Baseline', () => _applyPreset('uniform')),
+                  _buildPillButton(
+                    'Small Sample (n=2)',
+                    () => _applyPreset('small_skewed'),
+                  ),
+                  _buildPillButton(
+                    'Moderate Sample (n=30)',
+                    () => _applyPreset('moderate'),
+                  ),
+                  _buildPillButton(
+                    'Large Sample (n=120)',
+                    () => _applyPreset('large'),
+                  ),
+                  _buildPillButton(
+                    'Uniform Baseline',
+                    () => _applyPreset('uniform'),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -259,10 +280,7 @@ class _St2SimState extends State<St2Sim> {
                   isExpanded: true,
                   underline: const SizedBox(),
                   items: _populations.values.map((p) {
-                    return DropdownMenuItem(
-                      value: p.id,
-                      child: Text(p.name),
-                    );
+                    return DropdownMenuItem(value: p.id, child: Text(p.name));
                   }).toList(),
                   onChanged: (value) {
                     if (value != null) _handlePopulationChange(value);
@@ -279,7 +297,10 @@ class _St2SimState extends State<St2Sim> {
               // Sample Size Selection
               Text(
                 '2. SAMPLE SIZE (n per subgroup): $_sampleSize',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -295,7 +316,7 @@ class _St2SimState extends State<St2Sim> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Theoretical SE = σ / √n = ${pop.sd.toStringAsFixed(3)} / √$_sampleSize = ${theoreticalSE.toStringAsFixed(4)}',
+                'Theoretical SE = Ïƒ / âˆšn = ${pop.sd.toStringAsFixed(3)} / âˆš$_sampleSize = ${theoreticalSE.toStringAsFixed(4)}',
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
               const SizedBox(height: 24),
@@ -323,7 +344,9 @@ class _St2SimState extends State<St2Sim> {
                   ),
                   OutlinedButton(
                     onPressed: _toggleAnimation,
-                    child: Text(_isAnimating ? '⏸ Pause Stream' : '▶ Stream Samples'),
+                    child: Text(
+                      _isAnimating ? 'â¸ Pause Stream' : 'â–¶ Stream Samples',
+                    ),
                   ),
                   OutlinedButton(
                     onPressed: _handleReset,
@@ -333,7 +356,7 @@ class _St2SimState extends State<St2Sim> {
               ),
               const SizedBox(height: 8),
               CheckboxListTile(
-                title: const Text('Show Theoretical N(μ, σ/√n) Curve'),
+                title: const Text('Show Theoretical N(Î¼, Ïƒ/âˆšn) Curve'),
                 value: _showNormalOverlay,
                 onChanged: (value) {
                   setState(() => _showNormalOverlay = value ?? true);
@@ -347,7 +370,11 @@ class _St2SimState extends State<St2Sim> {
               // Metrics Grid
               const Text(
                 'LIVE STATISTICS',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.1,
+                ),
               ),
               const SizedBox(height: 12),
               _buildMetricsGrid(pop, stats, theoreticalSE, theoreticalSkew),
@@ -379,7 +406,12 @@ class _St2SimState extends State<St2Sim> {
     );
   }
 
-  Widget _buildMetricsGrid(_Population pop, _SummaryStats stats, double theoreticalSE, double theoreticalSkew) {
+  Widget _buildMetricsGrid(
+    _Population pop,
+    _SummaryStats stats,
+    double theoreticalSE,
+    double theoreticalSkew,
+  ) {
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
@@ -388,12 +420,36 @@ class _St2SimState extends State<St2Sim> {
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
       children: [
-        _buildMetricCard('Population Mean (μ)', pop.mean.toStringAsFixed(3), 'True process mean'),
-        _buildMetricCard('Empirical Mean (X̄̄)', stats.count > 0 ? stats.mean.toStringAsFixed(3) : '—', 'Average of ${stats.count} sample means'),
-        _buildMetricCard('Theoretical SE (σ/√n)', theoreticalSE.toStringAsFixed(4), 'Expected spread of averages'),
-        _buildMetricCard('Empirical SE (sₓ̄)', stats.count > 1 ? stats.sd.toStringAsFixed(4) : '—', 'Measured spread across draws'),
-        _buildMetricCard('Skewness Reduction', stats.skewness.toStringAsFixed(2), 'Pop: ${pop.skewness.toStringAsFixed(1)} → Predicted: ${theoreticalSkew.toStringAsFixed(2)}'),
-        _buildMetricCard('Sample Count', stats.count.toString(), 'Total samples collected'),
+        _buildMetricCard(
+          'Population Mean (Î¼)',
+          pop.mean.toStringAsFixed(3),
+          'True process mean',
+        ),
+        _buildMetricCard(
+          'Empirical Mean (XÌ„Ì„)',
+          stats.count > 0 ? stats.mean.toStringAsFixed(3) : 'â€”',
+          'Average of ${stats.count} sample means',
+        ),
+        _buildMetricCard(
+          'Theoretical SE (Ïƒ/âˆšn)',
+          theoreticalSE.toStringAsFixed(4),
+          'Expected spread of averages',
+        ),
+        _buildMetricCard(
+          'Empirical SE (sâ‚“Ì„)',
+          stats.count > 1 ? stats.sd.toStringAsFixed(4) : 'â€”',
+          'Measured spread across draws',
+        ),
+        _buildMetricCard(
+          'Skewness Reduction',
+          stats.skewness.toStringAsFixed(2),
+          'Pop: ${pop.skewness.toStringAsFixed(1)} â†’ Predicted: ${theoreticalSkew.toStringAsFixed(2)}',
+        ),
+        _buildMetricCard(
+          'Sample Count',
+          stats.count.toString(),
+          'Total samples collected',
+        ),
       ],
     );
   }
@@ -412,12 +468,20 @@ class _St2SimState extends State<St2Sim> {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: Colors.black54,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1565C0)),
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1565C0),
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -444,7 +508,11 @@ class _St2SimState extends State<St2Sim> {
         children: [
           const Text(
             'POPULATION DISTRIBUTION',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -464,7 +532,11 @@ class _St2SimState extends State<St2Sim> {
     );
   }
 
-  Widget _buildSamplingDistributionPlot(_Population pop, _SummaryStats stats, double theoreticalSE) {
+  Widget _buildSamplingDistributionPlot(
+    _Population pop,
+    _SummaryStats stats,
+    double theoreticalSE,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -477,13 +549,23 @@ class _St2SimState extends State<St2Sim> {
         children: [
           const Text(
             'SAMPLING DISTRIBUTION OF MEANS',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
             height: 250,
             child: CustomPaint(
-              painter: _SamplingPlotPainter(_sampleMeans, pop.mean, theoreticalSE, _showNormalOverlay, stats),
+              painter: _SamplingPlotPainter(
+                _sampleMeans,
+                pop.mean,
+                theoreticalSE,
+                _showNormalOverlay,
+                stats,
+              ),
               size: Size.infinite,
             ),
           ),
@@ -536,12 +618,14 @@ class _St2SimState extends State<St2Sim> {
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                Text('E[X̄] = μ = ${pop.mean.toStringAsFixed(2)}'),
+                Text('E[XÌ„] = Î¼ = ${pop.mean.toStringAsFixed(2)}'),
                 const SizedBox(height: 4),
-                Text('SE = σ / √n = ${pop.sd.toStringAsFixed(3)} / √$_sampleSize = ${theoreticalSE.toStringAsFixed(4)}'),
+                Text(
+                  'SE = Ïƒ / âˆšn = ${pop.sd.toStringAsFixed(3)} / âˆš$_sampleSize = ${theoreticalSE.toStringAsFixed(4)}',
+                ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Important: To halve the standard error, you need 4× more data.',
+                  'Important: To halve the standard error, you need 4Ã— more data.',
                   style: TextStyle(fontStyle: FontStyle.italic, fontSize: 12),
                 ),
               ],
@@ -613,20 +697,20 @@ class _PopulationPlotPainter extends CustomPainter {
     final bins = 40;
     final random = math.Random(42); // Fixed seed for consistent display
     final sampleData = List.generate(1000, (_) => pop.generator(random));
-    
+
     final minVal = sampleData.reduce(math.min);
     final maxVal = sampleData.reduce(math.max);
     final binWidth = (maxVal - minVal) / bins;
-    
+
     final histogram = List<int>.filled(bins, 0);
     for (var value in sampleData) {
       final binIndex = ((value - minVal) / binWidth).floor().clamp(0, bins - 1);
       histogram[binIndex]++;
     }
-    
+
     final maxCount = histogram.reduce(math.max).toDouble();
     final barWidth = size.width / bins;
-    
+
     for (int i = 0; i < bins; i++) {
       final barHeight = (histogram[i] / maxCount) * size.height * 0.9;
       final rect = Rect.fromLTWH(
@@ -651,8 +735,9 @@ class _PopulationPlotPainter extends CustomPainter {
       final highlightPaint = Paint()
         ..color = Colors.orange
         ..style = PaintingStyle.fill;
-      
-      for (var value in lastSample.take(20)) { // Show up to 20 points
+
+      for (var value in lastSample.take(20)) {
+        // Show up to 20 points
         final x = ((value - minVal) / (maxVal - minVal)) * size.width;
         canvas.drawCircle(Offset(x, size.height - 10), 3, highlightPaint);
       }
@@ -690,7 +775,10 @@ class _SamplingPlotPainter extends CustomPainter {
       )..layout();
       textPainter.paint(
         canvas,
-        Offset(size.width / 2 - textPainter.width / 2, size.height / 2 - textPainter.height / 2),
+        Offset(
+          size.width / 2 - textPainter.width / 2,
+          size.height / 2 - textPainter.height / 2,
+        ),
       );
       return;
     }
@@ -705,20 +793,25 @@ class _SamplingPlotPainter extends CustomPainter {
     final double maxVal = sampleMeans.reduce((a, b) => a > b ? a : b);
     final range = maxVal - minVal;
     final binWidth = range / bins;
-    
+
     final histogram = List<int>.filled(bins, 0);
     for (var value in sampleMeans) {
       if (binWidth > 0) {
-        final binIndex = ((value - minVal) / binWidth).floor().clamp(0, bins - 1);
+        final binIndex = ((value - minVal) / binWidth).floor().clamp(
+          0,
+          bins - 1,
+        );
         histogram[binIndex]++;
       }
     }
-    
+
     final maxCount = histogram.reduce(math.max).toDouble();
     final barWidth = size.width / bins;
-    
+
     for (int i = 0; i < bins; i++) {
-      final barHeight = maxCount > 0 ? (histogram[i] / maxCount) * size.height * 0.85 : 0;
+      final double barHeight = maxCount > 0
+          ? (histogram[i] / maxCount) * size.height * 0.85
+          : 0.0;
       final rect = Rect.fromLTWH(
         i * barWidth,
         size.height - barHeight,
@@ -737,15 +830,17 @@ class _SamplingPlotPainter extends CustomPainter {
 
       final path = Path();
       bool first = true;
-      
+
       for (double x = minVal; x <= maxVal; x += range / 100) {
         final z = (x - popMean) / theoreticalSE;
-        final density = math.exp(-0.5 * z * z) / (theoreticalSE * math.sqrt(2 * math.pi));
-        final normalizedDensity = density / (1 / (theoreticalSE * math.sqrt(2 * math.pi)));
-        
+        final density =
+            math.exp(-0.5 * z * z) / (theoreticalSE * math.sqrt(2 * math.pi));
+        final normalizedDensity =
+            density / (1 / (theoreticalSE * math.sqrt(2 * math.pi)));
+
         final px = ((x - minVal) / range) * size.width;
         final py = size.height - (normalizedDensity * size.height * 0.85);
-        
+
         if (first) {
           path.moveTo(px, py);
           first = false;
@@ -753,7 +848,7 @@ class _SamplingPlotPainter extends CustomPainter {
           path.lineTo(px, py);
         }
       }
-      
+
       canvas.drawPath(path, normalPaint);
     }
 

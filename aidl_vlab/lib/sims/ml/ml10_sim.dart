@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/ml_algorithms.dart';
 import '../../utils/ml_models.dart';
 
@@ -34,23 +36,27 @@ class _Ml10SimState extends State<Ml10Sim> {
     for (var i = 0; i < 50; i++) {
       final angle = random.nextDouble() * 2 * pi;
       final radius = random.nextDouble() * 2 + 0.5;
-      _data.add(Point2D.named(
-        id: i,
-        x: cos(angle) * radius,
-        y: sin(angle) * radius,
-        cluster: 0,
-      ));
+      _data.add(
+        Point2D.named(
+          id: i,
+          x: cos(angle) * radius,
+          y: sin(angle) * radius,
+          cluster: 0,
+        ),
+      );
     }
 
     for (var i = 0; i < 50; i++) {
       final angle = random.nextDouble() * 2 * pi;
       final radius = random.nextDouble() * 2 + 4;
-      _data.add(Point2D.named(
-        id: i + 50,
-        x: cos(angle) * radius,
-        y: sin(angle) * radius,
-        cluster: 1,
-      ));
+      _data.add(
+        Point2D.named(
+          id: i + 50,
+          x: cos(angle) * radius,
+          y: sin(angle) * radius,
+          cluster: 1,
+        ),
+      );
     }
 
     _trainModel();
@@ -106,17 +112,23 @@ class _Ml10SimState extends State<Ml10Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('MACHINE LEARNING · ML-10',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'MACHINE LEARNING Â· ML-10',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Random Forest',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Random Forest',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Ensemble of decision trees trained on bootstrap samples.',
@@ -135,8 +147,10 @@ class _Ml10SimState extends State<Ml10Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Forest Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Forest Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Text('Number of Trees: $_nTrees'),
             Slider(
@@ -186,14 +200,19 @@ class _Ml10SimState extends State<Ml10Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Forest Performance',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Forest Performance',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _buildMetricCard(
-                      'Accuracy', '${(_accuracy * 100).toStringAsFixed(1)}%', Colors.green),
+                    'Accuracy',
+                    '${(_accuracy * 100).toStringAsFixed(1)}%',
+                    Colors.green,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -201,7 +220,11 @@ class _Ml10SimState extends State<Ml10Sim> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _buildMetricCard('Max Depth', '$_maxDepth', Colors.purple),
+                  child: _buildMetricCard(
+                    'Max Depth',
+                    '$_maxDepth',
+                    Colors.purple,
+                  ),
                 ),
               ],
             ),
@@ -220,9 +243,10 @@ class _Ml10SimState extends State<Ml10Sim> {
           children: [
             Text(label, style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -236,8 +260,10 @@ class _Ml10SimState extends State<Ml10Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Decision Boundary',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Decision Boundary',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 1,
@@ -264,8 +290,10 @@ class _Ml10SimState extends State<Ml10Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Random Forest',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About Random Forest',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Random Forest is an ensemble method that builds multiple decision trees and merges them together. Each tree is trained on a random bootstrap sample of the data, and uses a random subset of features at each split. The final prediction is made by majority voting.',

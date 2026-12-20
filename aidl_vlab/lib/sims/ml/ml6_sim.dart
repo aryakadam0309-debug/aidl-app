@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/ml_models.dart';
 
 // ML-6: Missing Data Imputation
@@ -28,7 +30,7 @@ class _Ml6SimState extends State<Ml6Sim> {
 
   void _regenerateData() {
     final random = Random(42);
-    
+
     // Generate original complete data
     _originalData = List.generate(100, (i) {
       return [
@@ -57,7 +59,10 @@ class _Ml6SimState extends State<Ml6Sim> {
     for (var i = 0; i < _originalData.length; i++) {
       for (var j = 0; j < _originalData[i].length; j++) {
         if (_dataWithMissing[i][j] == null) {
-          _imputationError += pow(_originalData[i][j]! - _imputedData[i][j]!, 2).toDouble();
+          _imputationError += pow(
+            _originalData[i][j]! - _imputedData[i][j]!,
+            2,
+          ).toDouble();
           count++;
         }
       }
@@ -72,21 +77,19 @@ class _Ml6SimState extends State<Ml6Sim> {
         .where((val) => val == null)
         .length;
 
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(missingCount),
-          const SizedBox(height: 16),
-          _buildVisualization(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(missingCount),
+        const SizedBox(height: 16),
+        _buildVisualization(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -98,17 +101,23 @@ class _Ml6SimState extends State<Ml6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('MACHINE LEARNING · ML-6',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'MACHINE LEARNING Â· ML-6',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Missing Data Imputation',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Missing Data Imputation',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Handle missing values in datasets using different imputation strategies.',
@@ -127,8 +136,10 @@ class _Ml6SimState extends State<Ml6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Imputation Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Imputation Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Text('Missing data: $_missingPercent%'),
             Slider(
@@ -182,24 +193,35 @@ class _Ml6SimState extends State<Ml6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Imputation Metrics',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Imputation Metrics',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _buildMetricCard(
-                      'Missing Values', '$missingCount', Colors.red),
+                    'Missing Values',
+                    '$missingCount',
+                    Colors.red,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _buildMetricCard('RMSE',
-                      _imputationError.toStringAsFixed(3), Colors.orange),
+                  child: _buildMetricCard(
+                    'RMSE',
+                    _imputationError.toStringAsFixed(3),
+                    Colors.orange,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _buildMetricCard('Complete Rate',
-                      '${(100 - _missingPercent)}%', Colors.green),
+                  child: _buildMetricCard(
+                    'Complete Rate',
+                    '${(100 - _missingPercent)}%',
+                    Colors.green,
+                  ),
                 ),
               ],
             ),
@@ -218,9 +240,10 @@ class _Ml6SimState extends State<Ml6Sim> {
           children: [
             Text(label, style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -234,8 +257,10 @@ class _Ml6SimState extends State<Ml6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Data Comparison',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Data Comparison',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 1.5,
@@ -266,8 +291,10 @@ class _Ml6SimState extends State<Ml6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Imputation',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About Imputation',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Missing data is common in real-world datasets. Mean imputation replaces missing values with column means. KNN imputation uses k-nearest neighbors to estimate missing values based on similar complete samples.',

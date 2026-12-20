@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// AI-3: Fuzzy Logic Simulator
-/// 
+///
 /// Fuzzy logic system with membership functions and defuzzification
 class Ai3FuzzySim extends StatefulWidget {
   const Ai3FuzzySim({super.key});
@@ -14,7 +15,7 @@ class Ai3FuzzySim extends StatefulWidget {
 class _Ai3FuzzySimState extends State<Ai3FuzzySim> {
   double _temperature = 20.0;
   double _fanSpeed = 0.0;
-  
+
   // Membership functions for temperature
   double _cold(double temp) {
     if (temp <= 10) return 1.0;
@@ -63,10 +64,6 @@ class _Ai3FuzzySimState extends State<Ai3FuzzySim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI-3: Fuzzy Logic Simulator'),
-        backgroundColor: const Color(0xFFE64A19),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -96,10 +93,12 @@ class _Ai3FuzzySimState extends State<Ai3FuzzySim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Input Temperature',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Input Temperature',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            Text('Temperature: ${_temperature.toStringAsFixed(1)}°C'),
+            Text('Temperature: ${_temperature.toStringAsFixed(1)}Â°C'),
             Slider(
               value: _temperature,
               min: 0,
@@ -111,12 +110,18 @@ class _Ai3FuzzySimState extends State<Ai3FuzzySim> {
               },
             ),
             const SizedBox(height: 8),
-            Text('Cold: ${_cold(_temperature).toStringAsFixed(2)}',
-                style: const TextStyle(color: Colors.blue)),
-            Text('Medium: ${_medium(_temperature).toStringAsFixed(2)}',
-                style: const TextStyle(color: Colors.orange)),
-            Text('Hot: ${_hot(_temperature).toStringAsFixed(2)}',
-                style: const TextStyle(color: Colors.red)),
+            Text(
+              'Cold: ${_cold(_temperature).toStringAsFixed(2)}',
+              style: const TextStyle(color: Colors.blue),
+            ),
+            Text(
+              'Medium: ${_medium(_temperature).toStringAsFixed(2)}',
+              style: const TextStyle(color: Colors.orange),
+            ),
+            Text(
+              'Hot: ${_hot(_temperature).toStringAsFixed(2)}',
+              style: const TextStyle(color: Colors.red),
+            ),
           ],
         ),
       ),
@@ -129,8 +134,10 @@ class _Ai3FuzzySimState extends State<Ai3FuzzySim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('Membership Functions',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Membership Functions',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 200,
@@ -158,11 +165,15 @@ class _Ai3FuzzySimState extends State<Ai3FuzzySim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Fuzzy Output',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Fuzzy Output',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            Text('Fan Speed: ${_fanSpeed.toStringAsFixed(1)}%',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              'Fan Speed: ${_fanSpeed.toStringAsFixed(1)}%',
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             LinearProgressIndicator(
               value: _fanSpeed / 100,
@@ -183,8 +194,10 @@ class _Ai3FuzzySimState extends State<Ai3FuzzySim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Fuzzy Rules',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Fuzzy Rules',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             const Text('IF temperature is COLD THEN fan speed is LOW'),
             const Text('IF temperature is MEDIUM THEN fan speed is MEDIUM'),
@@ -202,17 +215,21 @@ class _Ai3FuzzySimState extends State<Ai3FuzzySim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Fuzzy Logic System',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Fuzzy Logic System',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             const Text('1. Fuzzification: Convert crisp input to fuzzy values'),
             const Text('2. Rule Evaluation: Apply fuzzy rules'),
             const Text('3. Inference: Combine rule outputs'),
-            const Text('4. Defuzzification: Convert fuzzy output to crisp value'),
+            const Text(
+              '4. Defuzzification: Convert fuzzy output to crisp value',
+            ),
             const SizedBox(height: 8),
-            const Text('• Handles uncertainty and imprecision'),
-            const Text('• Uses linguistic variables (cold, medium, hot)'),
-            const Text('• Common in control systems'),
+            const Text('â€¢ Handles uncertainty and imprecision'),
+            const Text('â€¢ Uses linguistic variables (cold, medium, hot)'),
+            const Text('â€¢ Common in control systems'),
           ],
         ),
       ),

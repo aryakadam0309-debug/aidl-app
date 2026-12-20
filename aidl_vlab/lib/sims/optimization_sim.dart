@@ -61,7 +61,7 @@ final _surfaces = <_Surface>[
     starts: const [Offset(-1.6, 1.2)],
     maxSteps: 150,
     logScale: true,
-    info: 'f = x² + y² is convex. H = diag(2, 2): both eigenvalues positive, so the origin is the single (global) minimum.',
+    info: 'f = xÂ² + yÂ² is convex. H = diag(2, 2): both eigenvalues positive, so the origin is the single (global) minimum.',
     minimum: Offset.zero,
   ),
   _Surface(
@@ -77,12 +77,13 @@ final _surfaces = <_Surface>[
     starts: const [Offset(-1.8, 0.02)],
     maxSteps: 150,
     logScale: false,
-    info: 'f = x² − y². H = diag(2, −2) has mixed signs, so the origin is a saddle, not a minimum. f is unbounded below along y.',
+    info: 'f = xÂ² âˆ’ yÂ². H = diag(2, âˆ’2) has mixed signs, so the origin is a saddle, not a minimum. f is unbounded below along y.',
   ),
   _Surface(
     name: 'Rosenbrock',
     f: (x, y) => (1 - x) * (1 - x) + 100 * (y - x * x) * (y - x * x),
-    grad: (x, y) => Offset(-2 * (1 - x) - 400 * x * (y - x * x), 200 * (y - x * x)),
+    grad: (x, y) =>
+        Offset(-2 * (1 - x) - 400 * x * (y - x * x), 200 * (y - x * x)),
     x0: -2,
     x1: 2,
     y0: -1,
@@ -92,13 +93,17 @@ final _surfaces = <_Surface>[
     starts: const [Offset(-1.5, 2)],
     maxSteps: 3000,
     logScale: true,
-    info: 'Minimum at (1, 1) in a narrow curved valley. H(1, 1) has eigenvalues ≈ 1001.6 and 0.40, so κ ≈ 2500 (badly conditioned).',
+    info: 'Minimum at (1, 1) in a narrow curved valley. H(1, 1) has eigenvalues â‰ˆ 1001.6 and 0.40, so Îº â‰ˆ 2500 (badly conditioned).',
     minimum: Offset(1, 1),
   ),
   _Surface(
     name: 'Many minima',
-    f: (x, y) => 20 + x * x - 10 * math.cos(_tau * x) + y * y - 10 * math.cos(_tau * y),
-    grad: (x, y) => Offset(2 * x + 10 * _tau * math.sin(_tau * x), 2 * y + 10 * _tau * math.sin(_tau * y)),
+    f: (x, y) =>
+        20 + x * x - 10 * math.cos(_tau * x) + y * y - 10 * math.cos(_tau * y),
+    grad: (x, y) => Offset(
+      2 * x + 10 * _tau * math.sin(_tau * x),
+      2 * y + 10 * _tau * math.sin(_tau * y),
+    ),
     x0: -2.5,
     x1: 2.5,
     y0: -2.5,
@@ -116,9 +121,11 @@ final _surfaces = <_Surface>[
 enum _Opt { gd, momentum, adam }
 
 extension on _Opt {
-  String get label => const ['Gradient descent', 'Momentum (β = 0.9)', 'Adam'][index];
+  String get label =>
+      const ['Gradient descent', 'Momentum (Î² = 0.9)', 'Adam'][index];
   String get short => const ['GD', 'Momentum', 'Adam'][index];
-  Color get color => const [Color(0xFFFFC145), Color(0xFF3DD6D0), Color(0xFFFF5D73)][index];
+  Color get color =>
+      const [Color(0xFFFFC145), Color(0xFF3DD6D0), Color(0xFFFF5D73)][index];
 }
 
 class _Run {
@@ -132,7 +139,8 @@ class _Run {
   _Run(this.opt, this.p, double f0) : path = [p], loss = [f0];
 }
 
-class _OptimizationSimState extends State<OptimizationSim> with TickerProviderStateMixin, SimLoop {
+class _OptimizationSimState extends State<OptimizationSim>
+    with TickerProviderStateMixin, SimLoop {
   int si = 0;
   late double eta, alpha;
   List<Offset> starts = [];
@@ -162,7 +170,8 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
     running = false;
     step = 0;
     runs = [
-      for (final p in starts) [for (final o in _Opt.values) _Run(o, p, s.f(p.dx, p.dy))],
+      for (final p in starts)
+        [for (final o in _Opt.values) _Run(o, p, s.f(p.dx, p.dy))],
     ];
   }
 
@@ -187,7 +196,12 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
             final c1 = 1 - math.pow(b1, r.t), c2 = 1 - math.pow(b2, r.t);
             final mh = r.m / c1.toDouble();
             final sh = r.s / c2.toDouble();
-            r.p -= Offset(mh.dx / (math.sqrt(sh.dx) + eps), mh.dy / (math.sqrt(sh.dy) + eps)) * alpha;
+            r.p -=
+                Offset(
+                  mh.dx / (math.sqrt(sh.dx) + eps),
+                  mh.dy / (math.sqrt(sh.dy) + eps),
+                ) *
+                alpha;
         }
         final w = s.x1 - s.x0, h = s.y1 - s.y0;
         if (!r.p.dx.isFinite ||
@@ -205,7 +219,8 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
     }
   }
 
-  bool get _allDone => step >= s.maxSteps || runs.every((g) => g.every((r) => r.escaped));
+  bool get _allDone =>
+      step >= s.maxSteps || runs.every((g) => g.every((r) => r.escaped));
 
   @override
   void tick(double dt) {
@@ -233,7 +248,10 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
   void _randomStarts() => setState(() {
     starts = [
       for (var i = 0; i < 5; i++)
-        Offset(s.x0 + (0.08 + 0.84 * _rng.nextDouble()) * (s.x1 - s.x0), s.y0 + (0.08 + 0.84 * _rng.nextDouble()) * (s.y1 - s.y0)),
+        Offset(
+          s.x0 + (0.08 + 0.84 * _rng.nextDouble()) * (s.x1 - s.x0),
+          s.y0 + (0.08 + 0.84 * _rng.nextDouble()) * (s.y1 - s.y0),
+        ),
     ];
     _resetRuns();
   });
@@ -258,7 +276,7 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
       children: [
         SimPanel(
           aspectRatio: 1,
-          caption: '${s.name} · tap to add start points (max 5)',
+          caption: '${s.name} Â· tap to add start points (max 5)',
           child: LayoutBuilder(
             builder: (context, c) {
               final size = c.biggest;
@@ -267,9 +285,15 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: RepaintBoundary(child: CustomPaint(painter: _FieldPainter(si))),
+                      child: RepaintBoundary(
+                        child: CustomPaint(painter: _FieldPainter(si)),
+                      ),
                     ),
-                    Positioned.fill(child: CustomPaint(painter: _PathsPainter(s, runs, visible))),
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _PathsPainter(s, runs, visible),
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -287,7 +311,11 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
           onStep: () => setState(_stepAll),
           onReset: () => setState(_resetRuns),
           extra: [
-            SimButton(icon: Icons.casino_rounded, label: '5 random starts', onTap: _randomStarts),
+            SimButton(
+              icon: Icons.casino_rounded,
+              label: '5 random starts',
+              onTap: _randomStarts,
+            ),
             SimButton(
               icon: Icons.restart_alt_rounded,
               label: 'Default start',
@@ -300,7 +328,10 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
         ),
         const SimLabel('Surface'),
         SegmentPicker<int>(
-          items: [for (var i = 0; i < _surfaces.length; i++) (i, _surfaces[i].name, null)],
+          items: [
+            for (var i = 0; i < _surfaces.length; i++)
+              (i, _surfaces[i].name, null),
+          ],
           value: si,
           onChanged: (v) => setState(() => _load(v)),
         ),
@@ -314,20 +345,28 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
             for (final o in _Opt.values)
               FilterChip(
                 selected: visible.contains(o),
-                onSelected: (on) => setState(() => on ? visible.add(o) : visible.remove(o)),
+                onSelected: (on) =>
+                    setState(() => on ? visible.add(o) : visible.remove(o)),
                 showCheckmark: false,
                 avatar: CircleAvatar(backgroundColor: o.color, radius: 6),
                 label: Text(o.label),
-                labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
                 selectedColor: AppColors.blush,
                 backgroundColor: Colors.white,
-                side: BorderSide(color: visible.contains(o) ? AppColors.maroon : AppColors.line),
+                side: BorderSide(
+                  color: visible.contains(o)
+                      ? AppColors.maroon
+                      : AppColors.line,
+                ),
               ),
           ],
         ),
         const SizedBox(height: 8),
         SimSlider(
-          label: 'η (GD, mom.)',
+          label: 'Î· (GD, mom.)',
           value: math.log(eta) / math.ln10,
           min: -4,
           max: -0.5,
@@ -339,7 +378,7 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
           }),
         ),
         SimSlider(
-          label: 'α (Adam)',
+          label: 'Î± (Adam)',
           value: math.log(alpha) / math.ln10,
           min: -3,
           max: -0.5,
@@ -364,12 +403,14 @@ class _OptimizationSimState extends State<OptimizationSim> with TickerProviderSt
           ),
         ),
         const SizedBox(height: 10),
-        if (first.isNotEmpty) _ResultTable(runs: first, status: _status, visible: visible, f: s.f),
+        if (first.isNotEmpty)
+          _ResultTable(runs: first, status: _status, visible: visible, f: s.f),
       ],
     );
   }
 
-  static String _fmtRate(double v) => v >= 0.01 ? v.toStringAsFixed(2) : v.toStringAsFixed(4);
+  static String _fmtRate(double v) =>
+      v >= 0.01 ? v.toStringAsFixed(2) : v.toStringAsFixed(4);
 }
 
 class _ResultTable extends StatelessWidget {
@@ -377,11 +418,23 @@ class _ResultTable extends StatelessWidget {
   final String Function(_Run) status;
   final Set<_Opt> visible;
   final _F2 f;
-  const _ResultTable({required this.runs, required this.status, required this.visible, required this.f});
+  const _ResultTable({
+    required this.runs,
+    required this.status,
+    required this.visible,
+    required this.f,
+  });
   @override
   Widget build(BuildContext context) {
-    const head = TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppColors.maroon);
-    const cell = TextStyle(fontSize: 12.5, fontFeatures: [FontFeature.tabularFigures()]);
+    const head = TextStyle(
+      fontWeight: FontWeight.w800,
+      fontSize: 12,
+      color: AppColors.maroon,
+    );
+    const cell = TextStyle(
+      fontSize: 12.5,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -390,7 +443,12 @@ class _ResultTable extends StatelessWidget {
         border: Border.all(color: AppColors.line),
       ),
       child: Table(
-        columnWidths: const {0: FlexColumnWidth(1.3), 1: FlexColumnWidth(1.6), 2: FlexColumnWidth(1.2), 3: FlexColumnWidth(1.2)},
+        columnWidths: const {
+          0: FlexColumnWidth(1.3),
+          1: FlexColumnWidth(1.6),
+          2: FlexColumnWidth(1.2),
+          3: FlexColumnWidth(1.2),
+        },
         children: [
           const TableRow(
             children: [
@@ -411,22 +469,36 @@ class _ResultTable extends StatelessWidget {
                         CircleAvatar(backgroundColor: r.opt.color, radius: 5),
                         const SizedBox(width: 6),
                         Flexible(
-                          child: Text(r.opt.short, style: cell.copyWith(fontWeight: FontWeight.w700)),
+                          child: Text(
+                            r.opt.short,
+                            style: cell.copyWith(fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ],
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(r.escaped ? 'left the plot' : '(${fixed(r.p.dx, 3)}, ${fixed(r.p.dy, 3)})', style: cell),
+                    child: Text(
+                      r.escaped
+                          ? 'left the plot'
+                          : '(${fixed(r.p.dx, 3)}, ${fixed(r.p.dy, 3)})',
+                      style: cell,
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(r.escaped ? '—' : _fmtF(f(r.p.dx, r.p.dy)), style: cell),
+                    child: Text(
+                      r.escaped ? 'â€”' : _fmtF(f(r.p.dx, r.p.dy)),
+                      style: cell,
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(status(r), style: cell.copyWith(fontWeight: FontWeight.w700)),
+                    child: Text(
+                      status(r),
+                      style: cell.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ],
               ),
@@ -435,7 +507,9 @@ class _ResultTable extends StatelessWidget {
     );
   }
 
-  static String _fmtF(double v) => v.abs() >= 0.001 || v == 0 ? fixed(v, 4) : v.toStringAsExponential(1).replaceFirst('-', '−');
+  static String _fmtF(double v) => v.abs() >= 0.001 || v == 0
+      ? fixed(v, 4)
+      : v.toStringAsExponential(1).replaceFirst('-', 'âˆ’');
 }
 
 class _FieldPainter extends CustomPainter {
@@ -470,9 +544,22 @@ class _FieldPainter extends CustomPainter {
       ..strokeWidth = 1;
     canvas.drawLine(v.toPx(Offset(s.x0, 0)), v.toPx(Offset(s.x1, 0)), ax);
     canvas.drawLine(v.toPx(Offset(0, s.y0)), v.toPx(Offset(0, s.y1)), ax);
-    if (s.minimum != null) paintStar(canvas, v.toPx(s.minimum!), 6, Colors.white);
-    paintLabel(canvas, 'x →', Offset(size.width - 28, v.toPx(Offset(0, 0)).dy + 4), color: Colors.white38, size: 10);
-    paintLabel(canvas, 'y', Offset(v.toPx(Offset.zero).dx + 6, 30), color: Colors.white38, size: 10);
+    if (s.minimum != null)
+      paintStar(canvas, v.toPx(s.minimum!), 6, Colors.white);
+    paintLabel(
+      canvas,
+      'x â†’',
+      Offset(size.width - 28, v.toPx(Offset(0, 0)).dy + 4),
+      color: Colors.white38,
+      size: 10,
+    );
+    paintLabel(
+      canvas,
+      'y',
+      Offset(v.toPx(Offset.zero).dx + 6, 30),
+      color: Colors.white38,
+      size: 10,
+    );
   }
 
   @override
@@ -526,7 +613,14 @@ class _PathsPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );
-      paintLabel(canvas, '${i + 1}', p + const Offset(8, -16), color: Colors.white, size: 11, weight: FontWeight.w800);
+      paintLabel(
+        canvas,
+        '${i + 1}',
+        p + const Offset(8, -16),
+        color: Colors.white,
+        size: 11,
+        weight: FontWeight.w800,
+      );
     }
     canvas.restore();
   }
@@ -546,7 +640,8 @@ class _LossPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.simBg);
     const left = 40.0, right = 10.0, top = 24.0, bottom = 16.0;
     final w = size.width - left - right, h = size.height - top - bottom;
-    double tr(double f) => s.logScale ? math.log(math.max(f, 1e-10)) / math.ln10 : f;
+    double tr(double f) =>
+        s.logScale ? math.log(math.max(f, 1e-10)) / math.ln10 : f;
     var lo = double.infinity, hi = -double.infinity;
     for (final r in runs) {
       if (!visible.contains(r.opt)) continue;
@@ -573,11 +668,17 @@ class _LossPainter extends CustomPainter {
     double px(int k) => left + k / s.maxSteps * w;
     for (var i = 0; i <= 2; i++) {
       final yy = top + h * i / 2;
-      canvas.drawLine(Offset(left, yy), Offset(size.width - right, yy), Paint()..color = AppColors.simGrid);
+      canvas.drawLine(
+        Offset(left, yy),
+        Offset(size.width - right, yy),
+        Paint()..color = AppColors.simGrid,
+      );
       final val = hi - (hi - lo) * i / 2;
       paintLabel(
         canvas,
-        s.logScale ? '1e${val.round()}'.replaceFirst('-', '−') : fmtNum(val, 1),
+        s.logScale
+            ? '1e${val.round()}'.replaceFirst('-', 'âˆ’')
+            : fmtNum(val, 1),
         Offset(2, yy - 7),
         color: Colors.white38,
         size: 9,

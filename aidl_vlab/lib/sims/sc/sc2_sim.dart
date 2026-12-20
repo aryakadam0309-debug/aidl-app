@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// SC-2: Activation Function Explorer
-/// 
+///
 /// Interactive exploration of neural network activation functions:
 /// Step, Sigmoid, Tanh, ReLU, Leaky ReLU, and Softmax.
 /// Users can compare functions, view derivatives, and explore properties.
@@ -15,31 +16,54 @@ class Sc2Sim extends StatefulWidget {
 }
 
 enum ActivationFunction {
-  step('Step', 'f(x) = 0 if x < 0, otherwise 1', 
-      'McCulloch-Pitts neuron activation. Produces binary output based on a threshold.',
-      'f\'(x) = 0 (undefined at x=0)'),
-  sigmoid('Sigmoid', 'f(x) = 1 / (1 + e⁻ˣ)',
-      'Smooth S-shaped curve mapping inputs to (0, 1). Common in early neural networks.',
-      'f\'(x) = f(x)(1 - f(x))'),
-  tanh('Tanh', 'f(x) = tanh(x) = (eˣ - e⁻ˣ) / (eˣ + e⁻ˣ)',
-      'Maps inputs to (-1, 1). Zero-centered, often performs better than sigmoid.',
-      'f\'(x) = 1 - f(x)²'),
-  relu('ReLU', 'f(x) = max(0, x)',
-      'Rectified Linear Unit. Simple and efficient, widely used in modern deep networks.',
-      'f\'(x) = 1 if x > 0, else 0'),
-  leakyRelu('Leaky ReLU', 'f(x) = max(0.01x, x)',
-      'Variant of ReLU allowing small negative values. Addresses the dying ReLU problem.',
-      'f\'(x) = 1 if x > 0, else 0.01'),
-  softmax('Softmax', 'softmax(xᵢ) = eˣⁱ / Σⱼ eˣʲ',
-      'Converts vector of values into probability distribution. Used in multi-class classification.',
-      'Complex - involves Jacobian matrix');
+  step(
+    'Step',
+    'f(x) = 0 if x < 0, otherwise 1',
+    'McCulloch-Pitts neuron activation. Produces binary output based on a threshold.',
+    'f\'(x) = 0 (undefined at x=0)',
+  ),
+  sigmoid(
+    'Sigmoid',
+    'f(x) = 1 / (1 + eâ»Ë£)',
+    'Smooth S-shaped curve mapping inputs to (0, 1). Common in early neural networks.',
+    'f\'(x) = f(x)(1 - f(x))',
+  ),
+  tanh(
+    'Tanh',
+    'f(x) = tanh(x) = (eË£ - eâ»Ë£) / (eË£ + eâ»Ë£)',
+    'Maps inputs to (-1, 1). Zero-centered, often performs better than sigmoid.',
+    'f\'(x) = 1 - f(x)Â²',
+  ),
+  relu(
+    'ReLU',
+    'f(x) = max(0, x)',
+    'Rectified Linear Unit. Simple and efficient, widely used in modern deep networks.',
+    'f\'(x) = 1 if x > 0, else 0',
+  ),
+  leakyRelu(
+    'Leaky ReLU',
+    'f(x) = max(0.01x, x)',
+    'Variant of ReLU allowing small negative values. Addresses the dying ReLU problem.',
+    'f\'(x) = 1 if x > 0, else 0.01',
+  ),
+  softmax(
+    'Softmax',
+    'softmax(xáµ¢) = eË£â± / Î£â±¼ eË£Ê²',
+    'Converts vector of values into probability distribution. Used in multi-class classification.',
+    'Complex - involves Jacobian matrix',
+  );
 
   final String displayName;
   final String formula;
   final String description;
   final String derivative;
-  
-  const ActivationFunction(this.displayName, this.formula, this.description, this.derivative);
+
+  const ActivationFunction(
+    this.displayName,
+    this.formula,
+    this.description,
+    this.derivative,
+  );
 }
 
 class _Sc2SimState extends State<Sc2Sim> {
@@ -53,7 +77,8 @@ class _Sc2SimState extends State<Sc2Sim> {
 
   // Animation state
   bool _isAnimating = false;
-  int _animationStage = 0; // 0: idle, 1: input, 2: function, 3: output, 4: graph
+  int _animationStage =
+      0; // 0: idle, 1: input, 2: function, 3: output, 4: graph
   bool _isPaused = false;
   Timer? _animationTimer;
 
@@ -185,10 +210,6 @@ class _Sc2SimState extends State<Sc2Sim> {
     final derivativeValue = _derivative(_selectedActivation, _inputValue);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SC-2: Activation Function Explorer'),
-        backgroundColor: const Color(0xFF26A69A),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -230,8 +251,10 @@ class _Sc2SimState extends State<Sc2Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Select Activation Function', 
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Select Activation Function',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -264,13 +287,17 @@ class _Sc2SimState extends State<Sc2Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Function Details', 
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Function Details',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Text('Formula:', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text(_selectedActivation.formula, 
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+            Text(
+              _selectedActivation.formula,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            ),
             const SizedBox(height: 12),
             Text('Description:', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
@@ -278,8 +305,10 @@ class _Sc2SimState extends State<Sc2Sim> {
             const SizedBox(height: 12),
             Text('Derivative:', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text(_selectedActivation.derivative, 
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+            Text(
+              _selectedActivation.derivative,
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            ),
           ],
         ),
       ),
@@ -293,8 +322,10 @@ class _Sc2SimState extends State<Sc2Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Input Value (x): ${_inputValue.toFixed(2)}',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+            Text(
+              'Input Value (x): ${_inputValue.toFixed(2)}',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            ),
             Slider(
               value: _inputValue,
               min: _xMin,
@@ -316,11 +347,18 @@ class _Sc2SimState extends State<Sc2Sim> {
               ),
               child: Column(
                 children: [
-                  Text('f(${_inputValue.toFixed(2)}) = ${output.toFixed(4)}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(
+                    'f(${_inputValue.toFixed(2)}) = ${output.toFixed(4)}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text('f\'(${_inputValue.toFixed(2)}) = ${derivativeValue.toFixed(4)}',
-                      style: const TextStyle(fontSize: 14)),
+                  Text(
+                    'f\'(${_inputValue.toFixed(2)}) = ${derivativeValue.toFixed(4)}',
+                    style: const TextStyle(fontSize: 14),
+                  ),
                 ],
               ),
             ),
@@ -339,7 +377,8 @@ class _Sc2SimState extends State<Sc2Sim> {
             CheckboxListTile(
               title: const Text('Show Derivative'),
               value: _showDerivative,
-              onChanged: (value) => setState(() => _showDerivative = value ?? false),
+              onChanged: (value) =>
+                  setState(() => _showDerivative = value ?? false),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
@@ -368,8 +407,10 @@ class _Sc2SimState extends State<Sc2Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Select Functions to Compare',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Select Functions to Compare',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -392,8 +433,13 @@ class _Sc2SimState extends State<Sc2Sim> {
             ),
             if (_comparedActivations.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text('Comparing ${_comparedActivations.length} function(s): ${_comparedActivations.map((f) => f.displayName).join(", ")}',
-                  style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+              Text(
+                'Comparing ${_comparedActivations.length} function(s): ${_comparedActivations.map((f) => f.displayName).join(", ")}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
             ],
           ],
         ),
@@ -408,8 +454,10 @@ class _Sc2SimState extends State<Sc2Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Plot Range',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Plot Range',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Text('X Min: ${_xMin.toInt()}'),
             Slider(
@@ -441,8 +489,10 @@ class _Sc2SimState extends State<Sc2Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Activation Function Execution',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Activation Function Execution',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -454,14 +504,19 @@ class _Sc2SimState extends State<Sc2Sim> {
                   label: const Text('Run'),
                 ),
                 ElevatedButton.icon(
-                  onPressed: !_isAnimating || _animationStage == 0 
-                      ? null 
+                  onPressed: !_isAnimating || _animationStage == 0
+                      ? null
                       : (_isPaused ? _resumeAnimation : _pauseAnimation),
-                  icon: Icon(_isPaused ? Icons.play_arrow : Icons.pause, size: 18),
+                  icon: Icon(
+                    _isPaused ? Icons.play_arrow : Icons.pause,
+                    size: 18,
+                  ),
                   label: Text(_isPaused ? 'Resume' : 'Pause'),
                 ),
                 ElevatedButton.icon(
-                  onPressed: !_isPaused || _animationStage >= 4 ? null : _stepAnimation,
+                  onPressed: !_isPaused || _animationStage >= 4
+                      ? null
+                      : _stepAnimation,
                   icon: const Icon(Icons.skip_next, size: 18),
                   label: const Text('Step'),
                 ),
@@ -484,8 +539,10 @@ class _Sc2SimState extends State<Sc2Sim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('Processing Flow',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Processing Flow',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 200,
@@ -503,7 +560,10 @@ class _Sc2SimState extends State<Sc2Sim> {
               const SizedBox(height: 8),
               Text(
                 _getAnimationStageText(),
-                style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
               ),
             ],
           ],
@@ -514,11 +574,16 @@ class _Sc2SimState extends State<Sc2Sim> {
 
   String _getAnimationStageText() {
     switch (_animationStage) {
-      case 1: return 'Step 1: Input value';
-      case 2: return 'Step 2: Applying activation function';
-      case 3: return 'Step 3: Output generated';
-      case 4: return 'Step 4: Visualizing on graph';
-      default: return '';
+      case 1:
+        return 'Step 1: Input value';
+      case 2:
+        return 'Step 2: Applying activation function';
+      case 3:
+        return 'Step 3: Output generated';
+      case 4:
+        return 'Step 4: Visualizing on graph';
+      default:
+        return '';
     }
   }
 
@@ -529,15 +594,19 @@ class _Sc2SimState extends State<Sc2Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_showDerivative ? 'Derivative Plot' : 'Function Plot',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              _showDerivative ? 'Derivative Plot' : 'Function Plot',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 300,
               child: CustomPaint(
                 painter: _FunctionPlotPainter(
                   selectedFunction: _selectedActivation,
-                  comparedFunctions: _comparisonMode ? _comparedActivations.toList() : [],
+                  comparedFunctions: _comparisonMode
+                      ? _comparedActivations.toList()
+                      : [],
                   showDerivative: _showDerivative,
                   xMin: _xMin,
                   xMax: _xMax,
@@ -562,8 +631,10 @@ class _Sc2SimState extends State<Sc2Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Key Properties',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Key Properties',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             _buildProperty('Range', _getRange()),
             _buildProperty('Non-linear', _isNonLinear()),
@@ -583,7 +654,10 @@ class _Sc2SimState extends State<Sc2Sim> {
         children: [
           SizedBox(
             width: 120,
-            child: Text('$label:', style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              '$label:',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           Expanded(child: Text(value)),
         ],
@@ -593,12 +667,18 @@ class _Sc2SimState extends State<Sc2Sim> {
 
   String _getRange() {
     switch (_selectedActivation) {
-      case ActivationFunction.step: return '[0, 1]';
-      case ActivationFunction.sigmoid: return '(0, 1)';
-      case ActivationFunction.tanh: return '(-1, 1)';
-      case ActivationFunction.relu: return '[0, ∞)';
-      case ActivationFunction.leakyRelu: return '(-∞, ∞)';
-      case ActivationFunction.softmax: return '[0, 1]';
+      case ActivationFunction.step:
+        return '[0, 1]';
+      case ActivationFunction.sigmoid:
+        return '(0, 1)';
+      case ActivationFunction.tanh:
+        return '(-1, 1)';
+      case ActivationFunction.relu:
+        return '[0, âˆž)';
+      case ActivationFunction.leakyRelu:
+        return '(-âˆž, âˆž)';
+      case ActivationFunction.softmax:
+        return '[0, 1]';
     }
   }
 
@@ -608,8 +688,9 @@ class _Sc2SimState extends State<Sc2Sim> {
 
   String _isDifferentiable() {
     return _selectedActivation == ActivationFunction.step ||
-           _selectedActivation == ActivationFunction.relu
-        ? 'No (at some points)' : 'Yes';
+            _selectedActivation == ActivationFunction.relu
+        ? 'No (at some points)'
+        : 'Yes';
   }
 
   String _isZeroCentered() {
@@ -618,12 +699,18 @@ class _Sc2SimState extends State<Sc2Sim> {
 
   String _getCommonUse() {
     switch (_selectedActivation) {
-      case ActivationFunction.step: return 'Binary classification, perceptrons';
-      case ActivationFunction.sigmoid: return 'Binary classification output';
-      case ActivationFunction.tanh: return 'Hidden layers in RNNs';
-      case ActivationFunction.relu: return 'Hidden layers in deep networks';
-      case ActivationFunction.leakyRelu: return 'Hidden layers (addresses dying ReLU)';
-      case ActivationFunction.softmax: return 'Multi-class classification output';
+      case ActivationFunction.step:
+        return 'Binary classification, perceptrons';
+      case ActivationFunction.sigmoid:
+        return 'Binary classification output';
+      case ActivationFunction.tanh:
+        return 'Hidden layers in RNNs';
+      case ActivationFunction.relu:
+        return 'Hidden layers in deep networks';
+      case ActivationFunction.leakyRelu:
+        return 'Hidden layers (addresses dying ReLU)';
+      case ActivationFunction.softmax:
+        return 'Multi-class classification output';
     }
   }
 }
@@ -654,11 +741,15 @@ class _ActivationFlowPainter extends CustomPainter {
 
     // Input node
     final inputCenter = Offset(size.width * 0.15, size.height * 0.5);
-    paint.color = animationStage >= 1 ? const Color(0xFF28734B) : Colors.grey[300]!;
-    strokePaint.color = animationStage >= 1 ? const Color(0xFF28734B) : Colors.grey[600]!;
+    paint.color = animationStage >= 1
+        ? const Color(0xFF28734B)
+        : Colors.grey[300]!;
+    strokePaint.color = animationStage >= 1
+        ? const Color(0xFF28734B)
+        : Colors.grey[600]!;
     canvas.drawCircle(inputCenter, 40, paint);
     canvas.drawCircle(inputCenter, 40, strokePaint);
-    
+
     final textPainter = TextPainter(
       text: TextSpan(
         text: 'Input\nx = ${inputValue.toStringAsFixed(2)}',
@@ -671,18 +762,28 @@ class _ActivationFlowPainter extends CustomPainter {
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
     )..layout();
-    textPainter.paint(canvas, Offset(inputCenter.dx - textPainter.width / 2, inputCenter.dy - textPainter.height / 2));
+    textPainter.paint(
+      canvas,
+      Offset(
+        inputCenter.dx - textPainter.width / 2,
+        inputCenter.dy - textPainter.height / 2,
+      ),
+    );
 
     // Connection line
     final lineStart = Offset(inputCenter.dx + 40, inputCenter.dy);
     final lineEnd = Offset(size.width * 0.5 - 80, size.height * 0.5);
-    strokePaint.color = animationStage >= 2 ? const Color(0xFF28734B) : Colors.grey[400]!;
+    strokePaint.color = animationStage >= 2
+        ? const Color(0xFF28734B)
+        : Colors.grey[400]!;
     strokePaint.strokeWidth = animationStage >= 2 ? 3 : 2;
     canvas.drawLine(lineStart, lineEnd, strokePaint);
-    
+
     // Arrow
     final arrowPaint = Paint()
-      ..color = animationStage >= 2 ? const Color(0xFF28734B) : Colors.grey[600]!
+      ..color = animationStage >= 2
+          ? const Color(0xFF28734B)
+          : Colors.grey[600]!
       ..style = PaintingStyle.fill;
     final arrowPath = Path();
     arrowPath.moveTo(lineEnd.dx, lineEnd.dy);
@@ -701,7 +802,9 @@ class _ActivationFlowPainter extends CustomPainter {
       const Radius.circular(8),
     );
     paint.color = Colors.white;
-    strokePaint.color = animationStage >= 2 ? const Color(0xFF800000) : Colors.grey[600]!;
+    strokePaint.color = animationStage >= 2
+        ? const Color(0xFF800000)
+        : Colors.grey[600]!;
     strokePaint.strokeWidth = animationStage >= 2 ? 3 : 2;
     canvas.drawRRect(functionRect, paint);
     canvas.drawRRect(functionRect, strokePaint);
@@ -711,7 +814,11 @@ class _ActivationFlowPainter extends CustomPainter {
         children: [
           TextSpan(
             text: '$functionName\n',
-            style: const TextStyle(color: Color(0xFF800000), fontSize: 16, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              color: Color(0xFF800000),
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const TextSpan(
             text: 'f(x)',
@@ -724,18 +831,25 @@ class _ActivationFlowPainter extends CustomPainter {
     )..layout();
     functionTextPainter.paint(
       canvas,
-      Offset(size.width * 0.5 - functionTextPainter.width / 2, size.height * 0.5 - functionTextPainter.height / 2),
+      Offset(
+        size.width * 0.5 - functionTextPainter.width / 2,
+        size.height * 0.5 - functionTextPainter.height / 2,
+      ),
     );
 
     // Output connection
     final outputLineStart = Offset(size.width * 0.5 + 80, size.height * 0.5);
     final outputLineEnd = Offset(size.width * 0.85 - 40, size.height * 0.5);
-    strokePaint.color = animationStage >= 3 ? const Color(0xFF28734B) : Colors.grey[400]!;
+    strokePaint.color = animationStage >= 3
+        ? const Color(0xFF28734B)
+        : Colors.grey[400]!;
     strokePaint.strokeWidth = animationStage >= 3 ? 3 : 2;
     canvas.drawLine(outputLineStart, outputLineEnd, strokePaint);
-    
+
     final outputArrowPaint = Paint()
-      ..color = animationStage >= 3 ? const Color(0xFF28734B) : Colors.grey[600]!
+      ..color = animationStage >= 3
+          ? const Color(0xFF28734B)
+          : Colors.grey[600]!
       ..style = PaintingStyle.fill;
     final outputArrowPath = Path();
     outputArrowPath.moveTo(outputLineEnd.dx, outputLineEnd.dy);
@@ -746,15 +860,20 @@ class _ActivationFlowPainter extends CustomPainter {
 
     // Output node
     final outputCenter = Offset(size.width * 0.85, size.height * 0.5);
-    paint.color = animationStage >= 3 ? const Color(0xFF28734B) : Colors.grey[300]!;
-    strokePaint.color = animationStage >= 3 ? const Color(0xFF28734B) : Colors.grey[600]!;
+    paint.color = animationStage >= 3
+        ? const Color(0xFF28734B)
+        : Colors.grey[300]!;
+    strokePaint.color = animationStage >= 3
+        ? const Color(0xFF28734B)
+        : Colors.grey[600]!;
     strokePaint.strokeWidth = 2;
     canvas.drawCircle(outputCenter, 40, paint);
     canvas.drawCircle(outputCenter, 40, strokePaint);
 
     final outputTextPainter = TextPainter(
       text: TextSpan(
-        text: 'Output\n${animationStage >= 3 ? output.toStringAsFixed(4) : "?"}',
+        text:
+            'Output\n${animationStage >= 3 ? output.toStringAsFixed(4) : "?"}',
         style: TextStyle(
           color: animationStage >= 3 ? Colors.white : Colors.black87,
           fontSize: 14,
@@ -766,7 +885,10 @@ class _ActivationFlowPainter extends CustomPainter {
     )..layout();
     outputTextPainter.paint(
       canvas,
-      Offset(outputCenter.dx - outputTextPainter.width / 2, outputCenter.dy - outputTextPainter.height / 2),
+      Offset(
+        outputCenter.dx - outputTextPainter.width / 2,
+        outputCenter.dy - outputTextPainter.height / 2,
+      ),
     );
   }
 
@@ -818,8 +940,10 @@ class _FunctionPlotPainter extends CustomPainter {
     final yMax = points.reduce(math.max);
     final yRange = yMax - yMin;
 
-    double xScale(double x) => padding + ((x - xMin) / (xMax - xMin)) * plotWidth;
-    double yScale(double y) => size.height - padding - ((y - yMin) / yRange) * plotHeight;
+    double xScale(double x) =>
+        padding + ((x - xMin) / (xMax - xMin)) * plotWidth;
+    double yScale(double y) =>
+        size.height - padding - ((y - yMin) / yRange) * plotHeight;
 
     // Draw grid
     final gridPaint = Paint()
@@ -829,36 +953,66 @@ class _FunctionPlotPainter extends CustomPainter {
     for (var i = 0; i <= 4; i++) {
       final x = xMin + (xMax - xMin) * i / 4;
       final xPos = xScale(x);
-      canvas.drawLine(Offset(xPos, padding), Offset(xPos, size.height - padding), gridPaint);
-      
+      canvas.drawLine(
+        Offset(xPos, padding),
+        Offset(xPos, size.height - padding),
+        gridPaint,
+      );
+
       final textPainter = TextPainter(
-        text: TextSpan(text: x.toStringAsFixed(1), style: const TextStyle(fontSize: 10, color: Colors.black54)),
+        text: TextSpan(
+          text: x.toStringAsFixed(1),
+          style: const TextStyle(fontSize: 10, color: Colors.black54),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(canvas, Offset(xPos - textPainter.width / 2, size.height - padding + 5));
+      textPainter.paint(
+        canvas,
+        Offset(xPos - textPainter.width / 2, size.height - padding + 5),
+      );
     }
 
     for (var i = 0; i <= 4; i++) {
       final y = yMin + yRange * i / 4;
       final yPos = yScale(y);
-      canvas.drawLine(Offset(padding, yPos), Offset(size.width - padding, yPos), gridPaint);
-      
+      canvas.drawLine(
+        Offset(padding, yPos),
+        Offset(size.width - padding, yPos),
+        gridPaint,
+      );
+
       final textPainter = TextPainter(
-        text: TextSpan(text: y.toStringAsFixed(2), style: const TextStyle(fontSize: 10, color: Colors.black54)),
+        text: TextSpan(
+          text: y.toStringAsFixed(2),
+          style: const TextStyle(fontSize: 10, color: Colors.black54),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(canvas, Offset(padding - textPainter.width - 5, yPos - textPainter.height / 2));
+      textPainter.paint(
+        canvas,
+        Offset(padding - textPainter.width - 5, yPos - textPainter.height / 2),
+      );
     }
 
     // Draw axes
     final axisPaint = Paint()
       ..color = Colors.black87
       ..strokeWidth = 2;
-    canvas.drawLine(Offset(padding, size.height - padding), Offset(size.width - padding, size.height - padding), axisPaint);
-    canvas.drawLine(Offset(padding, padding), Offset(padding, size.height - padding), axisPaint);
+    canvas.drawLine(
+      Offset(padding, size.height - padding),
+      Offset(size.width - padding, size.height - padding),
+      axisPaint,
+    );
+    canvas.drawLine(
+      Offset(padding, padding),
+      Offset(padding, size.height - padding),
+      axisPaint,
+    );
 
     // Draw function(s)
-    final functionsToPlot = comparedFunctions.isEmpty ? [selectedFunction] : comparedFunctions;
+    final functionsToPlot = comparedFunctions.isEmpty
+        ? [selectedFunction]
+        : comparedFunctions;
     final colors = [
       Colors.blue,
       Colors.red,
@@ -874,9 +1028,11 @@ class _FunctionPlotPainter extends CustomPainter {
       bool started = false;
 
       for (var x = xMin; x <= xMax; x += (xMax - xMin) / 200) {
-        final y = showDerivative ? derivativeCallback(fn, x) : activateCallback(fn, x);
+        final y = showDerivative
+            ? derivativeCallback(fn, x)
+            : activateCallback(fn, x);
         final point = Offset(xScale(x), yScale(y));
-        
+
         if (!started) {
           path.moveTo(point.dx, point.dy);
           started = true;

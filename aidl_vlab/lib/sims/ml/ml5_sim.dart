@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/ml_models.dart';
 
 class Ml5Sim extends StatefulWidget {
@@ -30,7 +32,7 @@ class _Ml5SimState extends State<Ml5Sim> {
     _points = _makeCloud(_count, _angle, _spread);
     final data = _points.map((p) => [p.x, p.y]).toList();
     _pcaResult = PCA.fit(data);
-    
+
     _projections = _points.map((p) {
       final projected = PCA.transform(
         [p.x, p.y],
@@ -74,21 +76,19 @@ class _Ml5SimState extends State<Ml5Sim> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildVisualization(),
-          const SizedBox(height: 16),
-          _buildMetrics(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildVisualization(),
+        const SizedBox(height: 16),
+        _buildMetrics(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -101,7 +101,7 @@ class _Ml5SimState extends State<Ml5Sim> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'MACHINE LEARNING · ML-5',
+              'MACHINE LEARNING Â· ML-5',
               style: TextStyle(
                 color: Colors.white70,
                 fontSize: 12,
@@ -135,8 +135,10 @@ class _Ml5SimState extends State<Ml5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('PCA Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'PCA Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             _buildSlider(
               'Cloud angle',
@@ -148,7 +150,7 @@ class _Ml5SimState extends State<Ml5Sim> {
                 _angle = val.toInt();
                 _regenerateData();
               }),
-              suffix: '°',
+              suffix: 'Â°',
             ),
             _buildSlider(
               'Spread ratio',
@@ -228,8 +230,10 @@ class _Ml5SimState extends State<Ml5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Data Visualization',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Data Visualization',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 1.4,
@@ -262,8 +266,10 @@ class _Ml5SimState extends State<Ml5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('PCA Statistics',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'PCA Statistics',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -318,13 +324,16 @@ class _Ml5SimState extends State<Ml5Sim> {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            Text(label,
-                style: const TextStyle(fontSize: 11),
-                textAlign: TextAlign.center),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -339,8 +348,10 @@ class _Ml5SimState extends State<Ml5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Understanding PCA',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'Understanding PCA',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'PCA finds the directions of maximum variance in your data. The first principal component captures the most variation, the second captures the second most (orthogonal to the first), and so on. By projecting data onto fewer components, you can reduce dimensionality while preserving most of the information.',

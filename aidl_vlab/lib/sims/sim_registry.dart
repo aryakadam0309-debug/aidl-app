@@ -6,7 +6,6 @@ import 'dl/dl3_sim.dart';
 import 'dl/dl4_sim.dart';
 import 'dl/dl5_sim.dart';
 import 'dl/dl6_sim.dart';
-import 'dl/dl7_sim.dart';
 import 'dl/dl8_sim.dart';
 import 'dl/dl9_sim.dart';
 import 'eigen_sim.dart';
@@ -26,6 +25,16 @@ import 'ml/ml10_sim.dart';
 import 'ml/ml11_sim.dart';
 import 'optimization_sim.dart';
 import 'root_finding_sim.dart';
+import 'ai/ai1_search_sim.dart';
+import 'ai/ai5_qlearning_sim.dart';
+import 'ai/ai6_ocr_sim.dart';
+import 'st/st2_sim.dart';
+import 'st/st3_sim.dart';
+import 'st/st4_sim.dart';
+import 'st/st5_sim.dart';
+import 'st/st6_sim.dart';
+import 'st/st7_sim.dart';
+import 'st/st8_sim.dart';
 import 'ai/ai2_csp_sim.dart';
 import 'ai/ai3_fuzzy_sim.dart';
 import 'ai/ai4_genetic_sim.dart';
@@ -45,7 +54,7 @@ Widget buildSimulation(String slug) => switch (slug) {
   'gradient-descent' => const GradientDescentSim(),
   'eigenvectors' => const EigenSim(),
   'optimization' => const OptimizationSim(),
-  
+
   // Unit 2: Deep Learning
   'handdrawn-digits' => const HandDrawnDigitsSim(),
   'dl1-activation-function-explorer' => const Dl1Sim(),
@@ -56,10 +65,10 @@ Widget buildSimulation(String slug) => switch (slug) {
   'dl6-batch-normalization' => const Dl6Sim(),
   'dl8-convolutional-neural-networks-cnn' => const Dl8Sim(),
   'dl9-recurrent-neural-networks-rnn' => const Dl9Sim(),
-  
+
   // Unit 3: Statistics
-  'st-1-probability-distributions' => const St1Sim(),
-  
+  'st1-probability-distributions' => const St1Sim(),
+
   // Unit 4: Machine Learning
   'ml-1-decision-tree-visualization-and-overfitting' => const Ml1Sim(),
   'ml-2-k-nearest-neighbors-knn-classifier' => const Ml2Sim(),
@@ -72,13 +81,13 @@ Widget buildSimulation(String slug) => switch (slug) {
   'ml-9-support-vector-machine-svm' => const Ml9Sim(),
   'ml-10-random-forest' => const Ml10Sim(),
   'ml-11-ensemble-learning' => const Ml11Sim(),
-  
+
   // Unit 5: Artificial Intelligence
   'ai2-constraint-satisfaction-problems' => const Ai2CspSim(),
   'ai3-fuzzy-logic' => const Ai3FuzzySim(),
   'ai4-genetic-algorithm' => const Ai4GeneticSim(),
   'ai7-pose-estimation' => const Ai7PoseSim(),
-  
+
   // Unit 6: Soft Computing
   'sc-1-mp-neuron-and-logic-gates-building' => const Sc1Sim(),
   'sc-2-activation-function-explorer' => const Sc2Sim(),
@@ -86,7 +95,18 @@ Widget buildSimulation(String slug) => switch (slug) {
   'sc-4-supervised-learning-backpropagation-and-rbf' => const Sc4Sim(),
   'sc-5-unsupervised-learning-self-organizing-map-som' => const Sc5Sim(),
   'sc-6-associative-memory-network-dhn-and-bam' => const Sc6Sim(),
-  
+
+  'st-2-sampling-distribution-and-central-limit-theorem' => const St2Sim(),
+  'st-3-hypothesis-testing-and-statistical-power' => const St3Sim(),
+  'st-4-bootstrap-and-permutation-testing' => const St4Sim(),
+  'st-5-bayesian-inference-simulator' => const St5Sim(),
+  'st-6-statistical-quality-control' => const St6Sim(),
+  'st-7-design-of-experiments' => const St7Sim(),
+  'st-8-time-series-analysis-and-forecasting' => const St8Sim(),
+
+  'ai1-search-algorithms' => const Ai1SearchSim(),
+  'ai5-qlearning' => const Ai5QLearningSim(),
+  'ai6-ocr' => const Ai6OcrSim(),
   // Default: Coming soon
   _ => const Center(
     child: Padding(

@@ -16,12 +16,13 @@ const _e1Color = Color(0xFFFFC145);
 const _e2Color = Color(0xFF3DD6D0);
 const _gridColor = Color(0xFF8B7CFF);
 
-class _LinearAlgebraSimState extends State<LinearAlgebraSim> with TickerProviderStateMixin, SimLoop {
+class _LinearAlgebraSimState extends State<LinearAlgebraSim>
+    with TickerProviderStateMixin, SimLoop {
   static const _worked = Mat2(2, 1, 0, 1);
   Mat2 A = _worked;
   String? preset = 'Worked example';
   bool compose = false;
-  String bName = 'Rotate 90°';
+  String bName = 'Rotate 90Â°';
   bool bFirst = true;
   double t = 1;
   int? _drag;
@@ -30,14 +31,14 @@ class _LinearAlgebraSimState extends State<LinearAlgebraSim> with TickerProvider
     'Identity': Mat2.identity,
     'Worked example': _worked,
     'Scale': const Mat2(1.5, 0, 0, 0.5),
-    'Rotate 30°': Mat2.rotation(30),
+    'Rotate 30Â°': Mat2.rotation(30),
     'Shear': const Mat2(1, 1, 0, 1),
     'Reflect': const Mat2(1, 0, 0, -1),
     'Singular': const Mat2(1, 2, 0.5, 1),
   };
 
   static final _bChoices = <String, Mat2>{
-    'Rotate 90°': const Mat2(0, -1, 1, 0),
+    'Rotate 90Â°': const Mat2(0, -1, 1, 0),
     'Shear': const Mat2(1, 1, 0, 1),
     'Scale': const Mat2(1.5, 0, 0, 0.5),
     'Reflect': const Mat2(1, 0, 0, -1),
@@ -107,7 +108,9 @@ class _LinearAlgebraSimState extends State<LinearAlgebraSim> with TickerProvider
       children: [
         SimPanel(
           aspectRatio: 1,
-          caption: compose ? 'Compose: ${bFirst ? 'B first, then A (AB)' : 'A first, then B (BA)'}' : 'Drag the arrow tips',
+          caption: compose
+              ? 'Compose: ${bFirst ? 'B first, then A (AB)' : 'A first, then B (BA)'}'
+              : 'Drag the arrow tips',
           child: LayoutBuilder(
             builder: (context, c) {
               final size = c.biggest;
@@ -115,7 +118,10 @@ class _LinearAlgebraSimState extends State<LinearAlgebraSim> with TickerProvider
                 onDown: (p) => _onDown(p, size),
                 onMove: (p) => _onMove(p, size),
                 onUp: () => _drag = null,
-                child: CustomPaint(size: size, painter: _PlanePainter(shown, _drag)),
+                child: CustomPaint(
+                  size: size,
+                  painter: _PlanePainter(shown, _drag),
+                ),
               );
             },
           ),
@@ -141,13 +147,16 @@ class _LinearAlgebraSimState extends State<LinearAlgebraSim> with TickerProvider
           }),
         ),
         const SimLabel('Presets for A'),
-        PresetChips([for (final e in _presets.entries) (e.key, () => _setA(e.value, name: e.key))], selected: preset),
+        PresetChips([
+          for (final e in _presets.entries)
+            (e.key, () => _setA(e.value, name: e.key)),
+        ], selected: preset),
         const SimLabel('Matrix A = [a b; c d]'),
         for (final (label, value, set) in [
-          ('a  (Ae₁ x)', A.a, (double v) => Mat2(v, A.b, A.c, A.d)),
-          ('c  (Ae₁ y)', A.c, (double v) => Mat2(A.a, A.b, v, A.d)),
-          ('b  (Ae₂ x)', A.b, (double v) => Mat2(A.a, v, A.c, A.d)),
-          ('d  (Ae₂ y)', A.d, (double v) => Mat2(A.a, A.b, A.c, v)),
+          ('a  (Aeâ‚ x)', A.a, (double v) => Mat2(v, A.b, A.c, A.d)),
+          ('c  (Aeâ‚ y)', A.c, (double v) => Mat2(A.a, A.b, v, A.d)),
+          ('b  (Aeâ‚‚ x)', A.b, (double v) => Mat2(A.a, v, A.c, A.d)),
+          ('d  (Aeâ‚‚ y)', A.d, (double v) => Mat2(A.a, A.b, A.c, v)),
         ])
           SimSlider(
             label: label,
@@ -179,7 +188,10 @@ class _LinearAlgebraSimState extends State<LinearAlgebraSim> with TickerProvider
           ),
           const SizedBox(height: 8),
           SegmentPicker<bool>(
-            items: const [(true, 'AB: B first, then A', _e2Color), (false, 'BA: A first, then B', _e1Color)],
+            items: const [
+              (true, 'AB: B first, then A', _e2Color),
+              (false, 'BA: A first, then B', _e1Color),
+            ],
             value: bFirst,
             onChanged: (v) => setState(() {
               bFirst = v;
@@ -189,8 +201,16 @@ class _LinearAlgebraSimState extends State<LinearAlgebraSim> with TickerProvider
         ],
         const SizedBox(height: 10),
         MetricRow([
-          Metric('det ${compose ? (bFirst ? '(AB)' : '(BA)') : 'A'}', fmtNum(det), color: collapsed ? AppColors.wrong : AppColors.maroon),
-          Metric('tr ${compose ? (bFirst ? '(AB)' : '(BA)') : 'A'}', fmtNum(m.trace), color: AppColors.ink),
+          Metric(
+            'det ${compose ? (bFirst ? '(AB)' : '(BA)') : 'A'}',
+            fmtNum(det),
+            color: collapsed ? AppColors.wrong : AppColors.maroon,
+          ),
+          Metric(
+            'tr ${compose ? (bFirst ? '(AB)' : '(BA)') : 'A'}',
+            fmtNum(m.trace),
+            color: AppColors.ink,
+          ),
           Metric(
             'Orientation',
             orient,
@@ -209,18 +229,38 @@ class _LinearAlgebraSimState extends State<LinearAlgebraSim> with TickerProvider
             MathChip('A =', A.toString()),
             if (!compose)
               MathChip(
-                'A⁻¹ =',
+                'Aâ»Â¹ =',
                 inv == null ? 'No inverse (det = 0)' : inv.toString(),
                 color: inv == null ? AppColors.wrong : AppColors.ink,
               ),
-            MathChip('Ae₁ =', '(${fmtNum(A.a)}, ${fmtNum(A.c)})', color: const Color(0xFFB7791F)),
-            MathChip('Ae₂ =', '(${fmtNum(A.b)}, ${fmtNum(A.d)})', color: const Color(0xFF138A85)),
+            MathChip(
+              'Aeâ‚ =',
+              '(${fmtNum(A.a)}, ${fmtNum(A.c)})',
+              color: const Color(0xFFB7791F),
+            ),
+            MathChip(
+              'Aeâ‚‚ =',
+              '(${fmtNum(A.b)}, ${fmtNum(A.d)})',
+              color: const Color(0xFF138A85),
+            ),
             if (compose) ...[
               MathChip('B =', B.toString()),
-              MathChip('AB =', ab.toString(), color: bFirst ? AppColors.maroon : AppColors.ink),
-              MathChip('BA =', ba.toString(), color: bFirst ? AppColors.ink : AppColors.maroon),
-              MathChip('AB = BA?', ab.closeTo(ba) ? 'yes' : 'no', color: ab.closeTo(ba) ? AppColors.right : AppColors.wrong),
-              MathChip('det(A)·det(B) =', fmtNum(A.det * B.det)),
+              MathChip(
+                'AB =',
+                ab.toString(),
+                color: bFirst ? AppColors.maroon : AppColors.ink,
+              ),
+              MathChip(
+                'BA =',
+                ba.toString(),
+                color: bFirst ? AppColors.ink : AppColors.maroon,
+              ),
+              MathChip(
+                'AB = BA?',
+                ab.closeTo(ba) ? 'yes' : 'no',
+                color: ab.closeTo(ba) ? AppColors.right : AppColors.wrong,
+              ),
+              MathChip('det(A)Â·det(B) =', fmtNum(A.det * B.det)),
             ],
           ],
         ),
@@ -257,13 +297,27 @@ class _PlanePainter extends CustomPainter {
               ..color = _gridColor.withValues(alpha: 0.85)
               ..strokeWidth = 1.8)
           : gp;
-      canvas.drawLine(v.toPx(m.apply(Offset(i.toDouble(), -n.toDouble()))), v.toPx(m.apply(Offset(i.toDouble(), n.toDouble()))), ax);
-      canvas.drawLine(v.toPx(m.apply(Offset(-n.toDouble(), i.toDouble()))), v.toPx(m.apply(Offset(n.toDouble(), i.toDouble()))), ax);
+      canvas.drawLine(
+        v.toPx(m.apply(Offset(i.toDouble(), -n.toDouble()))),
+        v.toPx(m.apply(Offset(i.toDouble(), n.toDouble()))),
+        ax,
+      );
+      canvas.drawLine(
+        v.toPx(m.apply(Offset(-n.toDouble(), i.toDouble()))),
+        v.toPx(m.apply(Offset(n.toDouble(), i.toDouble()))),
+        ax,
+      );
     }
 
     final sq = Path()
       ..addPolygon([
-        for (final p in const [Offset(0, 0), Offset(1, 0), Offset(1, 1), Offset(0, 1)]) v.toPx(p),
+        for (final p in const [
+          Offset(0, 0),
+          Offset(1, 0),
+          Offset(1, 1),
+          Offset(0, 1),
+        ])
+          v.toPx(p),
       ], true);
     canvas.drawPath(
       sq,
@@ -281,7 +335,13 @@ class _PlanePainter extends CustomPainter {
         : const Color(0xFFFF5D73);
     final para = Path()
       ..addPolygon([
-        for (final p in const [Offset(0, 0), Offset(1, 0), Offset(1, 1), Offset(0, 1)]) v.toPx(m.apply(p)),
+        for (final p in const [
+          Offset(0, 0),
+          Offset(1, 0),
+          Offset(1, 1),
+          Offset(0, 1),
+        ])
+          v.toPx(m.apply(p)),
       ], true);
     canvas.drawPath(para, Paint()..color = fill.withValues(alpha: 0.28));
     canvas.drawPath(
@@ -306,17 +366,40 @@ class _PlanePainter extends CustomPainter {
             ..strokeWidth = 3,
         );
       }
-      paintTag(canvas, 'det = 0 · plane collapsed onto a line', const Offset(12, 36), AppColors.wrong);
+      paintTag(
+        canvas,
+        'det = 0 Â· plane collapsed onto a line',
+        const Offset(12, 36),
+        AppColors.wrong,
+      );
     }
 
     final o = v.toPx(Offset.zero);
     final t1 = v.toPx(m.col1), t2 = v.toPx(m.col2);
     paintArrow(canvas, o, t1, _e1Color, width: drag == 1 ? 4 : 3);
     paintArrow(canvas, o, t2, _e2Color, width: drag == 2 ? 4 : 3);
-    canvas.drawCircle(t1, drag == 1 ? 10 : 7, Paint()..color = _e1Color.withValues(alpha: 0.35));
-    canvas.drawCircle(t2, drag == 2 ? 10 : 7, Paint()..color = _e2Color.withValues(alpha: 0.35));
-    paintTag(canvas, 'Ae₁ (${fmtNum(m.a)}, ${fmtNum(m.c)})', t1 + const Offset(8, -22), _e1Color);
-    paintTag(canvas, 'Ae₂ (${fmtNum(m.b)}, ${fmtNum(m.d)})', t2 + const Offset(8, 4), _e2Color);
+    canvas.drawCircle(
+      t1,
+      drag == 1 ? 10 : 7,
+      Paint()..color = _e1Color.withValues(alpha: 0.35),
+    );
+    canvas.drawCircle(
+      t2,
+      drag == 2 ? 10 : 7,
+      Paint()..color = _e2Color.withValues(alpha: 0.35),
+    );
+    paintTag(
+      canvas,
+      'Aeâ‚ (${fmtNum(m.a)}, ${fmtNum(m.c)})',
+      t1 + const Offset(8, -22),
+      _e1Color,
+    );
+    paintTag(
+      canvas,
+      'Aeâ‚‚ (${fmtNum(m.b)}, ${fmtNum(m.d)})',
+      t2 + const Offset(8, 4),
+      _e2Color,
+    );
   }
 
   @override

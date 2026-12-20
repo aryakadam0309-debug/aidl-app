@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// SC-6: Associative Memory Network: DHN and BAM
-/// 
+///
 /// Discrete Hopfield Network and Bidirectional Associative Memory
 class Sc6Sim extends StatefulWidget {
   const Sc6Sim({super.key});
@@ -31,12 +32,15 @@ class _Sc6SimState extends State<Sc6Sim> {
   void _initializePattern() {
     // Initialize with random pattern
     final random = math.Random();
-    _pattern = List.generate(_gridSize, (_) => 
-        List.generate(_gridSize, (_) => random.nextBool() ? 1 : -1));
-    _currentPattern = List.generate(_gridSize, (i) => 
-        List.from(_pattern[i]));
-    _weights = List.generate(_gridSize * _gridSize, (_) => 
-        List.filled(_gridSize * _gridSize, 0.0));
+    _pattern = List.generate(
+      _gridSize,
+      (_) => List.generate(_gridSize, (_) => random.nextBool() ? 1 : -1),
+    );
+    _currentPattern = List.generate(_gridSize, (i) => List.from(_pattern[i]));
+    _weights = List.generate(
+      _gridSize * _gridSize,
+      (_) => List.filled(_gridSize * _gridSize, 0.0),
+    );
     _trainNetwork();
     setState(() {
       _iteration = 0;
@@ -77,13 +81,16 @@ class _Sc6SimState extends State<Sc6Sim> {
     if (_converged) return;
 
     var changed = false;
-    final newPattern = List.generate(_gridSize, (i) => List.from(_currentPattern[i]));
+    final List<List<int>> newPattern = List.generate(
+      _gridSize,
+      (i) => List<int>.from(_currentPattern[i]),
+    );
 
     for (var i = 0; i < _gridSize; i++) {
       for (var j = 0; j < _gridSize; j++) {
         final idx = i * _gridSize + j;
         double sum = 0;
-        
+
         for (var k = 0; k < _gridSize * _gridSize; k++) {
           final ki = k ~/ _gridSize;
           final kj = k % _gridSize;
@@ -106,7 +113,10 @@ class _Sc6SimState extends State<Sc6Sim> {
   }
 
   void _reset() {
-    _currentPattern = List.generate(_gridSize, (i) => List<int>.from(_pattern[i]));
+    _currentPattern = List.generate(
+      _gridSize,
+      (i) => List<int>.from(_pattern[i]),
+    );
     setState(() {
       _iteration = 0;
       _converged = false;
@@ -116,10 +126,6 @@ class _Sc6SimState extends State<Sc6Sim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SC-6: DHN and BAM'),
-        backgroundColor: const Color(0xFF26A69A),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -147,8 +153,10 @@ class _Sc6SimState extends State<Sc6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Select Network Type',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Select Network Type',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -193,8 +201,10 @@ class _Sc6SimState extends State<Sc6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Controls',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Controls',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -204,10 +214,7 @@ class _Sc6SimState extends State<Sc6Sim> {
                   onPressed: _converged ? null : _recallStep,
                   child: const Text('Recall Step'),
                 ),
-                ElevatedButton(
-                  onPressed: _reset,
-                  child: const Text('Reset'),
-                ),
+                ElevatedButton(onPressed: _reset, child: const Text('Reset')),
                 ElevatedButton(
                   onPressed: _initializePattern,
                   child: const Text('New Pattern'),
@@ -215,7 +222,10 @@ class _Sc6SimState extends State<Sc6Sim> {
               ],
             ),
             const SizedBox(height: 12),
-            const Text('Add Noise:', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text(
+              'Add Noise:',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -235,13 +245,17 @@ class _Sc6SimState extends State<Sc6Sim> {
               ],
             ),
             const SizedBox(height: 12),
-            Text('Iteration: $_iteration', 
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text(_converged ? 'Status: Converged ✓' : 'Status: Recalling...',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: _converged ? Colors.green : Colors.orange,
-                )),
+            Text(
+              'Iteration: $_iteration',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              _converged ? 'Status: Converged âœ“' : 'Status: Recalling...',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: _converged ? Colors.green : Colors.orange,
+              ),
+            ),
           ],
         ),
       ),
@@ -259,8 +273,13 @@ class _Sc6SimState extends State<Sc6Sim> {
                 Expanded(
                   child: Column(
                     children: [
-                      const Text('Original Pattern',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Original Pattern',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       _buildGrid(_pattern),
                     ],
@@ -270,8 +289,13 @@ class _Sc6SimState extends State<Sc6Sim> {
                 Expanded(
                   child: Column(
                     children: [
-                      const Text('Current Pattern',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Current Pattern',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       _buildGrid(_currentPattern),
                     ],
@@ -316,23 +340,25 @@ class _Sc6SimState extends State<Sc6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_networkType == NetworkType.dhn 
-                ? 'Discrete Hopfield Network' 
-                : 'Bidirectional Associative Memory',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              _networkType == NetworkType.dhn
+                  ? 'Discrete Hopfield Network'
+                  : 'Bidirectional Associative Memory',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             if (_networkType == NetworkType.dhn) ...[
-              const Text('• Recurrent neural network'),
-              const Text('• Content-addressable memory'),
-              const Text('• Pattern completion and error correction'),
-              const Text('• Energy function minimization'),
-              const Text('• Hebbian learning: W = X^T * X'),
+              const Text('â€¢ Recurrent neural network'),
+              const Text('â€¢ Content-addressable memory'),
+              const Text('â€¢ Pattern completion and error correction'),
+              const Text('â€¢ Energy function minimization'),
+              const Text('â€¢ Hebbian learning: W = X^T * X'),
             ] else ...[
-              const Text('• Bidirectional hetero-associative memory'),
-              const Text('• Two-layer architecture'),
-              const Text('• Associates patterns between layers'),
-              const Text('• Iterative forward and backward passes'),
-              const Text('• Useful for pattern association tasks'),
+              const Text('â€¢ Bidirectional hetero-associative memory'),
+              const Text('â€¢ Two-layer architecture'),
+              const Text('â€¢ Associates patterns between layers'),
+              const Text('â€¢ Iterative forward and backward passes'),
+              const Text('â€¢ Useful for pattern association tasks'),
             ],
           ],
         ),

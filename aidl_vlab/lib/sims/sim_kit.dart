@@ -12,7 +12,13 @@ class SimPanel extends StatelessWidget {
   final double aspectRatio;
   final String? caption;
   final List<Widget> overlay;
-  const SimPanel({super.key, required this.child, this.aspectRatio = 1, this.caption, this.overlay = const []});
+  const SimPanel({
+    super.key,
+    required this.child,
+    this.aspectRatio = 1,
+    this.caption,
+    this.overlay = const [],
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +32,13 @@ class SimPanel extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [Color(0xFF161C33), AppColors.simBg],
           ),
-          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 10))],
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -37,11 +49,21 @@ class SimPanel extends StatelessWidget {
                 left: 12,
                 top: 10,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.black38, borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black38,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   child: Text(
                     caption!,
-                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -81,15 +103,30 @@ class SimControls extends StatelessWidget {
         if (onPlay != null)
           FilledButton.icon(
             onPressed: onPlay,
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 18)),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+            ),
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Icon(running ? Icons.pause_rounded : Icons.play_arrow_rounded, key: ValueKey(running)),
+              child: Icon(
+                running ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                key: ValueKey(running),
+              ),
             ),
             label: Text(running ? 'Pause' : playLabel),
           ),
-        if (onStep != null) _RoundBtn(icon: Icons.skip_next_rounded, label: 'Step', onTap: onStep!),
-        _RoundBtn(icon: Icons.restart_alt_rounded, label: 'Reset', onTap: onReset),
+        if (onStep != null)
+          _RoundBtn(
+            icon: Icons.skip_next_rounded,
+            label: 'Step',
+            onTap: onStep!,
+          ),
+        _RoundBtn(
+          icon: Icons.restart_alt_rounded,
+          label: 'Reset',
+          onTap: onReset,
+        ),
         ...extra,
       ],
     );
@@ -100,7 +137,11 @@ class _RoundBtn extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  const _RoundBtn({required this.icon, required this.label, required this.onTap});
+  const _RoundBtn({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
   @override
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
@@ -122,9 +163,15 @@ class SimButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  const SimButton({super.key, required this.icon, required this.label, required this.onTap});
+  const SimButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
   @override
-  Widget build(BuildContext context) => _RoundBtn(icon: icon, label: label, onTap: onTap);
+  Widget build(BuildContext context) =>
+      _RoundBtn(icon: icon, label: label, onTap: onTap);
 }
 
 class SimSlider extends StatelessWidget {
@@ -150,16 +197,28 @@ class SimSlider extends StatelessWidget {
       children: [
         SizedBox(
           width: 104,
-          child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          child: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          ),
         ),
         Expanded(
-          child: Slider(value: value.clamp(min, max), min: min, max: max, divisions: divisions, onChanged: onChanged),
+          child: Slider(
+            value: value.clamp(min, max),
+            min: min,
+            max: max,
+            divisions: divisions,
+            onChanged: onChanged,
+          ),
         ),
         Container(
           width: 54,
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(vertical: 4),
-          decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(
+            color: AppColors.blush,
+            borderRadius: BorderRadius.circular(8),
+          ),
           child: Text(
             format(value),
             style: const TextStyle(
@@ -179,7 +238,12 @@ class SegmentPicker<T> extends StatelessWidget {
   final List<(T, String, Color?)> items;
   final T value;
   final ValueChanged<T> onChanged;
-  const SegmentPicker({super.key, required this.items, required this.value, required this.onChanged});
+  const SegmentPicker({
+    super.key,
+    required this.items,
+    required this.value,
+    required this.onChanged,
+  });
   @override
   Widget build(BuildContext context) {
     return Wrap(
@@ -191,12 +255,20 @@ class SegmentPicker<T> extends StatelessWidget {
             selected: v == value,
             onSelected: (_) => onChanged(v),
             showCheckmark: false,
-            avatar: color == null ? null : CircleAvatar(backgroundColor: color, radius: 6),
+            avatar: color == null
+                ? null
+                : CircleAvatar(backgroundColor: color, radius: 6),
             label: Text(label),
-            labelStyle: TextStyle(fontWeight: FontWeight.w700, color: v == value ? AppColors.maroon : AppColors.ink, fontSize: 13),
+            labelStyle: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: v == value ? AppColors.maroon : AppColors.ink,
+              fontSize: 13,
+            ),
             selectedColor: AppColors.blush,
             backgroundColor: Colors.white,
-            side: BorderSide(color: v == value ? AppColors.maroon : AppColors.line),
+            side: BorderSide(
+              color: v == value ? AppColors.maroon : AppColors.line,
+            ),
           ),
       ],
     );
@@ -207,7 +279,12 @@ class Metric extends StatelessWidget {
   final String label;
   final String value;
   final Color color;
-  const Metric(this.label, this.value, {super.key, this.color = AppColors.maroon});
+  const Metric(
+    this.label,
+    this.value, {
+    super.key,
+    this.color = AppColors.maroon,
+  });
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -223,7 +300,11 @@ class Metric extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(fontSize: 11.5, color: AppColors.muted, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 2),
             AnimatedSwitcher(
@@ -253,7 +334,10 @@ class MetricRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        for (var i = 0; i < metrics.length; i++) ...[if (i > 0) const SizedBox(width: 8), metrics[i]],
+        for (var i = 0; i < metrics.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          metrics[i],
+        ],
       ],
     );
   }
@@ -265,7 +349,13 @@ class Sparkline extends StatelessWidget {
   final Color color;
   final String label;
   final double height;
-  const Sparkline({super.key, required this.values, this.color = AppColors.maroon, this.label = 'Loss', this.height = 86});
+  const Sparkline({
+    super.key,
+    required this.values,
+    this.color = AppColors.maroon,
+    this.label = 'Loss',
+    this.height = 86,
+  });
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -283,7 +373,11 @@ class Sparkline extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(fontSize: 11.5, color: AppColors.muted, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: AppColors.muted,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const Spacer(),
               if (values.isNotEmpty)
@@ -300,7 +394,10 @@ class Sparkline extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Expanded(
-            child: CustomPaint(size: Size.infinite, painter: _SparkPainter(values, color)),
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: _SparkPainter(values, color),
+            ),
           ),
         ],
       ),
@@ -366,13 +463,23 @@ class HintBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: AppColors.tipBg, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: AppColors.tipBg,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Row(
         children: [
           Icon(icon, color: AppColors.tip, size: 18),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(text, style: const TextStyle(color: Color(0xFF174EA6), fontSize: 13.5, height: 1.35)),
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Color(0xFF174EA6),
+                fontSize: 13.5,
+                height: 1.35,
+              ),
+            ),
           ),
         ],
       ),
@@ -381,7 +488,8 @@ class HintBanner extends StatelessWidget {
 }
 
 /// Mixin providing a frame loop with delta-time for animated simulations.
-mixin SimLoop<T extends StatefulWidget> on State<T>, TickerProviderStateMixin<T> {
+mixin SimLoop<T extends StatefulWidget>
+    on State<T>, TickerProviderStateMixin<T> {
   Ticker? _ticker;
   Duration _last = Duration.zero;
   bool running = false;
@@ -389,7 +497,7 @@ mixin SimLoop<T extends StatefulWidget> on State<T>, TickerProviderStateMixin<T>
   /// Called every frame while running, with seconds since last frame.
   void tick(double dt);
 
-  /// Called every frame regardless of [running] — for ambient animation.
+  /// Called every frame regardless of [running] â€” for ambient animation.
   bool get alwaysAnimate => false;
 
   void startLoop() {
@@ -417,7 +525,7 @@ mixin SimLoop<T extends StatefulWidget> on State<T>, TickerProviderStateMixin<T>
   }
 }
 
-// ── Painting helpers ─────────────────────────────────────────────────
+// â”€â”€ Painting helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 void paintGrid(Canvas canvas, Size size, {int divisions = 10}) {
   final p = Paint()
@@ -431,7 +539,13 @@ void paintGrid(Canvas canvas, Size size, {int divisions = 10}) {
   }
 }
 
-void paintGlowDot(Canvas canvas, Offset c, Color color, {double r = 6, bool ring = false}) {
+void paintGlowDot(
+  Canvas canvas,
+  Offset c,
+  Color color, {
+  double r = 6,
+  bool ring = false,
+}) {
   canvas.drawCircle(c, r * 2.2, Paint()..color = color.withValues(alpha: 0.18));
   canvas.drawCircle(c, r, Paint()..color = color);
   canvas.drawCircle(
@@ -474,7 +588,10 @@ void paintLabel(
   final o = center ? at - Offset(tp.width / 2, tp.height / 2) : at;
   if (bg != null) {
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(o.dx - 4, o.dy - 2, tp.width + 8, tp.height + 4), const Radius.circular(5)),
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(o.dx - 4, o.dy - 2, tp.width + 8, tp.height + 4),
+        const Radius.circular(5),
+      ),
       Paint()..color = bg,
     );
   }
@@ -506,12 +623,15 @@ Color lerpClass(Color a, Color b, double t) => Color.lerp(a, b, t.clamp(0, 1))!;
 
 double sigmoid(double z) => 1 / (1 + math.exp(-z));
 
-/// Maps between normalised [0,1]² data space and canvas pixels.
+/// Maps between normalised [0,1]Â² data space and canvas pixels.
 class PlotSpace {
   final Size size;
   const PlotSpace(this.size);
   Offset toPx(Offset d) => Offset(d.dx * size.width, (1 - d.dy) * size.height);
-  Offset toData(Offset px) => Offset((px.dx / size.width).clamp(0.0, 1.0), (1 - px.dy / size.height).clamp(0.0, 1.0));
+  Offset toData(Offset px) => Offset(
+    (px.dx / size.width).clamp(0.0, 1.0),
+    (1 - px.dy / size.height).clamp(0.0, 1.0),
+  );
 }
 
 /// Pan recogniser that claims the pointer immediately, so dragging on a
@@ -529,7 +649,13 @@ class SimTouch extends StatelessWidget {
   final void Function(Offset local)? onMove;
   final VoidCallback? onUp;
   final Widget child;
-  const SimTouch({super.key, this.onDown, this.onMove, this.onUp, required this.child});
+  const SimTouch({
+    super.key,
+    this.onDown,
+    this.onMove,
+    this.onUp,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {

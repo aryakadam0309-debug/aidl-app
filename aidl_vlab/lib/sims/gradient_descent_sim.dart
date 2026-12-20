@@ -19,9 +19,19 @@ const _globalMin = -1.4840;
 const _hill = 0.1522;
 const _localMin = 1.3318;
 
-enum _Run { ready, running, global, local, oscillating, diverged, outOfSteps, other }
+enum _Run {
+  ready,
+  running,
+  global,
+  local,
+  oscillating,
+  diverged,
+  outOfSteps,
+  other,
+}
 
-class _GradientDescentSimState extends State<GradientDescentSim> with TickerProviderStateMixin, SimLoop {
+class _GradientDescentSimState extends State<GradientDescentSim>
+    with TickerProviderStateMixin, SimLoop {
   double x0 = 1, eta = 0.1, beta = 0;
   int maxSteps = 150;
   final List<double> xs = [];
@@ -53,7 +63,10 @@ class _GradientDescentSimState extends State<GradientDescentSim> with TickerProv
     vel = beta * vel - eta * _df(x);
     final nx = x + vel;
     xs.add(nx);
-    if (nx.isFinite && (nx - xs[xs.length - 2]).abs() < 1e-9 && _df(nx).abs() < 1e-6) settled = true;
+    if (nx.isFinite &&
+        (nx - xs[xs.length - 2]).abs() < 1e-9 &&
+        _df(nx).abs() < 1e-6)
+      settled = true;
   }
 
   @override
@@ -74,7 +87,10 @@ class _GradientDescentSimState extends State<GradientDescentSim> with TickerProv
     final g = _df(x).abs();
     if (g < 1e-3 && (x - _globalMin).abs() < 0.01) return _Run.global;
     if (g < 1e-3 && (x - _localMin).abs() < 0.01) return _Run.local;
-    if (k >= 6 && (xs[k] - xs[k - 2]).abs() < 1e-3 && (xs[k] - xs[k - 1]).abs() > 0.05) return _Run.oscillating;
+    if (k >= 6 &&
+        (xs[k] - xs[k - 2]).abs() < 1e-3 &&
+        (xs[k] - xs[k - 1]).abs() > 0.05)
+      return _Run.oscillating;
     if (k >= maxSteps) return _Run.outOfSteps;
     return running ? _Run.running : _Run.other;
   }
@@ -88,39 +104,63 @@ class _GradientDescentSimState extends State<GradientDescentSim> with TickerProv
   Widget build(BuildContext context) {
     final st = status;
     final (msg, color, icon) = switch (st) {
-      _Run.ready => ('Press Step or Run. Tap the plot to choose a start point.', AppColors.tip, Icons.touch_app_rounded),
-      _Run.running => ('Running…', AppColors.tip, Icons.directions_run_rounded),
-      _Run.global => ('Converged to the global minimum x ≈ −1.484 (gradient ≈ 0).', AppColors.right, Icons.check_circle_rounded),
+      _Run.ready => (
+        'Press Step or Run. Tap the plot to choose a start point.',
+        AppColors.tip,
+        Icons.touch_app_rounded,
+      ),
+      _Run.running => (
+        'Runningâ€¦',
+        AppColors.tip,
+        Icons.directions_run_rounded,
+      ),
+      _Run.global => (
+        'Converged to the global minimum x â‰ˆ âˆ’1.484 (gradient â‰ˆ 0).',
+        AppColors.right,
+        Icons.check_circle_rounded,
+      ),
       _Run.local => (
-        'Stalled in the local minimum x ≈ 1.332. The gradient is ≈ 0 but this is not the global minimum.',
+        'Stalled in the local minimum x â‰ˆ 1.332. The gradient is â‰ˆ 0 but this is not the global minimum.',
         AppColors.gold,
         Icons.warning_amber_rounded,
       ),
       _Run.oscillating => (
-        'Oscillating: the iterates bounce between two points because η is above the 2/L stability limit.',
+        'Oscillating: the iterates bounce between two points because Î· is above the 2/L stability limit.',
         AppColors.wrong,
         Icons.swap_horiz_rounded,
       ),
       _Run.diverged => (
-        'Diverged: the iterates blew up. η is far too large for the curvature here.',
+        'Diverged: the iterates blew up. Î· is far too large for the curvature here.',
         AppColors.wrong,
         Icons.error_outline_rounded,
       ),
-      _Run.outOfSteps => ('Out of steps and still moving. Allow more steps or raise η.', AppColors.muted, Icons.hourglass_bottom_rounded),
-      _Run.other => ('Paused at step $k. Press Run to continue.', AppColors.muted, Icons.pause_circle_outline_rounded),
+      _Run.outOfSteps => (
+        'Out of steps and still moving. Allow more steps or raise Î·.',
+        AppColors.muted,
+        Icons.hourglass_bottom_rounded,
+      ),
+      _Run.other => (
+        'Paused at step $k. Press Run to continue.',
+        AppColors.muted,
+        Icons.pause_circle_outline_rounded,
+      ),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SimPanel(
           aspectRatio: 1.15,
-          caption: 'f(x) = x⁴/4 − x² + 0.3x · tap to set x₀',
+          caption: 'f(x) = xâ´/4 âˆ’ xÂ² + 0.3x Â· tap to set xâ‚€',
           child: LayoutBuilder(
             builder: (context, c) {
               final size = c.biggest;
               return SimTouch(
-                onDown: (p) => _setStart(_view(size).toWorld(p).dx.clamp(-2.4, 2.4)),
-                child: CustomPaint(size: size, painter: _GDPainter(xs, diverged)),
+                onDown: (p) =>
+                    _setStart(_view(size).toWorld(p).dx.clamp(-2.4, 2.4)),
+                child: CustomPaint(
+                  size: size,
+                  painter: _GDPainter(xs, diverged),
+                ),
               );
             },
           ),
@@ -137,9 +177,17 @@ class _GradientDescentSimState extends State<GradientDescentSim> with TickerProv
           onReset: () => setState(_reset),
         ),
         const SizedBox(height: 8),
-        SimSlider(label: 'Start x₀', value: x0, min: -2.4, max: 2.4, divisions: 96, format: (v) => fmtNum(v), onChanged: _setStart),
         SimSlider(
-          label: 'Learning rate η',
+          label: 'Start xâ‚€',
+          value: x0,
+          min: -2.4,
+          max: 2.4,
+          divisions: 96,
+          format: (v) => fmtNum(v),
+          onChanged: _setStart,
+        ),
+        SimSlider(
+          label: 'Learning rate Î·',
           value: eta,
           min: 0.01,
           max: 0.8,
@@ -151,7 +199,7 @@ class _GradientDescentSimState extends State<GradientDescentSim> with TickerProv
           }),
         ),
         SimSlider(
-          label: 'Momentum β',
+          label: 'Momentum Î²',
           value: beta,
           min: 0,
           max: 0.95,
@@ -174,9 +222,17 @@ class _GradientDescentSimState extends State<GradientDescentSim> with TickerProv
         const SizedBox(height: 6),
         MetricRow([
           Metric('Step k', '$k', color: AppColors.ink),
-          Metric('xₖ', diverged ? '±∞' : fixed(x, 4)),
-          Metric('f(xₖ)', diverged ? '—' : fixed(_f(x), 3), color: AppColors.ink),
-          Metric("f′(xₖ)", diverged ? '—' : fixed(_df(x), 3), color: AppColors.tip),
+          Metric('xâ‚–', diverged ? 'Â±âˆž' : fixed(x, 4)),
+          Metric(
+            'f(xâ‚–)',
+            diverged ? 'â€”' : fixed(_f(x), 3),
+            color: AppColors.ink,
+          ),
+          Metric(
+            "fâ€²(xâ‚–)",
+            diverged ? 'â€”' : fixed(_df(x), 3),
+            color: AppColors.tip,
+          ),
         ]),
         const SizedBox(height: 8),
         StatusBanner(msg, color: color, icon: icon),
@@ -185,9 +241,21 @@ class _GradientDescentSimState extends State<GradientDescentSim> with TickerProv
           spacing: 8,
           runSpacing: 8,
           children: [
-            MathChip('2/L at global min', '0.43', color: eta < 0.434 ? AppColors.right : AppColors.wrong),
-            MathChip('2/L at local min', '0.60', color: eta < 0.602 ? AppColors.right : AppColors.wrong),
-            if (k >= 1) MathChip('x₁, x₂', '${fixed(xs[1], 4)}${k >= 2 ? ', ${fixed(xs[2], 4)}' : ''}'),
+            MathChip(
+              '2/L at global min',
+              '0.43',
+              color: eta < 0.434 ? AppColors.right : AppColors.wrong,
+            ),
+            MathChip(
+              '2/L at local min',
+              '0.60',
+              color: eta < 0.602 ? AppColors.right : AppColors.wrong,
+            ),
+            if (k >= 1)
+              MathChip(
+                'xâ‚, xâ‚‚',
+                '${fixed(xs[1], 4)}${k >= 2 ? ', ${fixed(xs[2], 4)}' : ''}',
+              ),
           ],
         ),
         const SizedBox(height: 10),
@@ -196,7 +264,7 @@ class _GradientDescentSimState extends State<GradientDescentSim> with TickerProv
             for (final v in xs)
               if (v.isFinite && v.abs() < 20) _f(v),
           ],
-          label: 'f(xₖ) vs iteration',
+          label: 'f(xâ‚–) vs iteration',
           height: 100,
         ),
       ],
@@ -218,8 +286,14 @@ class _GDPainter extends CustomPainter {
     paintAxisTicks(canvas, v);
 
     final hx = v.toPx(const Offset(_hill, 0)).dx;
-    canvas.drawRect(Rect.fromLTRB(0, 0, hx, size.height), Paint()..color = const Color(0xFF6BD968).withValues(alpha: 0.05));
-    canvas.drawRect(Rect.fromLTRB(hx, 0, size.width, size.height), Paint()..color = const Color(0xFFFFC145).withValues(alpha: 0.05));
+    canvas.drawRect(
+      Rect.fromLTRB(0, 0, hx, size.height),
+      Paint()..color = const Color(0xFF6BD968).withValues(alpha: 0.05),
+    );
+    canvas.drawRect(
+      Rect.fromLTRB(hx, 0, size.width, size.height),
+      Paint()..color = const Color(0xFFFFC145).withValues(alpha: 0.05),
+    );
 
     final curve = Path();
     for (var i = 0; i <= 300; i++) {
@@ -242,7 +316,14 @@ class _GDPainter extends CustomPainter {
     ]) {
       final p = v.toPx(Offset(cx, _f(cx)));
       canvas.drawCircle(p, 4, Paint()..color = col);
-      paintLabel(canvas, label, p + Offset(-22, cx == _hill ? -22 : 10), color: col, size: 10.5, weight: FontWeight.w700);
+      paintLabel(
+        canvas,
+        label,
+        p + Offset(-22, cx == _hill ? -22 : 10),
+        color: col,
+        size: 10.5,
+        weight: FontWeight.w700,
+      );
     }
 
     const ball = Color(0xFFFF5D73);
@@ -264,7 +345,11 @@ class _GDPainter extends CustomPainter {
       );
     }
     for (var i = 0; i < pts.length - 1; i++) {
-      canvas.drawCircle(pts[i], 2.6, Paint()..color = ball.withValues(alpha: 0.7));
+      canvas.drawCircle(
+        pts[i],
+        2.6,
+        Paint()..color = ball.withValues(alpha: 0.7),
+      );
     }
     if (xs.first.isFinite) {
       final s = v.toPx(Offset(xs.first, _f(xs.first)));
@@ -276,11 +361,23 @@ class _GDPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.6,
       );
-      paintLabel(canvas, 'x₀', s + const Offset(8, -18), color: Colors.white70, size: 11, weight: FontWeight.w700);
+      paintLabel(
+        canvas,
+        'xâ‚€',
+        s + const Offset(8, -18),
+        color: Colors.white70,
+        size: 11,
+        weight: FontWeight.w700,
+      );
     }
 
     if (diverged) {
-      paintTag(canvas, 'diverged: |x| → ∞', const Offset(12, 36), AppColors.wrong);
+      paintTag(
+        canvas,
+        'diverged: |x| â†’ âˆž',
+        const Offset(12, 36),
+        AppColors.wrong,
+      );
       return;
     }
     final x = xs.last;
@@ -295,7 +392,12 @@ class _GDPainter extends CustomPainter {
         ..strokeWidth = 2,
     );
     paintGlowDot(canvas, v.toPx(c), ball, r: 7.5);
-    paintTag(canvas, 'slope f′ = ${fixed(slope, 3)}', v.toPx(c) + const Offset(10, 10), const Color(0xFF3DD6D0));
+    paintTag(
+      canvas,
+      'slope fâ€² = ${fixed(slope, 3)}',
+      v.toPx(c) + const Offset(10, 10),
+      const Color(0xFF3DD6D0),
+    );
   }
 
   @override

@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// SC-5: Unsupervised Learning: Self-Organizing Map (SOM)
-/// 
+///
 /// Self-Organizing Map for clustering and visualization
 class Sc5Sim extends StatefulWidget {
   const Sc5Sim({super.key});
@@ -34,9 +35,15 @@ class _Sc5SimState extends State<Sc5Sim> {
   Timer? _trainingTimer;
 
   final List<List<double>> _dataPoints = [
-    [0.2, 0.8], [0.3, 0.7], [0.25, 0.75],
-    [0.7, 0.2], [0.8, 0.3], [0.75, 0.25],
-    [0.5, 0.5], [0.45, 0.55], [0.55, 0.45],
+    [0.2, 0.8],
+    [0.3, 0.7],
+    [0.25, 0.75],
+    [0.7, 0.2],
+    [0.8, 0.3],
+    [0.75, 0.25],
+    [0.5, 0.5],
+    [0.45, 0.55],
+    [0.55, 0.45],
   ];
 
   @override
@@ -53,9 +60,13 @@ class _Sc5SimState extends State<Sc5Sim> {
 
   void _initializeSOM() {
     final random = math.Random();
-    _som = List.generate(_gridSize, (i) =>
-      List.generate(_gridSize, (j) =>
-        SOMNode([random.nextDouble(), random.nextDouble()], j, i)));
+    _som = List.generate(
+      _gridSize,
+      (i) => List.generate(
+        _gridSize,
+        (j) => SOMNode([random.nextDouble(), random.nextDouble()], j, i),
+      ),
+    );
     setState(() {
       _iteration = 0;
       _currentBMU = null;
@@ -71,7 +82,8 @@ class _Sc5SimState extends State<Sc5Sim> {
       for (var j = 0; j < _gridSize; j++) {
         final dist = math.sqrt(
           math.pow(_som[i][j].weights[0] - input[0], 2) +
-          math.pow(_som[i][j].weights[1] - input[1], 2));
+              math.pow(_som[i][j].weights[1] - input[1], 2),
+        );
         if (dist < minDist) {
           minDist = dist;
           bmuI = i;
@@ -87,26 +99,29 @@ class _Sc5SimState extends State<Sc5Sim> {
 
     final input = _dataPoints[_iteration % _dataPoints.length];
     setState(() => _currentInput = input);
-    
+
     final bmu = _findBMU(input);
     setState(() => _currentBMU = bmu);
 
     final currentLR = _learningRate * (1 - _iteration / _maxIterations);
-    final currentNeighborhood = _neighborhood * (1 - _iteration / _maxIterations);
+    final currentNeighborhood =
+        _neighborhood * (1 - _iteration / _maxIterations);
 
     for (var i = 0; i < _gridSize; i++) {
       for (var j = 0; j < _gridSize; j++) {
         final dist = math.sqrt(
-          math.pow(bmu['i']! - i, 2) + math.pow(bmu['j']! - j, 2));
-        
+          math.pow(bmu['i']! - i, 2) + math.pow(bmu['j']! - j, 2),
+        );
+
         if (dist <= currentNeighborhood) {
-          final influence = math.exp(-(dist * dist) / 
-              (2 * currentNeighborhood * currentNeighborhood));
-          
-          _som[i][j].weights[0] += currentLR * influence * 
-              (input[0] - _som[i][j].weights[0]);
-          _som[i][j].weights[1] += currentLR * influence * 
-              (input[1] - _som[i][j].weights[1]);
+          final influence = math.exp(
+            -(dist * dist) / (2 * currentNeighborhood * currentNeighborhood),
+          );
+
+          _som[i][j].weights[0] +=
+              currentLR * influence * (input[0] - _som[i][j].weights[0]);
+          _som[i][j].weights[1] +=
+              currentLR * influence * (input[1] - _som[i][j].weights[1]);
         }
       }
     }
@@ -134,10 +149,6 @@ class _Sc5SimState extends State<Sc5Sim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SC-5: Self-Organizing Map'),
-        backgroundColor: const Color(0xFF26A69A),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -167,8 +178,10 @@ class _Sc5SimState extends State<Sc5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('SOM Parameters',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'SOM Parameters',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Text('Grid Size: ${_gridSize}x$_gridSize'),
             Slider(
@@ -203,7 +216,8 @@ class _Sc5SimState extends State<Sc5Sim> {
               min: 50,
               max: 500,
               divisions: 9,
-              onChanged: (value) => setState(() => _maxIterations = value.toInt()),
+              onChanged: (value) =>
+                  setState(() => _maxIterations = value.toInt()),
             ),
           ],
         ),
@@ -213,7 +227,8 @@ class _Sc5SimState extends State<Sc5Sim> {
 
   Widget _buildTrainingControls() {
     final currentLR = _learningRate * (1 - _iteration / _maxIterations);
-    final currentNeighborhood = _neighborhood * (1 - _iteration / _maxIterations);
+    final currentNeighborhood =
+        _neighborhood * (1 - _iteration / _maxIterations);
 
     return Card(
       color: Colors.blue[50],
@@ -222,8 +237,10 @@ class _Sc5SimState extends State<Sc5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Training',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Training',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -234,11 +251,17 @@ class _Sc5SimState extends State<Sc5Sim> {
                   child: const Text('Step'),
                 ),
                 ElevatedButton(
-                  onPressed: _iteration >= _maxIterations ? null : () {
-                    for (var i = 0; i < 10 && _iteration < _maxIterations; i++) {
-                      _trainStep();
-                    }
-                  },
+                  onPressed: _iteration >= _maxIterations
+                      ? null
+                      : () {
+                          for (
+                            var i = 0;
+                            i < 10 && _iteration < _maxIterations;
+                            i++
+                          ) {
+                            _trainStep();
+                          }
+                        },
                   child: const Text('Train 10'),
                 ),
                 ElevatedButton(
@@ -264,23 +287,41 @@ class _Sc5SimState extends State<Sc5Sim> {
             CheckboxListTile(
               title: const Text('Show Step Details'),
               value: _showDetails,
-              onChanged: (value) => setState(() => _showDetails = value ?? false),
+              onChanged: (value) =>
+                  setState(() => _showDetails = value ?? false),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
             const SizedBox(height: 8),
-            Text('Iteration: $_iteration / $_maxIterations',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text('Learning Rate: ${currentLR.toStringAsFixed(3)}',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text('Neighborhood: ${currentNeighborhood.toStringAsFixed(2)}',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            if (_showDetails && _currentInput != null && _currentBMU != null) ...[
+            Text(
+              'Iteration: $_iteration / $_maxIterations',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'Learning Rate: ${currentLR.toStringAsFixed(3)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'Neighborhood: ${currentNeighborhood.toStringAsFixed(2)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            if (_showDetails &&
+                _currentInput != null &&
+                _currentBMU != null) ...[
               const SizedBox(height: 12),
-              const Text('Current Step:', style: TextStyle(fontWeight: FontWeight.bold)),
-              Text('Input: [${_currentInput![0].toStringAsFixed(2)}, ${_currentInput![1].toStringAsFixed(2)}]'),
-              Text('BMU Position: (${_currentBMU!['i']}, ${_currentBMU!['j']})'),
-              Text('BMU Weights: [${_som[_currentBMU!['i']!][_currentBMU!['j']!].weights[0].toStringAsFixed(3)}, ${_som[_currentBMU!['i']!][_currentBMU!['j']!].weights[1].toStringAsFixed(3)}]'),
+              const Text(
+                'Current Step:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                'Input: [${_currentInput![0].toStringAsFixed(2)}, ${_currentInput![1].toStringAsFixed(2)}]',
+              ),
+              Text(
+                'BMU Position: (${_currentBMU!['i']}, ${_currentBMU!['j']})',
+              ),
+              Text(
+                'BMU Weights: [${_som[_currentBMU!['i']!][_currentBMU!['j']!].weights[0].toStringAsFixed(3)}, ${_som[_currentBMU!['i']!][_currentBMU!['j']!].weights[1].toStringAsFixed(3)}]',
+              ),
             ],
           ],
         ),
@@ -294,8 +335,10 @@ class _Sc5SimState extends State<Sc5Sim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('SOM Grid',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'SOM Grid',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 300,
@@ -320,8 +363,10 @@ class _Sc5SimState extends State<Sc5Sim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('Input Data & Weight Space',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Input Data & Weight Space',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 300,
@@ -347,19 +392,27 @@ class _Sc5SimState extends State<Sc5Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Algorithm Overview',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Algorithm Overview',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            const Text('Self-Organizing Map (SOM):',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text(
+              'Self-Organizing Map (SOM):',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
-            const Text('• Unsupervised learning algorithm'),
-            const Text('• Maps high-dimensional data to low-dimensional grid'),
-            const Text('• Preserves topological relationships'),
-            const Text('• Competitive learning: winner-takes-all'),
+            const Text('â€¢ Unsupervised learning algorithm'),
+            const Text(
+              'â€¢ Maps high-dimensional data to low-dimensional grid',
+            ),
+            const Text('â€¢ Preserves topological relationships'),
+            const Text('â€¢ Competitive learning: winner-takes-all'),
             const SizedBox(height: 12),
-            const Text('Training Process:',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text(
+              'Training Process:',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
             const Text('1. Find Best Matching Unit (BMU) - closest node'),
             const Text('2. Update BMU and neighbors toward input'),
@@ -395,7 +448,7 @@ class _SOMGridPainter extends CustomPainter {
       for (var j = 0; j < gridSize; j++) {
         final centerX = offsetX + (j + 0.5) * cellSize;
         final centerY = offsetY + (i + 0.5) * cellSize;
-        
+
         if (j < gridSize - 1) {
           canvas.drawLine(
             Offset(centerX, centerY),
@@ -418,10 +471,12 @@ class _SOMGridPainter extends CustomPainter {
       for (var j = 0; j < gridSize; j++) {
         final centerX = offsetX + (j + 0.5) * cellSize;
         final centerY = offsetY + (i + 0.5) * cellSize;
-        
-        final isBMU = currentBMU != null && 
-                      currentBMU!['i'] == i && currentBMU!['j'] == j;
-        
+
+        final isBMU =
+            currentBMU != null &&
+            currentBMU!['i'] == i &&
+            currentBMU!['j'] == j;
+
         final paint = Paint()
           ..color = Color.lerp(
             Colors.blue[200]!,
@@ -482,7 +537,7 @@ class _DataSpacePainter extends CustomPainter {
     for (var point in dataPoints) {
       final x = padding + point[0] * plotSize;
       final y = size.height - padding - point[1] * plotSize;
-      
+
       final paint = Paint()
         ..color = Colors.blue
         ..style = PaintingStyle.fill;
@@ -495,7 +550,7 @@ class _DataSpacePainter extends CustomPainter {
         for (var node in row) {
           final x = padding + node.weights[0] * plotSize;
           final y = size.height - padding - node.weights[1] * plotSize;
-          
+
           final paint = Paint()
             ..color = Colors.red[300]!
             ..style = PaintingStyle.fill;
@@ -508,12 +563,12 @@ class _DataSpacePainter extends CustomPainter {
     if (currentInput != null) {
       final x = padding + currentInput![0] * plotSize;
       final y = size.height - padding - currentInput![1] * plotSize;
-      
+
       final paint = Paint()
         ..color = Colors.green
         ..style = PaintingStyle.fill;
       canvas.drawCircle(Offset(x, y), 8, paint);
-      
+
       final borderPaint = Paint()
         ..color = Colors.black
         ..style = PaintingStyle.stroke

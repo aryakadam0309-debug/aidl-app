@@ -15,13 +15,17 @@ void openExperiment(BuildContext context, Experiment exp, {LabStep? step}) {
     PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 380),
       reverseTransitionDuration: const Duration(milliseconds: 280),
-      pageBuilder: (_, _, _) => ExperimentScreen(exp: exp, initialStep: step ?? LabStep.aim),
+      pageBuilder: (_, _, _) =>
+          ExperimentScreen(exp: exp, initialStep: step ?? LabStep.aim),
       transitionsBuilder: (_, a, _, child) {
         final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
         return FadeTransition(
           opacity: curved,
           child: SlideTransition(
-            position: Tween(begin: const Offset(0, 0.04), end: Offset.zero).animate(curved),
+            position: Tween(
+              begin: const Offset(0, 0.04),
+              end: Offset.zero,
+            ).animate(curved),
             child: child,
           ),
         );
@@ -33,7 +37,11 @@ void openExperiment(BuildContext context, Experiment exp, {LabStep? step}) {
 class ExperimentScreen extends StatefulWidget {
   final Experiment exp;
   final LabStep initialStep;
-  const ExperimentScreen({super.key, required this.exp, this.initialStep = LabStep.aim});
+  const ExperimentScreen({
+    super.key,
+    required this.exp,
+    this.initialStep = LabStep.aim,
+  });
   @override
   State<ExperimentScreen> createState() => _ExperimentScreenState();
 }
@@ -58,8 +66,10 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      AppScope.read(context).open(exp.slug, step);
-      _scrollStepIntoView();
+      if (mounted) {
+        AppScope.read(context).open(exp.slug, step);
+        _scrollStepIntoView();
+      }
     });
   }
 
@@ -73,23 +83,36 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
 
   void _scrollStepIntoView() {
     if (!_stepScroll.hasClients) return;
-    final target = (step.index * 104.0 - 120).clamp(0.0, _stepScroll.position.maxScrollExtent);
-    _stepScroll.animateTo(target, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+    final target = (step.index * 104.0 - 120).clamp(
+      0.0,
+      _stepScroll.position.maxScrollExtent,
+    );
+    _stepScroll.animateTo(
+      target,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _goTo(LabStep s) {
+    if (!mounted) return;
     setState(() {
       step = s;
       quizDone = false;
     });
-    AppScope.read(context).open(exp.slug, s);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
-    _scrollStepIntoView();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        AppScope.read(context).open(exp.slug, s);
+        if (_scroll.hasClients) _scroll.jumpTo(0);
+        _scrollStepIntoView();
+      }
+    });
   }
 
   void _next() {
     final state = AppScope.read(context);
-    if (step != LabStep.preTest && step != LabStep.postTest) state.completeStep(exp.slug, step);
+    if (step != LabStep.preTest && step != LabStep.postTest)
+      state.completeStep(exp.slug, step);
     if (step == LabStep.references) {
       state.completeStep(exp.slug, step);
       _celebrate();
@@ -101,7 +124,10 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
   void _celebrate() {
     showDialog(
       context: context,
-      builder: (ctx) => _CompletionDialog(exp: exp, done: AppScope.read(context).of(exp.slug).completed),
+      builder: (ctx) => _CompletionDialog(
+        exp: exp,
+        done: AppScope.read(context).of(exp.slug).completed,
+      ),
     );
   }
 
@@ -134,7 +160,12 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
       body: Column(
         children: [
           _Header(exp: exp, step: step),
-          _StepRail(controller: _stepScroll, current: step, done: p.done, onTap: _goTo),
+          _StepRail(
+            controller: _stepScroll,
+            current: step,
+            done: p.done,
+            onTap: _goTo,
+          ),
           Expanded(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 280),
@@ -142,7 +173,10 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
               transitionBuilder: (c, a) => FadeTransition(
                 opacity: a,
                 child: SlideTransition(
-                  position: Tween(begin: const Offset(0, 0.025), end: Offset.zero).animate(a),
+                  position: Tween(
+                    begin: const Offset(0, 0.025),
+                    end: Offset.zero,
+                  ).animate(a),
                   child: c,
                 ),
               ),
@@ -159,7 +193,13 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 16, offset: Offset(0, -4))],
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 16,
+              offset: Offset(0, -4),
+            ),
+          ],
         ),
         child: SafeArea(
           top: false,
@@ -172,7 +212,10 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
                     padding: const EdgeInsets.only(right: 10),
                     child: OutlinedButton(
                       onPressed: () => _goTo(LabStep.values[step.index - 1]),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(56, 52), padding: EdgeInsets.zero),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(56, 52),
+                        padding: EdgeInsets.zero,
+                      ),
                       child: const Icon(Icons.arrow_back_rounded),
                     ),
                   ),
@@ -180,15 +223,24 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
                   child: isQuiz && !quizDone
                       ? TextButton(
                           onPressed: _next,
-                          style: TextButton.styleFrom(minimumSize: const Size(0, 52)),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(0, 52),
+                          ),
                           child: Text(
-                            'Skip to ${LabStep.values[step.index + 1].label} →',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                            'Skip to ${LabStep.values[step.index + 1].label} ',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
                           ),
                         )
                       : FilledButton(
                           onPressed: _next,
-                          child: Text(isLast ? 'Finish lab ✓' : 'Next: ${LabStep.values[step.index + 1].label} →'),
+                          child: Text(
+                            isLast
+                                ? 'Finish lab'
+                                : 'Next: ${LabStep.values[step.index + 1].label} ',
+                          ),
                         ),
                 ),
               ],
@@ -233,7 +285,10 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
           },
         );
       case LabStep.references:
-        return _ReferencesView(exp: exp, onSubmit: () => _snack('Thanks for your feedback!'));
+        return _ReferencesView(
+          exp: exp,
+          onSubmit: () => _snack('Thanks for your feedback!'),
+        );
     }
   }
 
@@ -251,7 +306,10 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
           controller: c,
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
-            Text('How to use this simulation', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'How to use this simulation',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 12),
             _ProcedureList(exp.procedure),
           ],
@@ -261,7 +319,7 @@ class _ExperimentScreenState extends State<ExperimentScreen> {
   }
 }
 
-// ───────────────────────────── Header & rail ─────────────────────────────
+//  Header & rail
 
 class _Header extends StatelessWidget {
   final Experiment exp;
@@ -286,9 +344,16 @@ class _Header extends StatelessWidget {
             children: [
               IconButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
-              Hero(tag: 'thumb-${exp.slug}', child: ExperimentThumb(exp, size: 40)),
+              Hero(
+                tag: 'thumb-${exp.slug}',
+                child: ExperimentThumb(exp, size: 40),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -298,14 +363,21 @@ class _Header extends StatelessWidget {
                       exp.shortTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${exp.label} · Step ${step.index + 1}/7 · ${step.label}',
+                      '${exp.label} Ãƒâ€šStep ${step.index + 1}/7 Ãƒâ€š${step.label}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12.5,
+                      ),
                     ),
                   ],
                 ),
@@ -323,7 +395,12 @@ class _StepRail extends StatelessWidget {
   final LabStep current;
   final Set<LabStep> done;
   final ValueChanged<LabStep> onTap;
-  const _StepRail({required this.controller, required this.current, required this.done, required this.onTap});
+  const _StepRail({
+    required this.controller,
+    required this.current,
+    required this.done,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +445,9 @@ class _StepRail extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            isDone && !isCur ? Icons.check_circle_rounded : s.icon,
+                            isDone && !isCur
+                                ? Icons.check_circle_rounded
+                                : s.icon,
                             size: 16,
                             color: isCur
                                 ? Colors.white
@@ -397,21 +476,31 @@ class _StepRail extends StatelessWidget {
               },
             ),
           ),
-          AnimatedBar(value: done.length / 7, height: 3, track: AppColors.line, color: AppColors.right),
+          AnimatedBar(
+            value: done.length / 7,
+            height: 3,
+            track: AppColors.line,
+            color: AppColors.right,
+          ),
         ],
       ),
     );
   }
 }
 
-// ──────────────────────────────── Step views ────────────────────────────────
+//  Step views
 
 class _AimView extends StatelessWidget {
   final Experiment exp;
   const _AimView({required this.exp});
   @override
   Widget build(BuildContext context) {
-    final path = learningPaths.firstWhere((p) => p.slugs.contains(exp.slug));
+    final path =
+        learningPaths.cast<LearningPath?>().firstWhere(
+          (p) => p!.slugs.contains(exp.slug),
+          orElse: () => null,
+        ) ??
+        learningPaths.first;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -420,32 +509,67 @@ class _AimView extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(colors: exp.gradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
-            boxShadow: [BoxShadow(color: exp.gradient.last.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 10))],
+            gradient: LinearGradient(
+              colors: exp.gradient,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: exp.gradient.last.withValues(alpha: 0.3),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Positioned(right: -18, top: -18, child: Icon(exp.icon, size: 120, color: Colors.white.withValues(alpha: 0.18))),
+              Positioned(
+                right: -18,
+                top: -18,
+                child: Icon(
+                  exp.icon,
+                  size: 120,
+                  color: Colors.white.withValues(alpha: 0.18),
+                ),
+              ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${path.name}  ›  ${exp.code ?? 'Experiment ${exp.id}'}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600),
+                    '${path.name}   ${exp.code ?? 'Experiment ${exp.id}'}',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     exp.title,
-                    style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, height: 1.15),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      height: 1.15,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      Pill(exp.level, color: Colors.white, icon: Icons.signal_cellular_alt_rounded),
-                      Pill(exp.topic, color: Colors.white, icon: Icons.category_rounded),
+                      Pill(
+                        exp.level,
+                        color: Colors.white,
+                        icon: Icons.signal_cellular_alt_rounded,
+                      ),
+                      Pill(
+                        exp.topic,
+                        color: Colors.white,
+                        icon: Icons.category_rounded,
+                      ),
                     ],
                   ),
                 ],
@@ -470,11 +594,23 @@ class _AimView extends StatelessWidget {
                     margin: const EdgeInsets.only(top: 2),
                     width: 22,
                     height: 22,
-                    decoration: const BoxDecoration(color: AppColors.rightBg, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 15, color: AppColors.right),
+                    decoration: const BoxDecoration(
+                      color: AppColors.rightBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      size: 15,
+                      color: AppColors.right,
+                    ),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(o, style: const TextStyle(fontSize: 15.5, height: 1.4))),
+                  Expanded(
+                    child: Text(
+                      o,
+                      style: const TextStyle(fontSize: 15.5, height: 1.4),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -487,7 +623,11 @@ class _AimView extends StatelessWidget {
           children: [
             for (final p in exp.prerequisites)
               Chip(
-                avatar: const Icon(Icons.school_outlined, size: 16, color: AppColors.maroon),
+                avatar: const Icon(
+                  Icons.school_outlined,
+                  size: 16,
+                  color: AppColors.maroon,
+                ),
                 label: Text(p),
                 backgroundColor: Colors.white,
               ),
@@ -502,7 +642,11 @@ class _AimView extends StatelessWidget {
             children: [
               for (final u in exp.unlocks)
                 Chip(
-                  avatar: const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.right),
+                  avatar: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: AppColors.right,
+                  ),
                   label: Text(u),
                   backgroundColor: Colors.white,
                 ),
@@ -510,7 +654,9 @@ class _AimView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 20),
-        const _Tip('Progress is saved on this device after every step, so you can stop and continue later.'),
+        const _Tip(
+          'Progress is saved on this device after every step, so you can stop and continue later.',
+        ),
       ],
     );
   }
@@ -532,14 +678,25 @@ class _TheoryView extends StatelessWidget {
                 width: 28,
                 height: 28,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppColors.blush, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(
+                  color: AppColors.blush,
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 child: Text(
                   '${i + 1}',
-                  style: const TextStyle(color: AppColors.maroon, fontWeight: FontWeight.w900),
+                  style: const TextStyle(
+                    color: AppColors.maroon,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
-              Expanded(child: Text(s.heading, style: Theme.of(context).textTheme.titleLarge)),
+              Expanded(
+                child: Text(
+                  s.heading,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -553,7 +710,10 @@ class _TheoryView extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFFFF8E1),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.6), width: 1.4),
+              border: Border.all(
+                color: AppColors.gold.withValues(alpha: 0.6),
+                width: 1.4,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -565,7 +725,8 @@ class _TheoryView extends StatelessWidget {
                     Expanded(
                       child: Text(
                         exp.workedExample!.heading,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
                   ],
@@ -597,13 +758,19 @@ class _TheoryView extends StatelessWidget {
           ),
           const SizedBox(height: 18),
         ],
-        for (final c in exp.callouts) ...[_CalloutView(c), const SizedBox(height: 10)],
+        for (final c in exp.callouts) ...[
+          _CalloutView(c),
+          const SizedBox(height: 10),
+        ],
         if (exp.callouts.isNotEmpty) const SizedBox(height: 14),
         const _H('Key terms', Icons.key_rounded),
         if (exp.glossary.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text('Tap a term to see its definition.', style: body?.copyWith(color: AppColors.muted, fontSize: 13.5)),
+            child: Text(
+              'Tap a term to see its definition.',
+              style: body?.copyWith(color: AppColors.muted, fontSize: 13.5),
+            ),
           ),
         Wrap(
           spacing: 8,
@@ -614,7 +781,10 @@ class _TheoryView extends StatelessWidget {
                 ActionChip(
                   label: Text(
                     t,
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.maroon),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.maroon,
+                    ),
                   ),
                   backgroundColor: AppColors.blush,
                   side: BorderSide.none,
@@ -628,9 +798,16 @@ class _TheoryView extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(t, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                          Text(
+                            t,
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
                           const SizedBox(height: 8),
-                          Text(def, style: const TextStyle(fontSize: 15.5, height: 1.5)),
+                          Text(
+                            def,
+                            style: const TextStyle(fontSize: 15.5, height: 1.5),
+                          ),
                         ],
                       ),
                     ),
@@ -640,7 +817,10 @@ class _TheoryView extends StatelessWidget {
                 Chip(
                   label: Text(
                     t,
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.maroon),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.maroon,
+                    ),
                   ),
                   backgroundColor: AppColors.blush,
                   side: BorderSide.none,
@@ -662,10 +842,22 @@ class _SectionBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(s.body, style: body),
-        if (s.bullets.isNotEmpty) ...[const SizedBox(height: 10), _Bullets(s.bullets)],
-        if (s.equation != null) ...[const SizedBox(height: 12), _Equation(s.equation!, s.equationCaption)],
-        if (s.table != null) ...[const SizedBox(height: 12), _TheoryTableView(s.table!)],
-        if (s.after != null) ...[const SizedBox(height: 12), Text(s.after!, style: body)],
+        if (s.bullets.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _Bullets(s.bullets),
+        ],
+        if (s.equation != null) ...[
+          const SizedBox(height: 12),
+          _Equation(s.equation!, s.equationCaption),
+        ],
+        if (s.table != null) ...[
+          const SizedBox(height: 12),
+          _TheoryTableView(s.table!),
+        ],
+        if (s.after != null) ...[
+          const SizedBox(height: 12),
+          Text(s.after!, style: body),
+        ],
       ],
     );
   }
@@ -689,9 +881,17 @@ class _Bullets extends StatelessWidget {
                   margin: const EdgeInsets.only(top: 9, right: 10, left: 4),
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(color: AppColors.maroon, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(
+                    color: AppColors.maroon,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-                Expanded(child: Text(b, style: const TextStyle(fontSize: 15.5, height: 1.45))),
+                Expanded(
+                  child: Text(
+                    b,
+                    style: const TextStyle(fontSize: 15.5, height: 1.45),
+                  ),
+                ),
               ],
             ),
           ),
@@ -726,7 +926,10 @@ class _TheoryTableView extends StatelessWidget {
               children: [
                 for (final cell in row)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
                     child: Text(
                       cell,
                       style: TextStyle(
@@ -751,10 +954,30 @@ class _CalloutView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, icon, fg, bg) = switch (c.kind) {
-      CalloutKind.mistake => ('Common mistake', Icons.error_outline_rounded, AppColors.wrong, AppColors.wrongBg),
-      CalloutKind.tip => ('Tip', Icons.tips_and_updates_rounded, AppColors.tip, AppColors.tipBg),
-      CalloutKind.takeaway => ('Key takeaway', Icons.star_rounded, AppColors.right, AppColors.rightBg),
-      CalloutKind.note => ('Note', Icons.info_outline_rounded, AppColors.muted, AppColors.cream),
+      CalloutKind.mistake => (
+        'Common mistake',
+        Icons.error_outline_rounded,
+        AppColors.wrong,
+        AppColors.wrongBg,
+      ),
+      CalloutKind.tip => (
+        'Tip',
+        Icons.tips_and_updates_rounded,
+        AppColors.tip,
+        AppColors.tipBg,
+      ),
+      CalloutKind.takeaway => (
+        'Key takeaway',
+        Icons.star_rounded,
+        AppColors.right,
+        AppColors.rightBg,
+      ),
+      CalloutKind.note => (
+        'Note',
+        Icons.info_outline_rounded,
+        AppColors.muted,
+        AppColors.cream,
+      ),
     };
     return Container(
       width: double.infinity,
@@ -801,8 +1024,16 @@ class _Equation extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: const Border(left: BorderSide(color: AppColors.maroon, width: 4)),
-        boxShadow: const [BoxShadow(color: Color(0x0A000000), blurRadius: 10, offset: Offset(0, 3))],
+        border: const Border(
+          left: BorderSide(color: AppColors.maroon, width: 4),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -824,7 +1055,12 @@ class _Equation extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               caption!.toUpperCase(),
-              style: const TextStyle(fontSize: 10.5, letterSpacing: 1.1, color: AppColors.muted, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                fontSize: 10.5,
+                letterSpacing: 1.1,
+                color: AppColors.muted,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ],
         ],
@@ -841,7 +1077,11 @@ class _ProcedureView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Procedure', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          'Procedure',
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
         const SizedBox(height: 4),
         const Text(
           'Follow these steps in the simulation. Each step shows what you should expect to see.',
@@ -876,13 +1116,26 @@ class _ProcedureList extends StatelessWidget {
                         width: 30,
                         height: 30,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: AppColors.maroon, shape: BoxShape.circle),
+                        decoration: const BoxDecoration(
+                          color: AppColors.maroon,
+                          shape: BoxShape.circle,
+                        ),
                         child: Text(
                           '${i + 1}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                      Expanded(child: Container(width: 2, color: i == steps.length - 1 ? Colors.transparent : AppColors.blush)),
+                      Expanded(
+                        child: Container(
+                          width: 2,
+                          color: i == steps.length - 1
+                              ? Colors.transparent
+                              : AppColors.blush,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(width: 12),
@@ -894,21 +1147,42 @@ class _ProcedureList extends StatelessWidget {
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
-                            child: Text(steps[i].action, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, height: 1.35)),
+                            child: Text(
+                              steps[i].action,
+                              style: const TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                                height: 1.35,
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(color: AppColors.rightBg, borderRadius: BorderRadius.circular(10)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.rightBg,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.visibility_rounded, size: 15, color: AppColors.right),
+                                const Icon(
+                                  Icons.visibility_rounded,
+                                  size: 15,
+                                  color: AppColors.right,
+                                ),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
                                     'Expected: ${steps[i].expected}',
-                                    style: const TextStyle(fontSize: 13.5, color: Color(0xFF136C3D), height: 1.35),
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      color: Color(0xFF136C3D),
+                                      height: 1.35,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -941,26 +1215,39 @@ class _SimView extends StatelessWidget {
             const Icon(Icons.science_rounded, color: AppColors.maroon),
             const SizedBox(width: 8),
             const Expanded(
-              child: Text('Simulation', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              child: Text(
+                'Simulation',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
             ),
             IconButton.filledTonal(
               tooltip: 'Help',
               onPressed: onHelp,
-              style: IconButton.styleFrom(backgroundColor: AppColors.tipBg, foregroundColor: AppColors.tip),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.tipBg,
+                foregroundColor: AppColors.tip,
+              ),
               icon: const Icon(Icons.help_outline_rounded),
             ),
             const SizedBox(width: 6),
             IconButton.filledTonal(
               tooltip: 'Full screen',
-              onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute(fullscreenDialog: true, builder: (_) => _FullscreenSim(exp: exp))),
-              style: IconButton.styleFrom(backgroundColor: AppColors.blush, foregroundColor: AppColors.maroon),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  fullscreenDialog: true,
+                  builder: (_) => _FullscreenSim(exp: exp),
+                ),
+              ),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.blush,
+                foregroundColor: AppColors.maroon,
+              ),
               icon: const Icon(Icons.fullscreen_rounded),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        buildSimulation(exp.slug),
+        SizedBox(height: 560, child: buildSimulation(exp.slug)),
       ],
     );
   }
@@ -973,12 +1260,18 @@ class _FullscreenSim extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('${exp.shortTitle} · Simulation', style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(
+          '${exp.shortTitle} Ãƒâ€šSimulation',
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         child: Center(
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: buildSimulation(exp.slug)),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: SizedBox(height: 560, child: buildSimulation(exp.slug)),
+          ),
         ),
       ),
     );
@@ -1001,7 +1294,11 @@ class _ReferencesViewState extends State<_ReferencesView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('References', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          'References',
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
         const SizedBox(height: 14),
         for (final (i, r) in widget.exp.references.indexed)
           Padding(
@@ -1014,12 +1311,24 @@ class _ReferencesViewState extends State<_ReferencesView> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: [AppColors.blush, AppColors.tipBg, AppColors.rightBg][i % 3],
+                      color: [
+                        AppColors.blush,
+                        AppColors.tipBg,
+                        AppColors.rightBg,
+                      ][i % 3],
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      [Icons.menu_book_rounded, Icons.article_rounded, Icons.public_rounded][i % 3],
-                      color: [AppColors.maroon, AppColors.tip, AppColors.right][i % 3],
+                      [
+                        Icons.menu_book_rounded,
+                        Icons.article_rounded,
+                        Icons.public_rounded,
+                      ][i % 3],
+                      color: [
+                        AppColors.maroon,
+                        AppColors.tip,
+                        AppColors.right,
+                      ][i % 3],
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1027,13 +1336,29 @@ class _ReferencesViewState extends State<_ReferencesView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(r.title, style: const TextStyle(fontWeight: FontWeight.w700, height: 1.3)),
+                        Text(
+                          r.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            height: 1.3,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text(r.source, style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                        Text(
+                          r.source,
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.muted),
+                  const Icon(
+                    Icons.open_in_new_rounded,
+                    size: 18,
+                    color: AppColors.muted,
+                  ),
                 ],
               ),
             ),
@@ -1048,14 +1373,23 @@ class _ReferencesViewState extends State<_ReferencesView> {
                       Icon(Icons.favorite_rounded, color: AppColors.maroon),
                       SizedBox(width: 10),
                       Expanded(
-                        child: Text('Thanks! Your feedback helps us improve this lab.', style: TextStyle(fontWeight: FontWeight.w700)),
+                        child: Text(
+                          'Thanks! Your feedback helps us improve this lab.',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ],
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('How was this lab?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                      const Text(
+                        'How was this lab?',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
@@ -1065,7 +1399,13 @@ class _ReferencesViewState extends State<_ReferencesView> {
                               icon: AnimatedScale(
                                 scale: rating >= i ? 1.15 : 1,
                                 duration: const Duration(milliseconds: 150),
-                                child: Icon(rating >= i ? Icons.star_rounded : Icons.star_outline_rounded, color: AppColors.gold, size: 32),
+                                child: Icon(
+                                  rating >= i
+                                      ? Icons.star_rounded
+                                      : Icons.star_outline_rounded,
+                                  color: AppColors.gold,
+                                  size: 32,
+                                ),
                               ),
                             ),
                         ],
@@ -1077,7 +1417,10 @@ class _ReferencesViewState extends State<_ReferencesView> {
                           hintText: 'What could be clearer? (optional)',
                           filled: true,
                           fillColor: AppColors.cream,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -1129,14 +1472,24 @@ class _Tip extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppColors.tipBg, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: AppColors.tipBg,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.tips_and_updates_rounded, color: AppColors.tip, size: 20),
+          const Icon(
+            Icons.tips_and_updates_rounded,
+            color: AppColors.tip,
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text, style: const TextStyle(color: Color(0xFF174EA6), height: 1.45)),
+            child: Text(
+              text,
+              style: const TextStyle(color: Color(0xFF174EA6), height: 1.45),
+            ),
           ),
         ],
       ),
@@ -1144,7 +1497,7 @@ class _Tip extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────── Completion ───────────────────────────────
+//  Completion
 
 class _CompletionDialog extends StatefulWidget {
   final Experiment exp;
@@ -1154,8 +1507,12 @@ class _CompletionDialog extends StatefulWidget {
   State<_CompletionDialog> createState() => _CompletionDialogState();
 }
 
-class _CompletionDialogState extends State<_CompletionDialog> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..forward();
+class _CompletionDialogState extends State<_CompletionDialog>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..forward();
   @override
   void dispose() {
     _c.dispose();
@@ -1175,11 +1532,20 @@ class _CompletionDialogState extends State<_CompletionDialog> with SingleTickerP
           Container(
             margin: const EdgeInsets.only(top: 40),
             padding: const EdgeInsets.fromLTRB(24, 56, 24, 20),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28)),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(p.completed ? 'Lab complete!' : 'Almost there!', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+                Text(
+                  p.completed ? 'Lab complete!' : 'Almost there!',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Text(
                   p.completed
@@ -1192,13 +1558,20 @@ class _CompletionDialogState extends State<_CompletionDialog> with SingleTickerP
                 Row(
                   children: [
                     _MiniStat('Steps', '${p.done.length}/7'),
-                    _MiniStat('Best post-test', p.bestPost == null ? '—' : '${p.bestPost}/${widget.exp.postTest.length}'),
+                    _MiniStat(
+                      'Best post-test',
+                      p.bestPost == null
+                          ? ''
+                          : '${p.bestPost}/${widget.exp.postTest.length}',
+                    ),
                     _MiniStat('Attempts', '${p.attempts}'),
                   ],
                 ),
                 const SizedBox(height: 18),
                 FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
                   onPressed: () {
                     Navigator.of(context).pop();
                     Navigator.of(context).maybePop();
@@ -1212,7 +1585,8 @@ class _CompletionDialogState extends State<_CompletionDialog> with SingleTickerP
             child: IgnorePointer(
               child: AnimatedBuilder(
                 animation: _c,
-                builder: (_, _) => CustomPaint(painter: _ConfettiPainter(_c.value)),
+                builder: (_, _) =>
+                    CustomPaint(painter: _ConfettiPainter(_c.value)),
               ),
             ),
           ),
@@ -1226,11 +1600,22 @@ class _CompletionDialogState extends State<_CompletionDialog> with SingleTickerP
               height: 84,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(colors: [Color(0xFFFFD54F), AppColors.gold]),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFFD54F), AppColors.gold],
+                ),
                 border: Border.all(color: Colors.white, width: 5),
-                boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.5), blurRadius: 20)],
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.gold.withValues(alpha: 0.5),
+                    blurRadius: 20,
+                  ),
+                ],
               ),
-              child: const Icon(Icons.emoji_events_rounded, color: Colors.white, size: 44),
+              child: const Icon(
+                Icons.emoji_events_rounded,
+                color: Colors.white,
+                size: 44,
+              ),
             ),
           ),
         ],
@@ -1248,7 +1633,11 @@ class _MiniStat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.maroon),
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+            color: AppColors.maroon,
+          ),
         ),
         Text(
           label,
@@ -1272,7 +1661,9 @@ class _ConfettiPainter extends CustomPainter {
       final tt = t * 1.6;
       final x = size.width / 2 + math.cos(angle) * speed * tt;
       final y = 80 + math.sin(angle) * speed * tt + 420 * tt * tt;
-      final c = AppColors.classes[i % AppColors.classes.length].withValues(alpha: (1 - t).clamp(0.0, 1.0));
+      final c = AppColors.classes[i % AppColors.classes.length].withValues(
+        alpha: (1 - t).clamp(0.0, 1.0),
+      );
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(tt * 8 + i);

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Hand-Drawn Digits Simulation
-/// 
+///
 /// This simulation allows users to draw digits on a canvas and save them locally.
 /// It reuses the interactive drawing interface from the Fellowship Model Training project,
 /// adapted to work in a mobile environment using WebView.
@@ -48,10 +48,7 @@ class _HandDrawnDigitsSimState extends State<HandDrawnDigitsSim> {
             },
           ),
         )
-        ..loadHtmlString(
-          htmlContent,
-          baseUrl: 'https://aidl-vlab.local/',
-        );
+        ..loadHtmlString(htmlContent, baseUrl: 'https://aidl-vlab.local/');
     } catch (e) {
       debugPrint('Error initializing WebView: $e');
     }
@@ -65,13 +62,10 @@ class _HandDrawnDigitsSimState extends State<HandDrawnDigitsSim> {
           children: [
             // WebView
             WebViewWidget(controller: _controller),
-            
+
             // Loading indicator
-            if (_isLoading)
-              const Center(
-                child: CircularProgressIndicator(),
-              ),
-            
+            if (_isLoading) const Center(child: CircularProgressIndicator()),
+
             // Info button at top-right
             Positioned(
               top: 16,
@@ -118,19 +112,19 @@ class _HandDrawnDigitsSimState extends State<HandDrawnDigitsSim> {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               SizedBox(height: 8),
-              Text('• Draw with your finger or stylus'),
-              Text('• The app suggests which digit to draw next'),
-              Text('• All drawings are saved locally on your device'),
-              Text('• Try to get 30+ samples of each digit (0-9)'),
+              Text('â€¢ Draw with your finger or stylus'),
+              Text('â€¢ The app suggests which digit to draw next'),
+              Text('â€¢ All drawings are saved locally on your device'),
+              Text('â€¢ Try to get 30+ samples of each digit (0-9)'),
               SizedBox(height: 16),
               Text(
                 'Keyboard Shortcuts:',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               SizedBox(height: 8),
-              Text('• Enter: Save drawing'),
-              Text('• C: Clear canvas'),
-              Text('• Z: Undo last'),
+              Text('â€¢ Enter: Save drawing'),
+              Text('â€¢ C: Clear canvas'),
+              Text('â€¢ Z: Undo last'),
             ],
           ),
         ),

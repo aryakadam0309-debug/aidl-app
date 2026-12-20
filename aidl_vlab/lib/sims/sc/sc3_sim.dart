@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 /// SC-3: Neural Network Training: Perceptron vs ADALINE
-/// 
+///
 /// Compare Perceptron and ADALINE learning algorithms with visualization
 /// of decision boundaries, training process, and convergence.
 class Sc3Sim extends StatefulWidget {
@@ -72,7 +73,8 @@ class _Sc3SimState extends State<Sc3Sim> {
     double totalError = 0;
 
     for (var point in _dataset) {
-      final net = newWeights[0] * point.x1 + newWeights[1] * point.x2 + newWeights[2];
+      final net =
+          newWeights[0] * point.x1 + newWeights[1] * point.x2 + newWeights[2];
       final output = _activationFunction(net);
       final error = point.label - output;
 
@@ -159,7 +161,8 @@ class _Sc3SimState extends State<Sc3Sim> {
       final output = _activationFunction(net);
       final error = point.label - output;
 
-      if ((_algorithm == Algorithm.perceptron && error != 0) || _algorithm == Algorithm.adaline) {
+      if ((_algorithm == Algorithm.perceptron && error != 0) ||
+          _algorithm == Algorithm.adaline) {
         setState(() {
           _weights[0] += _learningRate * error * point.x1;
           _weights[1] += _learningRate * error * point.x2;
@@ -214,10 +217,6 @@ class _Sc3SimState extends State<Sc3Sim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SC-3: Perceptron vs ADALINE'),
-        backgroundColor: const Color(0xFF26A69A),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -255,8 +254,10 @@ class _Sc3SimState extends State<Sc3Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Select Algorithm',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Select Algorithm',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -300,10 +301,12 @@ class _Sc3SimState extends State<Sc3Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Parameters',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Parameters',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            Text('Learning Rate (η): ${_learningRate.toStringAsFixed(2)}'),
+            Text('Learning Rate (Î·): ${_learningRate.toStringAsFixed(2)}'),
             Slider(
               value: _learningRate,
               min: 0.01,
@@ -333,15 +336,23 @@ class _Sc3SimState extends State<Sc3Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Current Weights',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Current Weights',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            Text('w₁ = ${_weights[0].toStringAsFixed(3)}',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-            Text('w₂ = ${_weights[1].toStringAsFixed(3)}',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-            Text('bias = ${_weights[2].toStringAsFixed(3)}',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            Text(
+              'wâ‚ = ${_weights[0].toStringAsFixed(3)}',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'wâ‚‚ = ${_weights[1].toStringAsFixed(3)}',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'bias = ${_weights[2].toStringAsFixed(3)}',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),
@@ -349,8 +360,8 @@ class _Sc3SimState extends State<Sc3Sim> {
   }
 
   Widget _buildTrainingControls() {
-    final lastError = _trainingHistory.isNotEmpty 
-        ? _trainingHistory.last['error'] as double 
+    final lastError = _trainingHistory.isNotEmpty
+        ? _trainingHistory.last['error'] as double
         : 0.0;
 
     return Card(
@@ -359,8 +370,10 @@ class _Sc3SimState extends State<Sc3Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Training Controls',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Training Controls',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -380,10 +393,14 @@ class _Sc3SimState extends State<Sc3Sim> {
               ],
             ),
             const SizedBox(height: 12),
-            Text('Epoch: $_epoch / $_maxEpochs',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-            Text('Total Error: ${lastError.toStringAsFixed(2)}',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            Text(
+              'Epoch: $_epoch / $_maxEpochs',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'Total Error: ${lastError.toStringAsFixed(2)}',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),
@@ -397,27 +414,33 @@ class _Sc3SimState extends State<Sc3Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Algorithm Details',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Algorithm Details',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             if (_algorithm == Algorithm.perceptron) ...[
-              const Text('Perceptron Learning Rule:',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Perceptron Learning Rule:',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
-              const Text('• Binary classification: {-1, +1}'),
-              const Text('• Step activation function'),
-              const Text('• Updates only on misclassification'),
-              const Text('• Δw = η × error × input'),
-              const Text('• error = target - output'),
+              const Text('â€¢ Binary classification: {-1, +1}'),
+              const Text('â€¢ Step activation function'),
+              const Text('â€¢ Updates only on misclassification'),
+              const Text('â€¢ Î”w = Î· Ã— error Ã— input'),
+              const Text('â€¢ error = target - output'),
             ] else ...[
-              const Text('ADALINE (Widrow-Hoff Rule):',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'ADALINE (Widrow-Hoff Rule):',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
-              const Text('• Adaptive Linear Neuron'),
-              const Text('• Linear activation (no threshold)'),
-              const Text('• Updates on every sample'),
-              const Text('• Minimizes squared error'),
-              const Text('• Δw = η × (target - net) × input'),
+              const Text('â€¢ Adaptive Linear Neuron'),
+              const Text('â€¢ Linear activation (no threshold)'),
+              const Text('â€¢ Updates on every sample'),
+              const Text('â€¢ Minimizes squared error'),
+              const Text('â€¢ Î”w = Î· Ã— (target - net) Ã— input'),
             ],
           ],
         ),
@@ -433,8 +456,10 @@ class _Sc3SimState extends State<Sc3Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Single Sample Training Animation',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Single Sample Training Animation',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -449,11 +474,16 @@ class _Sc3SimState extends State<Sc3Sim> {
                   onPressed: !_isAnimating || _animationStage == 0
                       ? null
                       : (_isPaused ? _resumeAnimation : _pauseAnimation),
-                  icon: Icon(_isPaused ? Icons.play_arrow : Icons.pause, size: 18),
+                  icon: Icon(
+                    _isPaused ? Icons.play_arrow : Icons.pause,
+                    size: 18,
+                  ),
                   label: Text(_isPaused ? 'Resume' : 'Pause'),
                 ),
                 ElevatedButton.icon(
-                  onPressed: !_isPaused || _animationStage >= 6 ? null : _stepAnimation,
+                  onPressed: !_isPaused || _animationStage >= 6
+                      ? null
+                      : _stepAnimation,
                   icon: const Icon(Icons.skip_next, size: 18),
                   label: const Text('Step'),
                 ),
@@ -466,8 +496,13 @@ class _Sc3SimState extends State<Sc3Sim> {
             ),
             if (_isAnimating) ...[
               const SizedBox(height: 8),
-              Text(_getAnimationStageText(),
-                  style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+              Text(
+                _getAnimationStageText(),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
             ],
           ],
         ),
@@ -477,13 +512,20 @@ class _Sc3SimState extends State<Sc3Sim> {
 
   String _getAnimationStageText() {
     switch (_animationStage) {
-      case 1: return 'Step 1: Input values';
-      case 2: return 'Step 2: Multiply by weights';
-      case 3: return 'Step 3: Compute weighted sum';
-      case 4: return 'Step 4: Apply activation function';
-      case 5: return 'Step 5: Calculate error';
-      case 6: return 'Step 6: Update weights';
-      default: return '';
+      case 1:
+        return 'Step 1: Input values';
+      case 2:
+        return 'Step 2: Multiply by weights';
+      case 3:
+        return 'Step 3: Compute weighted sum';
+      case 4:
+        return 'Step 4: Apply activation function';
+      case 5:
+        return 'Step 5: Calculate error';
+      case 6:
+        return 'Step 6: Update weights';
+      default:
+        return '';
     }
   }
 
@@ -493,8 +535,10 @@ class _Sc3SimState extends State<Sc3Sim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('Network Architecture',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Network Architecture',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 300,
@@ -502,7 +546,9 @@ class _Sc3SimState extends State<Sc3Sim> {
                 painter: _NetworkPainter(
                   weights: _weights,
                   animationStage: _animationStage,
-                  currentPoint: _isAnimating ? _dataset[_currentPointIndex] : null,
+                  currentPoint: _isAnimating
+                      ? _dataset[_currentPointIndex]
+                      : null,
                   algorithm: _algorithm,
                 ),
                 size: const Size(double.infinity, 300),
@@ -521,8 +567,10 @@ class _Sc3SimState extends State<Sc3Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Decision Boundary',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Decision Boundary',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 300,
@@ -551,8 +599,10 @@ class _Sc3SimState extends State<Sc3Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Training History',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Training History',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 200,
@@ -561,13 +611,23 @@ class _Sc3SimState extends State<Sc3Sim> {
                   gridData: FlGridData(show: true),
                   titlesData: FlTitlesData(
                     leftTitles: AxisTitles(
-                      sideTitles: SideTitles(showTitles: true, reservedSize: 40),
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 40,
+                      ),
                     ),
                     bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(showTitles: true, reservedSize: 30),
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 30,
+                      ),
                     ),
-                    topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    topTitles: AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    rightTitles: AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
                   ),
                   borderData: FlBorderData(show: true),
                   lineBarsData: [
@@ -610,69 +670,136 @@ class _NetworkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..style = PaintingStyle.fill;
-    final strokePaint = Paint()..style = PaintingStyle.stroke..strokeWidth = 2;
+    final strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
 
     // Input nodes
     final input1Center = Offset(size.width * 0.15, size.height * 0.35);
     final input2Center = Offset(size.width * 0.15, size.height * 0.65);
-    
-    paint.color = animationStage >= 1 ? const Color(0xFF28734B) : Colors.grey[300]!;
-    strokePaint.color = animationStage >= 1 ? const Color(0xFF28734B) : Colors.grey[600]!;
-    
+
+    paint.color = animationStage >= 1
+        ? const Color(0xFF28734B)
+        : Colors.grey[300]!;
+    strokePaint.color = animationStage >= 1
+        ? const Color(0xFF28734B)
+        : Colors.grey[600]!;
+
     canvas.drawCircle(input1Center, 35, paint);
     canvas.drawCircle(input1Center, 35, strokePaint);
     canvas.drawCircle(input2Center, 35, paint);
     canvas.drawCircle(input2Center, 35, strokePaint);
 
-    _drawText(canvas, 'x₁', input1Center.translate(0, -8), animationStage >= 1);
+    _drawText(
+      canvas,
+      'xâ‚',
+      input1Center.translate(0, -8),
+      animationStage >= 1,
+    );
     if (currentPoint != null && animationStage >= 1) {
-      _drawText(canvas, currentPoint!.x1.toStringAsFixed(1), input1Center.translate(0, 8), true);
-      _drawText(canvas, currentPoint!.x2.toStringAsFixed(1), input2Center.translate(0, 8), true);
+      _drawText(
+        canvas,
+        currentPoint!.x1.toStringAsFixed(1),
+        input1Center.translate(0, 8),
+        true,
+      );
+      _drawText(
+        canvas,
+        currentPoint!.x2.toStringAsFixed(1),
+        input2Center.translate(0, 8),
+        true,
+      );
     }
-    _drawText(canvas, 'x₂', input2Center.translate(0, -8), animationStage >= 1);
+    _drawText(
+      canvas,
+      'xâ‚‚',
+      input2Center.translate(0, -8),
+      animationStage >= 1,
+    );
 
     // Connections
     final neuronCenter = Offset(size.width * 0.5, size.height * 0.5);
-    strokePaint.color = animationStage >= 2 ? const Color(0xFF28734B) : Colors.grey[400]!;
+    strokePaint.color = animationStage >= 2
+        ? const Color(0xFF28734B)
+        : Colors.grey[400]!;
     strokePaint.strokeWidth = animationStage >= 2 ? 3 : 2;
-    
-    canvas.drawLine(input1Center.translate(35, 0), neuronCenter.translate(-50, 0), strokePaint);
-    canvas.drawLine(input2Center.translate(35, 0), neuronCenter.translate(-50, 0), strokePaint);
+
+    canvas.drawLine(
+      input1Center.translate(35, 0),
+      neuronCenter.translate(-50, 0),
+      strokePaint,
+    );
+    canvas.drawLine(
+      input2Center.translate(35, 0),
+      neuronCenter.translate(-50, 0),
+      strokePaint,
+    );
 
     // Weight labels
-    _drawWeightLabel(canvas, 'w₁=${weights[0].toStringAsFixed(2)}', 
-        Offset(size.width * 0.3, size.height * 0.4), animationStage >= 2);
-    _drawWeightLabel(canvas, 'w₂=${weights[1].toStringAsFixed(2)}', 
-        Offset(size.width * 0.3, size.height * 0.6), animationStage >= 2);
+    _drawWeightLabel(
+      canvas,
+      'wâ‚=${weights[0].toStringAsFixed(2)}',
+      Offset(size.width * 0.3, size.height * 0.4),
+      animationStage >= 2,
+    );
+    _drawWeightLabel(
+      canvas,
+      'wâ‚‚=${weights[1].toStringAsFixed(2)}',
+      Offset(size.width * 0.3, size.height * 0.6),
+      animationStage >= 2,
+    );
 
     // Neuron
     paint.color = Colors.white;
-    strokePaint.color = animationStage >= 3 ? const Color(0xFF800000) : Colors.grey[600]!;
+    strokePaint.color = animationStage >= 3
+        ? const Color(0xFF800000)
+        : Colors.grey[600]!;
     strokePaint.strokeWidth = animationStage >= 3 ? 4 : 2;
     canvas.drawCircle(neuronCenter, 50, paint);
     canvas.drawCircle(neuronCenter, 50, strokePaint);
 
     final textPainter = TextPainter(
       text: const TextSpan(
-        text: 'Σ',
-        style: TextStyle(color: Color(0xFF800000), fontSize: 30, fontWeight: FontWeight.bold),
+        text: 'Î£',
+        style: TextStyle(
+          color: Color(0xFF800000),
+          fontSize: 30,
+          fontWeight: FontWeight.bold,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    textPainter.paint(canvas, neuronCenter.translate(-textPainter.width / 2, -textPainter.height / 2));
+    textPainter.paint(
+      canvas,
+      neuronCenter.translate(-textPainter.width / 2, -textPainter.height / 2),
+    );
 
     // Output
     final outputCenter = Offset(size.width * 0.85, size.height * 0.5);
-    paint.color = animationStage >= 4 ? const Color(0xFF28734B) : Colors.grey[300]!;
-    strokePaint.color = animationStage >= 4 ? const Color(0xFF28734B) : Colors.grey[600]!;
+    paint.color = animationStage >= 4
+        ? const Color(0xFF28734B)
+        : Colors.grey[300]!;
+    strokePaint.color = animationStage >= 4
+        ? const Color(0xFF28734B)
+        : Colors.grey[600]!;
     strokePaint.strokeWidth = 2;
     canvas.drawCircle(outputCenter, 40, paint);
     canvas.drawCircle(outputCenter, 40, strokePaint);
-    
-    _drawText(canvas, 'Output', outputCenter.translate(0, -10), animationStage >= 4);
+
+    _drawText(
+      canvas,
+      'Output',
+      outputCenter.translate(0, -10),
+      animationStage >= 4,
+    );
   }
 
-  void _drawText(Canvas canvas, String text, Offset position, bool highlighted) {
+  void _drawText(
+    Canvas canvas,
+    String text,
+    Offset position,
+    bool highlighted,
+  ) {
     final textPainter = TextPainter(
       text: TextSpan(
         text: text,
@@ -685,10 +812,21 @@ class _NetworkPainter extends CustomPainter {
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
     )..layout();
-    textPainter.paint(canvas, Offset(position.dx - textPainter.width / 2, position.dy - textPainter.height / 2));
+    textPainter.paint(
+      canvas,
+      Offset(
+        position.dx - textPainter.width / 2,
+        position.dy - textPainter.height / 2,
+      ),
+    );
   }
 
-  void _drawWeightLabel(Canvas canvas, String text, Offset position, bool highlighted) {
+  void _drawWeightLabel(
+    Canvas canvas,
+    String text,
+    Offset position,
+    bool highlighted,
+  ) {
     final rectPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
@@ -715,7 +853,13 @@ class _NetworkPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    textPainter.paint(canvas, Offset(position.dx - textPainter.width / 2, position.dy - textPainter.height / 2));
+    textPainter.paint(
+      canvas,
+      Offset(
+        position.dx - textPainter.width / 2,
+        position.dy - textPainter.height / 2,
+      ),
+    );
   }
 
   @override
@@ -756,8 +900,16 @@ class _DecisionBoundaryPainter extends CustomPainter {
     for (var i = 0; i <= 4; i++) {
       final x = padding + plotWidth * i / 4;
       final y = padding + plotHeight * i / 4;
-      canvas.drawLine(Offset(x, padding), Offset(x, size.height - padding), gridPaint);
-      canvas.drawLine(Offset(padding, y), Offset(size.width - padding, y), gridPaint);
+      canvas.drawLine(
+        Offset(x, padding),
+        Offset(x, size.height - padding),
+        gridPaint,
+      );
+      canvas.drawLine(
+        Offset(padding, y),
+        Offset(size.width - padding, y),
+        gridPaint,
+      );
     }
 
     // Draw decision boundary
@@ -771,8 +923,14 @@ class _DecisionBoundaryPainter extends CustomPainter {
         ..color = Colors.blue
         ..strokeWidth = 3;
       canvas.drawLine(
-        Offset(padding + x1Start / 3.0 * plotWidth, size.height - padding - x2Start / 3.0 * plotHeight),
-        Offset(padding + x1End / 3.0 * plotWidth, size.height - padding - x2End / 3.0 * plotHeight),
+        Offset(
+          padding + x1Start / 3.0 * plotWidth,
+          size.height - padding - x2Start / 3.0 * plotHeight,
+        ),
+        Offset(
+          padding + x1End / 3.0 * plotWidth,
+          size.height - padding - x2End / 3.0 * plotHeight,
+        ),
         boundaryPaint,
       );
     }
@@ -781,12 +939,12 @@ class _DecisionBoundaryPainter extends CustomPainter {
     for (var point in dataset) {
       final x = padding + (point.x1 / 3.0) * plotWidth;
       final y = size.height - padding - (point.x2 / 3.0) * plotHeight;
-      
+
       final pointPaint = Paint()
         ..color = point.label == 1 ? Colors.green : Colors.red
         ..style = PaintingStyle.fill;
       canvas.drawCircle(Offset(x, y), 8, pointPaint);
-      
+
       final borderPaint = Paint()
         ..color = Colors.black
         ..style = PaintingStyle.stroke

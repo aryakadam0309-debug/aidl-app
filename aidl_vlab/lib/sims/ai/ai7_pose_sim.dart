@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// AI-7: Pose Estimation with PoseNet
-/// 
+///
 /// Demonstrates pose estimation concepts (Note: Real pose estimation requires camera/ML models)
 class Ai7PoseSim extends StatefulWidget {
   const Ai7PoseSim({super.key});
@@ -99,10 +99,6 @@ class _Ai7PoseSimState extends State<Ai7PoseSim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI-7: Pose Estimation'),
-        backgroundColor: const Color(0xFFE64A19),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -130,8 +126,10 @@ class _Ai7PoseSimState extends State<Ai7PoseSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Select Pose',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Select Pose',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -159,8 +157,10 @@ class _Ai7PoseSimState extends State<Ai7PoseSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Detected Keypoints',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Detected Keypoints',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             SizedBox(
               height: 200,
@@ -171,11 +171,15 @@ class _Ai7PoseSimState extends State<Ai7PoseSim> {
                   return ListTile(
                     dense: true,
                     title: Text(kp.name),
-                    subtitle: Text('Position: (${kp.position.dx.toInt()}, ${kp.position.dy.toInt()})'),
+                    subtitle: Text(
+                      'Position: (${kp.position.dx.toInt()}, ${kp.position.dy.toInt()})',
+                    ),
                     trailing: Text(
                       'Conf: ${(kp.confidence * 100).toInt()}%',
                       style: TextStyle(
-                        color: kp.confidence > 0.8 ? Colors.green : Colors.orange,
+                        color: kp.confidence > 0.8
+                            ? Colors.green
+                            : Colors.orange,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -195,8 +199,10 @@ class _Ai7PoseSimState extends State<Ai7PoseSim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('Pose Skeleton',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Pose Skeleton',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Container(
               height: 400,
@@ -222,17 +228,27 @@ class _Ai7PoseSimState extends State<Ai7PoseSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('PoseNet & Pose Estimation',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'PoseNet & Pose Estimation',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            const Text('• Detects human body keypoints in images/video'),
-            const Text('• 17 keypoints: nose, eyes, ears, shoulders, elbows, wrists, hips, knees, ankles'),
-            const Text('• Each keypoint has position (x, y) and confidence score'),
-            const Text('• Uses convolutional neural networks'),
-            const Text('• Applications: fitness, AR, motion capture, gesture recognition'),
+            const Text('â€¢ Detects human body keypoints in images/video'),
+            const Text(
+              'â€¢ 17 keypoints: nose, eyes, ears, shoulders, elbows, wrists, hips, knees, ankles',
+            ),
+            const Text(
+              'â€¢ Each keypoint has position (x, y) and confidence score',
+            ),
+            const Text('â€¢ Uses convolutional neural networks'),
+            const Text(
+              'â€¢ Applications: fitness, AR, motion capture, gesture recognition',
+            ),
             const SizedBox(height: 12),
-            const Text('Note: This is a demonstration. Real pose estimation requires camera input and ML models.',
-                style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+            const Text(
+              'Note: This is a demonstration. Real pose estimation requires camera input and ML models.',
+              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+            ),
           ],
         ),
       ),
@@ -281,7 +297,10 @@ class _PosePainter extends CustomPainter {
     for (var connection in connections) {
       final from = keypointMap[connection[0]];
       final to = keypointMap[connection[1]];
-      if (from != null && to != null && from.confidence > 0.5 && to.confidence > 0.5) {
+      if (from != null &&
+          to != null &&
+          from.confidence > 0.5 &&
+          to.confidence > 0.5) {
         canvas.drawLine(from.position, to.position, linePaint);
       }
     }

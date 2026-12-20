@@ -1,6 +1,8 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+
 import '../../utils/decision_tree.dart';
 
 class Ml1Sim extends StatefulWidget {
@@ -38,13 +40,23 @@ class _Ml1SimState extends State<Ml1Sim> {
     _test = split['test']!;
     _testIds = _test.map((s) => s.id).toSet();
 
-    _tree = DecisionTreeClassifier.train(_train, _maxDepth, _minSamplesLeaf, _criterion);
+    _tree = DecisionTreeClassifier.train(
+      _train,
+      _maxDepth,
+      _minSamplesLeaf,
+      _criterion,
+    );
     _trainAccuracy = DecisionTreeClassifier.accuracy(_tree, _train);
     _testAccuracy = DecisionTreeClassifier.accuracy(_tree, _test);
 
     _depthResults = List.generate(8, (i) {
       final depth = i + 1;
-      final depthTree = DecisionTreeClassifier.train(_train, depth, _minSamplesLeaf, _criterion);
+      final depthTree = DecisionTreeClassifier.train(
+        _train,
+        depth,
+        _minSamplesLeaf,
+        _criterion,
+      );
       return {
         'depth': depth,
         'train': DecisionTreeClassifier.accuracy(depthTree, _train),
@@ -57,25 +69,23 @@ class _Ml1SimState extends State<Ml1Sim> {
   Widget build(BuildContext context) {
     final nodeCount = DecisionTreeClassifier.countNodes(_tree);
 
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(nodeCount),
-          const SizedBox(height: 16),
-          _buildDecisionBoundary(),
-          const SizedBox(height: 16),
-          _buildAccuracyChart(),
-          const SizedBox(height: 16),
-          _buildTreeVisualization(),
-          const SizedBox(height: 16),
-          _buildLearningNote(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(nodeCount),
+        const SizedBox(height: 16),
+        _buildDecisionBoundary(),
+        const SizedBox(height: 16),
+        _buildAccuracyChart(),
+        const SizedBox(height: 16),
+        _buildTreeVisualization(),
+        const SizedBox(height: 16),
+        _buildLearningNote(),
+      ],
     );
   }
 
@@ -88,7 +98,7 @@ class _Ml1SimState extends State<Ml1Sim> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'MACHINE LEARNING · ML-1',
+              'MACHINE LEARNING Â· ML-1',
               style: TextStyle(
                 color: Colors.white70,
                 fontSize: 12,
@@ -117,7 +127,7 @@ class _Ml1SimState extends State<Ml1Sim> {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Text(
-                'Beginner · Runs in browser',
+                'Beginner Â· Runs in browser',
                 style: TextStyle(color: Colors.white, fontSize: 12),
               ),
             ),
@@ -142,7 +152,10 @@ class _Ml1SimState extends State<Ml1Sim> {
                   children: [
                     Text(
                       'Model controls',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 4),
                     Text(
@@ -152,7 +165,7 @@ class _Ml1SimState extends State<Ml1Sim> {
                   ],
                 ),
                 Text(
-                  '160 generated samples · 75/25 split',
+                  '160 generated samples Â· 75/25 split',
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
               ],
@@ -191,17 +204,23 @@ class _Ml1SimState extends State<Ml1Sim> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Splitting criterion',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Splitting criterion',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 8),
                 DropdownButton<Criterion>(
                   value: _criterion,
                   isExpanded: true,
                   items: const [
                     DropdownMenuItem(
-                        value: Criterion.gini, child: Text('Gini impurity')),
+                      value: Criterion.gini,
+                      child: Text('Gini impurity'),
+                    ),
                     DropdownMenuItem(
-                        value: Criterion.entropy, child: Text('Entropy')),
+                      value: Criterion.entropy,
+                      child: Text('Entropy'),
+                    ),
                   ],
                   onChanged: (val) {
                     if (val != null) {
@@ -257,7 +276,9 @@ class _Ml1SimState extends State<Ml1Sim> {
           children: [
             Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
             Text(
-              value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(2),
+              value % 1 == 0
+                  ? value.toInt().toString()
+                  : value.toStringAsFixed(2),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ],
@@ -269,7 +290,10 @@ class _Ml1SimState extends State<Ml1Sim> {
           divisions: divisions,
           onChanged: onChanged,
         ),
-        Text(description, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(
+          description,
+          style: const TextStyle(color: Colors.grey, fontSize: 12),
+        ),
       ],
     );
   }
@@ -284,13 +308,17 @@ class _Ml1SimState extends State<Ml1Sim> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  const Text('Training accuracy',
-                      style: TextStyle(color: Colors.grey)),
+                  const Text(
+                    'Training accuracy',
+                    style: TextStyle(color: Colors.grey),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     '${(_trainAccuracy * 100).toStringAsFixed(1)}%',
                     style: const TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.bold),
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -310,13 +338,17 @@ class _Ml1SimState extends State<Ml1Sim> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  const Text('Test accuracy',
-                      style: TextStyle(color: Colors.grey)),
+                  const Text(
+                    'Test accuracy',
+                    style: TextStyle(color: Colors.grey),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     '${(_testAccuracy * 100).toStringAsFixed(1)}%',
                     style: const TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.bold),
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -341,11 +373,13 @@ class _Ml1SimState extends State<Ml1Sim> {
                   Text(
                     '$nodeCount nodes',
                     style: const TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.bold),
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Maximum depth $_maxDepth · ${_criterion == Criterion.gini ? "Gini" : "Entropy"}',
+                    'Maximum depth $_maxDepth Â· ${_criterion == Criterion.gini ? "Gini" : "Entropy"}',
                     style: const TextStyle(color: Colors.grey, fontSize: 11),
                   ),
                 ],
@@ -372,7 +406,10 @@ class _Ml1SimState extends State<Ml1Sim> {
                   children: [
                     Text(
                       'Decision boundary',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 4),
                     Text(
@@ -382,7 +419,10 @@ class _Ml1SimState extends State<Ml1Sim> {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
                     borderRadius: BorderRadius.circular(16),
@@ -412,7 +452,11 @@ class _Ml1SimState extends State<Ml1Sim> {
               children: [
                 _buildLegendItem(const Color(0xFF3d7191), 'Class 0'),
                 _buildLegendItem(const Color(0xFFa24d64), 'Class 1'),
-                _buildLegendItem(Colors.grey, 'Training sample', isFilled: true),
+                _buildLegendItem(
+                  Colors.grey,
+                  'Training sample',
+                  isFilled: true,
+                ),
                 _buildLegendItem(Colors.grey, 'Test sample', isFilled: false),
               ],
             ),
@@ -456,7 +500,10 @@ class _Ml1SimState extends State<Ml1Sim> {
                   children: [
                     Text(
                       'Accuracy versus tree depth',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 4),
                     Text(
@@ -466,14 +513,20 @@ class _Ml1SimState extends State<Ml1Sim> {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     'Selected depth: $_maxDepth',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -483,7 +536,10 @@ class _Ml1SimState extends State<Ml1Sim> {
               height: 250,
               child: LineChart(
                 LineChartData(
-                  gridData: const FlGridData(show: true, drawVerticalLine: true),
+                  gridData: const FlGridData(
+                    show: true,
+                    drawVerticalLine: true,
+                  ),
                   titlesData: FlTitlesData(
                     bottomTitles: AxisTitles(
                       axisNameWidget: const Text('Maximum tree depth'),
@@ -523,8 +579,12 @@ class _Ml1SimState extends State<Ml1Sim> {
                   lineBarsData: [
                     LineChartBarData(
                       spots: _depthResults
-                          .map((r) => FlSpot(
-                              r['depth'].toDouble(), r['train'] as double))
+                          .map(
+                            (r) => FlSpot(
+                              r['depth'].toDouble(),
+                              r['train'] as double,
+                            ),
+                          )
                           .toList(),
                       isCurved: false,
                       color: const Color(0xFF3d7191),
@@ -533,8 +593,12 @@ class _Ml1SimState extends State<Ml1Sim> {
                     ),
                     LineChartBarData(
                       spots: _depthResults
-                          .map((r) => FlSpot(
-                              r['depth'].toDouble(), r['test'] as double))
+                          .map(
+                            (r) => FlSpot(
+                              r['depth'].toDouble(),
+                              r['test'] as double,
+                            ),
+                          )
                           .toList(),
                       isCurved: false,
                       color: const Color(0xFFa24d64),
@@ -596,7 +660,10 @@ class _Ml1SimState extends State<Ml1Sim> {
                   children: [
                     Text(
                       'Trained decision tree',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 4),
                     Text(
@@ -606,14 +673,20 @@ class _Ml1SimState extends State<Ml1Sim> {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     '${DecisionTreeClassifier.countNodes(_tree)} nodes',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -622,11 +695,12 @@ class _Ml1SimState extends State<Ml1Sim> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: max(400, DecisionTreeClassifier.countLeaves(_tree) * 120.0),
-                height: (DecisionTreeClassifier.getTreeDepth(_tree) + 1) * 90.0,
-                child: CustomPaint(
-                  painter: _TreePainter(tree: _tree),
+                width: max(
+                  400,
+                  DecisionTreeClassifier.countLeaves(_tree) * 120.0,
                 ),
+                height: (DecisionTreeClassifier.getTreeDepth(_tree) + 1) * 90.0,
+                child: CustomPaint(painter: _TreePainter(tree: _tree)),
               ),
             ),
             const SizedBox(height: 12),
@@ -659,7 +733,7 @@ class _Ml1SimState extends State<Ml1Sim> {
             ),
             SizedBox(height: 8),
             Text(
-              'Increase the depth and compare both accuracy lines. A complex tree can keep improving its fit to the training set while test accuracy levels off or falls: that is overfitting. Increasing the minimum leaf size or reducing dataset noise can change the shape of the boundary and the size of the train–test gap.',
+              'Increase the depth and compare both accuracy lines. A complex tree can keep improving its fit to the training set while test accuracy levels off or falls: that is overfitting. Increasing the minimum leaf size or reducing dataset noise can change the shape of the boundary and the size of the trainâ€“test gap.',
               style: TextStyle(fontSize: 14),
             ),
           ],
@@ -691,10 +765,8 @@ class _DecisionBoundaryPainter extends CustomPainter {
     final plotWidth = size.width - 2 * padding;
     final plotHeight = size.height - 2 * padding;
 
-    double toX(double x) =>
-        padding + ((x - xMin) / (xMax - xMin)) * plotWidth;
-    double toY(double y) =>
-        padding + ((yMax - y) / (yMax - yMin)) * plotHeight;
+    double toX(double x) => padding + ((x - xMin) / (xMax - xMin)) * plotWidth;
+    double toY(double y) => padding + ((yMax - y) / (yMax - yMin)) * plotHeight;
 
     // Draw background grid
     final gridPaint = Paint()
@@ -772,11 +844,7 @@ class _DecisionBoundaryPainter extends CustomPainter {
         );
       } else {
         // Training sample: filled circle
-        canvas.drawCircle(
-          Offset(toX(sample.x), toY(sample.y)),
-          3.5,
-          paint,
-        );
+        canvas.drawCircle(Offset(toX(sample.x), toY(sample.y)), 3.5, paint);
       }
     }
 
@@ -790,8 +858,10 @@ class _DecisionBoundaryPainter extends CustomPainter {
       textPainter.layout();
       textPainter.paint(
         canvas,
-        Offset(toX(i.toDouble()) - textPainter.width / 2,
-            size.height - padding + 10),
+        Offset(
+          toX(i.toDouble()) - textPainter.width / 2,
+          size.height - padding + 10,
+        ),
       );
     }
 
@@ -829,7 +899,9 @@ class _TreePainter extends CustomPainter {
       final y = 40 + node.depth * verticalSpacing;
 
       if (node.isLeaf) {
-        final x = leafCount == 1 ? width / 2 : 60 + leafIndex * (width - 120) / (leafCount - 1);
+        final x = leafCount == 1
+            ? width / 2
+            : 60 + leafIndex * (width - 120) / (leafCount - 1);
         leafIndex++;
 
         // Draw connection from parent
@@ -871,7 +943,10 @@ class _TreePainter extends CustomPainter {
         textPainter.text = TextSpan(
           text: 'Class ${node.predictedClass}',
           style: const TextStyle(
-              color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold),
+            color: Colors.black,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
         );
         textPainter.layout();
         textPainter.paint(canvas, Offset(x - textPainter.width / 2, y - 10));
@@ -913,19 +988,29 @@ class _TreePainter extends CustomPainter {
 
       final textPainter = TextPainter(textDirection: TextDirection.ltr);
       textPainter.text = TextSpan(
-        text: 'x${node.feature == 0 ? "1" : "2"} ≤ ${node.threshold!.toStringAsFixed(2)}',
+        text:
+            'x${node.feature == 0 ? "1" : "2"} â‰¤ ${node.threshold!.toStringAsFixed(2)}',
         style: const TextStyle(
-            color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+          color: Colors.black,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
       );
       textPainter.layout();
-      textPainter.paint(canvas, Offset(currentX - textPainter.width / 2, y - 10));
+      textPainter.paint(
+        canvas,
+        Offset(currentX - textPainter.width / 2, y - 10),
+      );
 
       textPainter.text = TextSpan(
         text: 'n = ${node.sampleCount}',
         style: const TextStyle(color: Colors.black54, fontSize: 10),
       );
       textPainter.layout();
-      textPainter.paint(canvas, Offset(currentX - textPainter.width / 2, y + 5));
+      textPainter.paint(
+        canvas,
+        Offset(currentX - textPainter.width / 2, y + 5),
+      );
 
       // Draw connections
       if (parentY >= 0) {

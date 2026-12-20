@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
@@ -121,8 +122,7 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
 
   Network _createNetwork(int count) {
     return Network(
-      w1: List.generate(
-          count, (i) => [0.35 + i * 0.13, -0.25 - i * 0.09]),
+      w1: List.generate(count, (i) => [0.35 + i * 0.13, -0.25 - i * 0.09]),
       b1: List.generate(count, (i) => 0.1 - i * 0.04),
       w2: List.generate(count, (i) => i % 2 == 0 ? 0.4 : -0.35),
       b2: 0.05,
@@ -158,8 +158,7 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
   ForwardResult _forward(Network net, List<double> x, Activation activation) {
     final z1 = net.w1
         .asMap()
-        .map((i, w) =>
-            MapEntry(i, w[0] * x[0] + w[1] * x[1] + net.b1[i]))
+        .map((i, w) => MapEntry(i, w[0] * x[0] + w[1] * x[1] + net.b1[i]))
         .values
         .toList();
 
@@ -185,7 +184,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
   }
 
   GradientResult _gradientsFor(
-      Network net, Sample sample, Activation activation) {
+    Network net,
+    Sample sample,
+    Activation activation,
+  ) {
     final f = _forward(net, sample.x, activation);
     final delta2 = (f.output - sample.y) * f.output * (1 - f.output);
 
@@ -200,15 +202,17 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
       delta1: delta1,
       gradW2: f.a1.map((a) => delta2 * a).toList(),
       gradB2: delta2,
-      gradW1: delta1
-          .map((d) => [d * sample.x[0], d * sample.x[1]])
-          .toList(),
+      gradW1: delta1.map((d) => [d * sample.x[0], d * sample.x[1]]).toList(),
       gradB1: delta1,
     );
   }
 
   Network _trainOne(
-      Network net, List<Sample> data, Activation activation, double rate) {
+    Network net,
+    List<Sample> data,
+    Activation activation,
+    double rate,
+  ) {
     final next = net.clone();
 
     for (final sample in data) {
@@ -258,7 +262,13 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
     setState(() {
       _network = next;
       _epoch += epochs;
-      _history = [..._history, ...nextHistory].skip(_history.length > 80 ? _history.length + nextHistory.length - 80 : 0).toList();
+      _history = [..._history, ...nextHistory]
+          .skip(
+            _history.length > 80
+                ? _history.length + nextHistory.length - 80
+                : 0,
+          )
+          .toList();
       _step = 0;
     });
   }
@@ -284,25 +294,23 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
     final result = _forward(_network, sample.x, _activation);
     final gradients = _gradientsFor(_network, sample, _activation);
 
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildStats(),
-          const SizedBox(height: 16),
-          _buildTabs(),
-          const SizedBox(height: 16),
-          if (_tab == 'playground') ..._buildPlayground(sample, result),
-          if (_tab == 'forward') _buildForward(sample, result),
-          if (_tab == 'backprop') _buildBackprop(sample, result, gradients),
-          if (_tab == 'training') ..._buildTraining(),
-          if (_tab == 'challenges') _buildChallenges(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildStats(),
+        const SizedBox(height: 16),
+        _buildTabs(),
+        const SizedBox(height: 16),
+        if (_tab == 'playground') ..._buildPlayground(sample, result),
+        if (_tab == 'forward') _buildForward(sample, result),
+        if (_tab == 'backprop') _buildBackprop(sample, result, gradients),
+        if (_tab == 'training') ..._buildTraining(),
+        if (_tab == 'challenges') _buildChallenges(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -321,7 +329,7 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'DEEP LEARNING LAB · DL-2',
+                      'DEEP LEARNING LAB Â· DL-2',
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -345,7 +353,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.green,
                     borderRadius: BorderRadius.circular(16),
@@ -379,7 +390,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
           children: [
             _buildStatItem('Epochs', '$_epoch'),
             _buildStatItem('Training loss', _loss.toFixed(5)),
-            _buildStatItem('Accuracy', '${(_accuracy * 100).toStringAsFixed(0)}%'),
+            _buildStatItem(
+              'Accuracy',
+              '${(_accuracy * 100).toStringAsFixed(0)}%',
+            ),
             _buildStatItem('Learning rate', _rate.toStringAsFixed(2)),
           ],
         ),
@@ -473,7 +487,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                   children: [
                     Text(
                       'Neural network architecture',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(height: 4),
                     Text(
@@ -483,13 +500,16 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
-                    '2 – $_hiddenCount – 1',
+                    '2 â€“ $_hiddenCount â€“ 1',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -569,7 +589,9 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
               isExpanded: true,
               items: const [
                 DropdownMenuItem(
-                    value: Activation.sigmoid, child: Text('Sigmoid')),
+                  value: Activation.sigmoid,
+                  child: Text('Sigmoid'),
+                ),
                 DropdownMenuItem(value: Activation.tanh, child: Text('Tanh')),
                 DropdownMenuItem(value: Activation.relu, child: Text('ReLU')),
               ],
@@ -577,7 +599,9 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                 if (value != null) {
                   setState(() {
                     _activation = value;
-                    _history = [_lossFor(_network, _datasets[_datasetName]!, _activation)];
+                    _history = [
+                      _lossFor(_network, _datasets[_datasetName]!, _activation),
+                    ];
                     _epoch = 0;
                   });
                 }
@@ -598,7 +622,9 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                   setState(() {
                     _datasetName = value;
                     _selected = 0;
-                    _history = [_lossFor(_network, _datasets[_datasetName]!, _activation)];
+                    _history = [
+                      _lossFor(_network, _datasets[_datasetName]!, _activation),
+                    ];
                     _epoch = 0;
                   });
                 }
@@ -652,8 +678,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                   final col = index % 15;
                   final x = col / 14.0;
                   final y = 1 - row / 14.0;
-                  final prediction =
-                      _forward(_network, [x, y], _activation).output;
+                  final prediction = _forward(_network, [
+                    x,
+                    y,
+                  ], _activation).output;
 
                   return Container(
                     decoration: BoxDecoration(
@@ -738,42 +766,34 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                 ...List.generate(_network.b1.length, (i) {
                   return SizedBox(
                     width: 150,
-                    child: _buildWeightField(
-                      'Bias h${i + 1}',
-                      _network.b1[i],
-                      (val) {
-                        setState(() {
-                          _network.b1[i] = val;
-                        });
-                      },
-                    ),
+                    child: _buildWeightField('Bias h${i + 1}', _network.b1[i], (
+                      val,
+                    ) {
+                      setState(() {
+                        _network.b1[i] = val;
+                      });
+                    }),
                   );
                 }),
                 ...List.generate(_network.w2.length, (i) {
                   return SizedBox(
                     width: 150,
-                    child: _buildWeightField(
-                      'W2 h${i + 1}',
-                      _network.w2[i],
-                      (val) {
-                        setState(() {
-                          _network.w2[i] = val;
-                        });
-                      },
-                    ),
+                    child: _buildWeightField('W2 h${i + 1}', _network.w2[i], (
+                      val,
+                    ) {
+                      setState(() {
+                        _network.w2[i] = val;
+                      });
+                    }),
                   );
                 }),
                 SizedBox(
                   width: 150,
-                  child: _buildWeightField(
-                    'Output bias',
-                    _network.b2,
-                    (val) {
-                      setState(() {
-                        _network.b2 = val;
-                      });
-                    },
-                  ),
+                  child: _buildWeightField('Output bias', _network.b2, (val) {
+                    setState(() {
+                      _network.b2 = val;
+                    });
+                  }),
                 ),
               ],
             ),
@@ -784,7 +804,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
   }
 
   Widget _buildWeightField(
-      String label, double value, Function(double) onChanged) {
+    String label,
+    double value,
+    Function(double) onChanged,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -836,7 +859,8 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                 final item = entry.value;
                 return ChoiceChip(
                   label: Text(
-                      '(${item.x.map((v) => v.toInt()).join(", ")}) → ${item.y.toInt()}'),
+                    '(${item.x.map((v) => v.toInt()).join(", ")}) â†’ ${item.y.toInt()}',
+                  ),
                   selected: _selected == i,
                   onSelected: (selected) {
                     setState(() {
@@ -857,14 +881,20 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('STEP ${_step + 1} OF 4',
-                      style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text(
+                    'STEP ${_step + 1} OF 4',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     steps[_step],
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _buildStepContent(sample, result),
@@ -876,9 +906,7 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 ElevatedButton(
-                  onPressed: _step > 0
-                      ? () => setState(() => _step--)
-                      : null,
+                  onPressed: _step > 0 ? () => setState(() => _step--) : null,
                   child: const Text('Previous'),
                 ),
                 ElevatedButton(
@@ -886,9 +914,7 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                     backgroundColor: const Color(0xFF762d43),
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: _step < 3
-                      ? () => setState(() => _step++)
-                      : null,
+                  onPressed: _step < 3 ? () => setState(() => _step++) : null,
                   child: const Text('Next step'),
                 ),
                 ElevatedButton(
@@ -916,7 +942,7 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'z${i + 1} = ${_network.w1[i][0].toStringAsFixed(3)} × ${sample.x[0]} + ${_network.w1[i][1].toStringAsFixed(3)} × ${sample.x[1]} + ${_network.b1[i].toStringAsFixed(3)} = ${z.toStringAsFixed(5)}',
+                'z${i + 1} = ${_network.w1[i][0].toStringAsFixed(3)} Ã— ${sample.x[0]} + ${_network.w1[i][1].toStringAsFixed(3)} Ã— ${sample.x[1]} + ${_network.b1[i].toStringAsFixed(3)} = ${z.toStringAsFixed(5)}',
               ),
             );
           }).toList(),
@@ -940,12 +966,17 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-                'Output = sigmoid(Σ hidden activation × output weight + bias)'),
+              'Output = sigmoid(Î£ hidden activation Ã— output weight + bias)',
+            ),
             const SizedBox(height: 8),
-            Text('ŷ = ${result.output.toStringAsFixed(6)}',
-                style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text('Target = ${sample.y}',
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              'Å· = ${result.output.toStringAsFixed(6)}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            Text(
+              'Target = ${sample.y}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             Text(
               'Squared error contribution = ${(0.5 * pow(result.output - sample.y, 2)).toStringAsFixed(6)}',
               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -958,7 +989,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
   }
 
   Widget _buildBackprop(
-      Sample sample, ForwardResult result, GradientResult gradients) {
+    Sample sample,
+    ForwardResult result,
+    GradientResult gradients,
+  ) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -971,7 +1005,8 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
             ),
             const SizedBox(height: 8),
             const Text(
-                'Inspect the gradients calculated for the selected training example.'),
+              'Inspect the gradients calculated for the selected training example.',
+            ),
             const SizedBox(height: 16),
             Wrap(
               spacing: 8,
@@ -980,7 +1015,8 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                 final item = entry.value;
                 return ChoiceChip(
                   label: Text(
-                      '(${item.x.map((v) => v.toInt()).join(", ")}) → ${item.y.toInt()}'),
+                    '(${item.x.map((v) => v.toInt()).join(", ")}) â†’ ${item.y.toInt()}',
+                  ),
                   selected: _selected == i,
                   onSelected: (selected) {
                     setState(() => _selected = i);
@@ -998,35 +1034,46 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
               ],
             ),
             const SizedBox(height: 24),
-            const Text('Output-layer gradients',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Output-layer gradients',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             ...gradients.gradW2.asMap().entries.map((entry) {
               final i = entry.key;
               final g = entry.value;
               return ListTile(
-                title: Text('∂L / ∂W2 h${i + 1}'),
-                trailing: Text(g.toFixed(7),
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                title: Text('âˆ‚L / âˆ‚W2 h${i + 1}'),
+                trailing: Text(
+                  g.toFixed(7),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               );
             }),
             ListTile(
-              title: const Text('∂L / ∂b2'),
-              trailing: Text(gradients.gradB2.toFixed(7),
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: const Text('âˆ‚L / âˆ‚b2'),
+              trailing: Text(
+                gradients.gradB2.toFixed(7),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
             const SizedBox(height: 16),
-            const Text('Hidden-layer gradients',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Hidden-layer gradients',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             ...gradients.gradW1.asMap().entries.map((entry) {
               final i = entry.key;
               final row = entry.value;
               return ListTile(
                 title: Text(
-                    'Neuron h${i + 1}: [${row.map((v) => v.toFixed(7)).join(", ")}]'),
-                trailing: Text('δ ${gradients.delta1[i].toFixed(7)}',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                  'Neuron h${i + 1}: [${row.map((v) => v.toFixed(7)).join(", ")}]',
+                ),
+                trailing: Text(
+                  'Î´ ${gradients.delta1[i].toFixed(7)}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               );
             }),
             const SizedBox(height: 24),
@@ -1039,13 +1086,18 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Gradient descent update',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Gradient descent update',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 8),
-                  const Text('New weight = old weight − learning rate × gradient'),
+                  const Text(
+                    'New weight = old weight âˆ’ learning rate Ã— gradient',
+                  ),
                   const SizedBox(height: 8),
                   Text(
-                      'For example: ${_network.w2[0].toStringAsFixed(4)} − ${_rate.toStringAsFixed(2)} × ${gradients.gradW2[0].toFixed(5)}'),
+                    'For example: ${_network.w2[0].toStringAsFixed(4)} âˆ’ ${_rate.toStringAsFixed(2)} Ã— ${gradients.gradW2[0].toFixed(5)}',
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Updated weight: ${(_network.w2[0] - _rate * gradients.gradW2[0]).toFixed(5)}',
@@ -1062,15 +1114,21 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                 minimumSize: const Size(double.infinity, 44),
               ),
               onPressed: () {
-                final next = _trainOne(
-                    _network, [sample], _activation, _rate);
+                final next = _trainOne(_network, [sample], _activation, _rate);
                 setState(() {
                   _network = next;
                   _epoch++;
-                  _history = [
-                    ..._history,
-                    _lossFor(next, _datasets[_datasetName]!, _activation)
-                  ].skip(_history.length > 79 ? _history.length - 79 : 0).toList();
+                  _history =
+                      [
+                            ..._history,
+                            _lossFor(
+                              next,
+                              _datasets[_datasetName]!,
+                              _activation,
+                            ),
+                          ]
+                          .skip(_history.length > 79 ? _history.length - 79 : 0)
+                          .toList();
                 });
               },
               child: const Text('Apply one-example update'),
@@ -1094,7 +1152,9 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              const Text('Train the network and observe how the parameters change.'),
+              const Text(
+                'Train the network and observe how the parameters change.',
+              ),
               const SizedBox(height: 16),
               Text('Learning rate: ${_rate.toStringAsFixed(2)}'),
               Slider(
@@ -1166,7 +1226,9 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                       Text(
                         'Training loss',
                         style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       SizedBox(height: 4),
                       Text(
@@ -1178,7 +1240,9 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                   Text(
                     _loss.toFixed(6),
                     style: const TextStyle(
-                        fontSize: 24, fontWeight: FontWeight.bold),
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -1197,8 +1261,7 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                               spots: _history
                                   .asMap()
                                   .entries
-                                  .map((e) =>
-                                      FlSpot(e.key.toDouble(), e.value))
+                                  .map((e) => FlSpot(e.key.toDouble(), e.value))
                                   .toList(),
                               isCurved: false,
                               color: const Color(0xFF762d43),
@@ -1247,35 +1310,47 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                     children: const [
                       Padding(
                         padding: EdgeInsets.all(8),
-                        child: Text('Input',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          'Input',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                       Padding(
                         padding: EdgeInsets.all(8),
-                        child: Text('Target',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          'Target',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                       Padding(
                         padding: EdgeInsets.all(8),
-                        child: Text('Prediction',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          'Prediction',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                       Padding(
                         padding: EdgeInsets.all(8),
-                        child: Text('Class',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          'Class',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),
                   ..._datasets[_datasetName]!.map((item) {
-                    final output =
-                        _forward(_network, item.x, _activation).output;
+                    final output = _forward(
+                      _network,
+                      item.x,
+                      _activation,
+                    ).output;
                     return TableRow(
                       children: [
                         Padding(
                           padding: const EdgeInsets.all(8),
                           child: Text(
-                              '(${item.x.map((v) => v.toInt()).join(", ")})'),
+                            '(${item.x.map((v) => v.toInt()).join(", ")})',
+                          ),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(8),
@@ -1334,9 +1409,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
             const Text(
               'HANDS-ON LEARNING',
               style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey),
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -1351,8 +1427,10 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
               children: [
                 const Text('Status'),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: challenge.$3 ? Colors.green : Colors.orange,
                     borderRadius: BorderRadius.circular(16),
@@ -1384,9 +1462,11 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 ElevatedButton(
-                  onPressed: () => setState(() => _challenge =
-                      (_challenge + challenges.length - 1) %
-                          challenges.length),
+                  onPressed: () => setState(
+                    () => _challenge =
+                        (_challenge + challenges.length - 1) %
+                        challenges.length,
+                  ),
                   child: const Text('Previous challenge'),
                 ),
                 ElevatedButton(
@@ -1395,7 +1475,8 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () => setState(
-                      () => _challenge = (_challenge + 1) % challenges.length),
+                    () => _challenge = (_challenge + 1) % challenges.length,
+                  ),
                   child: const Text('Next challenge'),
                 ),
               ],
@@ -1414,35 +1495,35 @@ class _Dl2SimState extends State<Dl2Sim> with SingleTickerProviderStateMixin {
           children: [
             ExpansionPanelRadio(
               value: 'forward',
-              headerBuilder: (context, isExpanded) => ListTile(
-                title: Text('What is forward propagation?'),
-              ),
+              headerBuilder: (context, isExpanded) =>
+                  ListTile(title: Text('What is forward propagation?')),
               body: Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                    'Forward propagation passes input values through weighted connections and activation functions to produce a prediction.'),
+                  'Forward propagation passes input values through weighted connections and activation functions to produce a prediction.',
+                ),
               ),
             ),
             ExpansionPanelRadio(
               value: 'backprop',
-              headerBuilder: (context, isExpanded) => ListTile(
-                title: Text('What is backpropagation?'),
-              ),
+              headerBuilder: (context, isExpanded) =>
+                  ListTile(title: Text('What is backpropagation?')),
               body: Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                    'Backpropagation applies the chain rule to calculate how much each parameter contributes to the loss.'),
+                  'Backpropagation applies the chain rule to calculate how much each parameter contributes to the loss.',
+                ),
               ),
             ),
             ExpansionPanelRadio(
               value: 'rate',
-              headerBuilder: (context, isExpanded) => ListTile(
-                title: Text('What does the learning rate do?'),
-              ),
+              headerBuilder: (context, isExpanded) =>
+                  ListTile(title: Text('What does the learning rate do?')),
               body: Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                    'The learning rate controls the size of each gradient-descent update. Very small values learn slowly; excessively large values can make training unstable.'),
+                  'The learning rate controls the size of each gradient-descent update. Very small values learn slowly; excessively large values can make training unstable.',
+                ),
               ),
             ),
           ],
@@ -1519,22 +1600,47 @@ class _NetworkPainter extends CustomPainter {
     }
 
     // Draw neurons
-    _drawNeuron(canvas, size, Offset(size.width * 0.1, inputY[0]),
-        'x1', sample.x[0].toString());
-    _drawNeuron(canvas, size, Offset(size.width * 0.1, inputY[1]),
-        'x2', sample.x[1].toString());
+    _drawNeuron(
+      canvas,
+      size,
+      Offset(size.width * 0.1, inputY[0]),
+      'x1',
+      sample.x[0].toString(),
+    );
+    _drawNeuron(
+      canvas,
+      size,
+      Offset(size.width * 0.1, inputY[1]),
+      'x2',
+      sample.x[1].toString(),
+    );
 
     for (int i = 0; i < hiddenCount; i++) {
-      _drawNeuron(canvas, size, Offset(hiddenX, hiddenY[i]),
-          'h${i + 1}', result.a1[i].toStringAsFixed(3));
+      _drawNeuron(
+        canvas,
+        size,
+        Offset(hiddenX, hiddenY[i]),
+        'h${i + 1}',
+        result.a1[i].toStringAsFixed(3),
+      );
     }
 
-    _drawNeuron(canvas, size, Offset(size.width * 0.9, size.height * 0.5),
-        'ŷ', result.output.toStringAsFixed(3));
+    _drawNeuron(
+      canvas,
+      size,
+      Offset(size.width * 0.9, size.height * 0.5),
+      'Å·',
+      result.output.toStringAsFixed(3),
+    );
   }
 
   void _drawNeuron(
-      Canvas canvas, Size size, Offset center, String label, String value) {
+    Canvas canvas,
+    Size size,
+    Offset center,
+    String label,
+    String value,
+  ) {
     final paint = Paint()
       ..color = const Color(0xFF762d43)
       ..style = PaintingStyle.fill;
@@ -1551,8 +1657,10 @@ class _NetworkPainter extends CustomPainter {
 
     textPainter.paint(
       canvas,
-      Offset(center.dx - textPainter.width / 2,
-          center.dy - textPainter.height / 2),
+      Offset(
+        center.dx - textPainter.width / 2,
+        center.dy - textPainter.height / 2,
+      ),
     );
   }
 

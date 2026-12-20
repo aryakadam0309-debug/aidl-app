@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// AI-2: Constraint Satisfaction Problems
-/// 
+///
 /// Solve CSP with backtracking, forward checking, and arc consistency
 class Ai2CspSim extends StatefulWidget {
   const Ai2CspSim({super.key});
@@ -125,10 +126,6 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI-2: Constraint Satisfaction Problems'),
-        backgroundColor: const Color(0xFFE64A19),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -158,14 +155,18 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Problem Type',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Problem Type',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             DropdownButton<String>(
               value: _problemType,
               isExpanded: true,
               items: ['Graph Coloring', 'N-Queens', 'Sudoku']
-                  .map((type) => DropdownMenuItem(value: type, child: Text(type)))
+                  .map(
+                    (type) => DropdownMenuItem(value: type, child: Text(type)),
+                  )
                   .toList(),
               onChanged: (value) {
                 if (value != null) {
@@ -188,8 +189,10 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Controls',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Controls',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -207,8 +210,10 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
             ),
             if (_steps.isNotEmpty) ...[
               const SizedBox(height: 16),
-              const Text('Step through solution:',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Step through solution:',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -221,7 +226,9 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
                   Text('Step ${_currentStep + 1} / ${_steps.length}'),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
-                    onPressed: _currentStep < _steps.length - 1 ? _stepForward : null,
+                    onPressed: _currentStep < _steps.length - 1
+                        ? _stepForward
+                        : null,
                     icon: const Icon(Icons.arrow_forward, size: 18),
                     label: const Text('Next'),
                   ),
@@ -230,8 +237,13 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
             ],
             if (_isSolved) ...[
               const SizedBox(height: 12),
-              const Text('✓ Solution Found!',
-                  style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+              const Text(
+                'âœ“ Solution Found!',
+                style: TextStyle(
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ],
         ),
@@ -245,8 +257,10 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('Graph Coloring Problem',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Graph Coloring Problem',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 300,
@@ -280,15 +294,15 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
         color = Colors.blue;
         break;
       case 'assign':
-        message = '✓ Assigned $variable = $value';
+        message = 'âœ“ Assigned $variable = $value';
         color = Colors.green;
         break;
       case 'fail':
-        message = '✗ $variable = $value violates constraints';
+        message = 'âœ— $variable = $value violates constraints';
         color = Colors.red;
         break;
       case 'backtrack':
-        message = '← Backtracking from $variable';
+        message = 'â† Backtracking from $variable';
         color = Colors.orange;
         break;
       default:
@@ -300,8 +314,14 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
       color: color.withOpacity(0.1),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Text(message,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: color)),
+        child: Text(
+          message,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
       ),
     );
   }
@@ -313,15 +333,17 @@ class _Ai2CspSimState extends State<Ai2CspSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('CSP Algorithm',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'CSP Algorithm',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            const Text('• Variables: nodes to color'),
-            const Text('• Domain: available colors'),
-            const Text('• Constraints: adjacent nodes must differ'),
-            const Text('• Backtracking: try values, backtrack on failure'),
-            const Text('• Forward checking: prune inconsistent values'),
-            const Text('• Arc consistency: enforce constraint propagation'),
+            const Text('â€¢ Variables: nodes to color'),
+            const Text('â€¢ Domain: available colors'),
+            const Text('â€¢ Constraints: adjacent nodes must differ'),
+            const Text('â€¢ Backtracking: try values, backtrack on failure'),
+            const Text('â€¢ Forward checking: prune inconsistent values'),
+            const Text('â€¢ Arc consistency: enforce constraint propagation'),
           ],
         ),
       ),
@@ -373,8 +395,8 @@ class _GraphPainter extends CustomPainter {
       final assignedColor = assignment[variable];
 
       final paint = Paint()
-        ..color = assignedColor != null 
-            ? colorMap[assignedColor]! 
+        ..color = assignedColor != null
+            ? colorMap[assignedColor]!
             : Colors.grey[300]!
         ..style = PaintingStyle.fill;
 
@@ -399,7 +421,10 @@ class _GraphPainter extends CustomPainter {
       )..layout();
       textPainter.paint(
         canvas,
-        Offset(position.dx - textPainter.width / 2, position.dy - textPainter.height / 2),
+        Offset(
+          position.dx - textPainter.width / 2,
+          position.dy - textPainter.height / 2,
+        ),
       );
     }
   }

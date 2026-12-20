@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// ST-7: Design of Experiments (DOE)
-/// 
+///
 /// Explore factorial experimental designs, main effects, and interactions.
 /// Understand how to efficiently test multiple factors simultaneously.
 class St7Sim extends StatefulWidget {
@@ -16,7 +17,7 @@ class _St7SimState extends State<St7Sim> {
   // Factors
   String _factorA = 'low'; // Temperature: low/high
   String _factorB = 'low'; // Pressure: low/high
-  
+
   // Results storage for 2^2 factorial design
   Map<String, double?> _results = {
     'low_low': null,
@@ -24,7 +25,7 @@ class _St7SimState extends State<St7Sim> {
     'high_low': null,
     'high_high': null,
   };
-  
+
   final _random = math.Random();
 
   // Simulated process parameters
@@ -38,25 +39,28 @@ class _St7SimState extends State<St7Sim> {
 
   double _simulateYield(String tempLevel, String pressLevel) {
     double yield = _baselineYield;
-    
+
     // Main effects
     if (tempLevel == 'high') yield += _tempEffect;
     if (pressLevel == 'high') yield += _pressureEffect;
-    
+
     // Interaction
     if (tempLevel == 'high' && pressLevel == 'high') {
       yield += _interactionEffect;
     }
-    
+
     // Add noise
     yield += (_random.nextDouble() - 0.5) * _noise * 2;
-    
+
     return yield.clamp(0, 100);
   }
 
   void _runExperiment() {
     setState(() {
-      _results[_getKey(_factorA, _factorB)] = _simulateYield(_factorA, _factorB);
+      _results[_getKey(_factorA, _factorB)] = _simulateYield(
+        _factorA,
+        _factorB,
+      );
     });
   }
 
@@ -85,21 +89,23 @@ class _St7SimState extends State<St7Sim> {
     if (_results.values.any((v) => v == null)) {
       return {};
     }
-    
+
     final lowLow = _results['low_low']!;
     final lowHigh = _results['low_high']!;
     final highLow = _results['high_low']!;
     final highHigh = _results['high_high']!;
-    
+
     // Main effect of Temperature
-    final mainEffectTemp = ((highLow + highHigh) / 2) - ((lowLow + lowHigh) / 2);
-    
+    final mainEffectTemp =
+        ((highLow + highHigh) / 2) - ((lowLow + lowHigh) / 2);
+
     // Main effect of Pressure
-    final mainEffectPress = ((lowHigh + highHigh) / 2) - ((lowLow + highLow) / 2);
-    
+    final mainEffectPress =
+        ((lowHigh + highHigh) / 2) - ((lowLow + highLow) / 2);
+
     // Interaction effect
     final interaction = ((highHigh - highLow) - (lowHigh - lowLow)) / 2;
-    
+
     return {
       'temperature': mainEffectTemp,
       'pressure': mainEffectPress,
@@ -113,10 +119,6 @@ class _St7SimState extends State<St7Sim> {
     final allRun = _results.values.every((v) => v != null);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ST-7: Design of Experiments'),
-        backgroundColor: const Color(0xFF1565C0),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -152,7 +154,7 @@ class _St7SimState extends State<St7Sim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'EXPERIMENT ST-7 · FACTORIAL DESIGN',
+            'EXPERIMENT ST-7 Â· FACTORIAL DESIGN',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -162,7 +164,7 @@ class _St7SimState extends State<St7Sim> {
           ),
           const SizedBox(height: 8),
           const Text(
-            '2² Factorial Design: Temperature × Pressure',
+            '2Â² Factorial Design: Temperature Ã— Pressure',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
@@ -181,7 +183,11 @@ class _St7SimState extends State<St7Sim> {
       children: [
         const Text(
           'FACTOR SETTINGS',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 12),
         Row(
@@ -190,18 +196,21 @@ class _St7SimState extends State<St7Sim> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Factor A: Temperature', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Factor A: Temperature',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       ChoiceChip(
-                        label: const Text('Low (60°C)'),
+                        label: const Text('Low (60Â°C)'),
                         selected: _factorA == 'low',
                         onSelected: (_) => setState(() => _factorA = 'low'),
                       ),
                       const SizedBox(width: 8),
                       ChoiceChip(
-                        label: const Text('High (80°C)'),
+                        label: const Text('High (80Â°C)'),
                         selected: _factorA == 'high',
                         onSelected: (_) => setState(() => _factorA = 'high'),
                       ),
@@ -215,7 +224,10 @@ class _St7SimState extends State<St7Sim> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Factor B: Pressure', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Factor B: Pressure',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -279,7 +291,11 @@ class _St7SimState extends State<St7Sim> {
         children: [
           const Text(
             'EXPERIMENTAL DESIGN MATRIX',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Table(
@@ -315,7 +331,7 @@ class _St7SimState extends State<St7Sim> {
         _TableCell(temp),
         _TableCell(press),
         _TableCell(
-          yield != null ? yield.toStringAsFixed(1) : '—',
+          yield != null ? yield.toStringAsFixed(1) : 'â€”',
           highlight: yield != null,
         ),
       ],
@@ -342,7 +358,10 @@ class _St7SimState extends State<St7Sim> {
           const Divider(),
           _buildEffectRow('Main Effect: Pressure', effects['pressure']!),
           const Divider(),
-          _buildEffectRow('Interaction (Temp × Press)', effects['interaction']!),
+          _buildEffectRow(
+            'Interaction (Temp Ã— Press)',
+            effects['interaction']!,
+          ),
           const SizedBox(height: 12),
           const Text(
             'Main effects show the average impact of changing each factor. '
@@ -387,7 +406,11 @@ class _St7SimState extends State<St7Sim> {
         children: [
           const Text(
             'INTERACTION PLOT',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -423,7 +446,7 @@ class _St7SimState extends State<St7Sim> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'A 2² factorial design tests all combinations of two factors at two levels. '
+            'A 2Â² factorial design tests all combinations of two factors at two levels. '
             'This efficient design reveals main effects and interactions with just 4 runs.',
             style: TextStyle(fontSize: 13, height: 1.5),
           ),
@@ -468,7 +491,9 @@ class _TableCell extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontWeight: isHeader || highlight ? FontWeight.w600 : FontWeight.normal,
+          fontWeight: isHeader || highlight
+              ? FontWeight.w600
+              : FontWeight.normal,
           color: highlight ? const Color(0xFF1565C0) : Colors.black87,
         ),
         textAlign: TextAlign.center,
@@ -489,25 +514,41 @@ class _InteractionPlotPainter extends CustomPainter {
     final highPressLow = results['high_low'];
     final highPressHigh = results['high_high'];
 
-    if (lowPressLow == null || lowPressHigh == null || 
-        highPressLow == null || highPressHigh == null) {
+    if (lowPressLow == null ||
+        lowPressHigh == null ||
+        highPressLow == null ||
+        highPressHigh == null) {
       return;
     }
 
-    final minYield = [lowPressLow, lowPressHigh, highPressLow, highPressHigh].reduce(math.min);
-    final maxYield = [lowPressLow, lowPressHigh, highPressLow, highPressHigh].reduce(math.max);
+    final minYield = [
+      lowPressLow,
+      lowPressHigh,
+      highPressLow,
+      highPressHigh,
+    ].reduce(math.min);
+    final maxYield = [
+      lowPressLow,
+      lowPressHigh,
+      highPressLow,
+      highPressHigh,
+    ].reduce(math.max);
     final range = maxYield - minYield;
 
     // Draw axes
     canvas.drawLine(
       Offset(50, size.height - 30),
       Offset(size.width - 20, size.height - 30),
-      Paint()..color = Colors.black26..strokeWidth = 2,
+      Paint()
+        ..color = Colors.black26
+        ..strokeWidth = 2,
     );
     canvas.drawLine(
       Offset(50, 20),
       Offset(50, size.height - 30),
-      Paint()..color = Colors.black26..strokeWidth = 2,
+      Paint()
+        ..color = Colors.black26
+        ..strokeWidth = 2,
     );
 
     // Plot lines
@@ -515,23 +556,39 @@ class _InteractionPlotPainter extends CustomPainter {
     final highTempX = size.width * 0.7;
 
     // Low pressure line
-    final lowPressLowY = size.height - 50 - ((lowPressLow - minYield) / (range + 1)) * (size.height - 80);
-    final highPressLowY = size.height - 50 - ((highPressLow - minYield) / (range + 1)) * (size.height - 80);
+    final lowPressLowY =
+        size.height -
+        50 -
+        ((lowPressLow - minYield) / (range + 1)) * (size.height - 80);
+    final highPressLowY =
+        size.height -
+        50 -
+        ((highPressLow - minYield) / (range + 1)) * (size.height - 80);
 
     canvas.drawLine(
       Offset(lowTempX, lowPressLowY),
       Offset(highTempX, highPressLowY),
-      Paint()..color = Colors.blue..strokeWidth = 3,
+      Paint()
+        ..color = Colors.blue
+        ..strokeWidth = 3,
     );
 
     // High pressure line
-    final lowPressHighY = size.height - 50 - ((lowPressHigh - minYield) / (range + 1)) * (size.height - 80);
-    final highPressHighY = size.height - 50 - ((highPressHigh - minYield) / (range + 1)) * (size.height - 80);
+    final lowPressHighY =
+        size.height -
+        50 -
+        ((lowPressHigh - minYield) / (range + 1)) * (size.height - 80);
+    final highPressHighY =
+        size.height -
+        50 -
+        ((highPressHigh - minYield) / (range + 1)) * (size.height - 80);
 
     canvas.drawLine(
       Offset(lowTempX, lowPressHighY),
       Offset(highTempX, highPressHighY),
-      Paint()..color = Colors.orange..strokeWidth = 3,
+      Paint()
+        ..color = Colors.orange
+        ..strokeWidth = 3,
     );
 
     // Draw points
@@ -552,7 +609,10 @@ class _InteractionPlotPainter extends CustomPainter {
 
   void _drawText(Canvas canvas, String text, double x, double y) {
     final textPainter = TextPainter(
-      text: TextSpan(text: text, style: const TextStyle(color: Colors.black87, fontSize: 12)),
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(color: Colors.black87, fontSize: 12),
+      ),
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
     )..layout();

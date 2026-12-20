@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// AI-5: Reinforcement Learning - Q-Learning Gridworld
-/// 
+///
 /// Interactive Q-learning agent learning to navigate a gridworld
 /// environment. Demonstrates exploration vs exploitation, rewards, and policy learning.
 class Ai5QLearningSim extends StatefulWidget {
@@ -18,15 +19,15 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
   late _Position _agentPos;
   late _Position _goalPos;
   Set<_Position> _obstacles = {};
-  
+
   // Q-learning parameters
   double _learningRate = 0.1;
   double _discountFactor = 0.9;
   double _epsilon = 0.3; // Exploration rate
-  
+
   // Q-table: state -> action -> Q-value
   Map<_Position, Map<_Action, double>> _qTable = {};
-  
+
   // Training state
   int _episode = 0;
   int _episodeSteps = 0;
@@ -47,11 +48,7 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
     setState(() {
       _agentPos = _Position(0, 0);
       _goalPos = _Position(_gridSize - 1, _gridSize - 1);
-      _obstacles = {
-        _Position(1, 1),
-        _Position(2, 2),
-        _Position(3, 1),
-      };
+      _obstacles = {_Position(1, 1), _Position(2, 2), _Position(3, 1)};
       _qTable.clear();
       _episode = 0;
       _episodeRewards.clear();
@@ -72,7 +69,7 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
 
   _Action _selectAction(_Position state) {
     _initializeQTable(state);
-    
+
     // Epsilon-greedy policy
     if (_random.nextDouble() < _epsilon) {
       // Explore: random action
@@ -87,7 +84,7 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
   _Position _getNextPosition(_Position current, _Action action) {
     int newX = current.x;
     int newY = current.y;
-    
+
     switch (action) {
       case _Action.up:
         newX = math.max(0, current.x - 1);
@@ -102,7 +99,7 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
         newY = math.min(_gridSize - 1, current.y + 1);
         break;
     }
-    
+
     final nextPos = _Position(newX, newY);
     // Can't move into obstacles
     if (_obstacles.contains(nextPos)) {
@@ -117,15 +114,22 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
     return -1.0; // Small negative reward for each step
   }
 
-  void _updateQValue(_Position state, _Action action, double reward, _Position nextState) {
+  void _updateQValue(
+    _Position state,
+    _Action action,
+    double reward,
+    _Position nextState,
+  ) {
     _initializeQTable(state);
     _initializeQTable(nextState);
-    
+
     final currentQ = _qTable[state]![action]!;
     final maxNextQ = _qTable[nextState]!.values.reduce(math.max);
-    
+
     // Q-learning update rule
-    final newQ = currentQ + _learningRate * (reward + _discountFactor * maxNextQ - currentQ);
+    final newQ =
+        currentQ +
+        _learningRate * (reward + _discountFactor * maxNextQ - currentQ);
     _qTable[state]![action] = newQ;
   }
 
@@ -134,22 +138,22 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
     _episodeSteps = 0;
     _totalReward = 0;
     _currentPath = [_agentPos];
-    
+
     while (_agentPos != _goalPos && _episodeSteps < 100) {
       final action = _selectAction(_agentPos);
       final nextPos = _getNextPosition(_agentPos, action);
       final reward = _getReward(nextPos);
-      
+
       _updateQValue(_agentPos, action, reward, nextPos);
-      
+
       _agentPos = nextPos;
       _episodeSteps++;
       _totalReward += reward.toInt();
       _currentPath.add(_agentPos);
-      
+
       setState(() {});
       await Future.delayed(const Duration(milliseconds: 100));
-      
+
       if (_agentPos == _goalPos) {
         _episode++;
         _episodeRewards.add(_totalReward);
@@ -160,14 +164,14 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
 
   Future<void> _trainAgent(int episodes) async {
     setState(() => _isTraining = true);
-    
+
     for (int i = 0; i < episodes; i++) {
       await _runEpisode();
       if (i % 10 == 0) {
         setState(() {});
       }
     }
-    
+
     setState(() => _isTraining = false);
   }
 
@@ -175,29 +179,27 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
     final path = <_Position>[_Position(0, 0)];
     var current = _Position(0, 0);
     final visited = <_Position>{};
-    
+
     while (current != _goalPos && path.length < 50) {
       visited.add(current);
       _initializeQTable(current);
-      
+
       final qValues = _qTable[current]!;
-      final bestAction = qValues.entries.reduce((a, b) => a.value > b.value ? a : b).key;
+      final bestAction = qValues.entries
+          .reduce((a, b) => a.value > b.value ? a : b)
+          .key;
       current = _getNextPosition(current, bestAction);
-      
+
       if (visited.contains(current)) break; // Avoid loops
       path.add(current);
     }
-    
+
     return path;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI-5: Q-Learning'),
-        backgroundColor: const Color(0xFFE64A19),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -235,7 +237,7 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'EXPERIMENT AI-5 · REINFORCEMENT LEARNING',
+            'EXPERIMENT AI-5 Â· REINFORCEMENT LEARNING',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -264,27 +266,55 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
       children: [
         const Text(
           'HYPERPARAMETERS',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 12),
-        _buildSlider('Learning Rate (α)', _learningRate, 0.01, 1.0,
-            (v) => setState(() => _learningRate = v)),
-        _buildSlider('Discount Factor (γ)', _discountFactor, 0.1, 1.0,
-            (v) => setState(() => _discountFactor = v)),
-        _buildSlider('Exploration (ε)', _epsilon, 0.0, 1.0,
-            (v) => setState(() => _epsilon = v)),
+        _buildSlider(
+          'Learning Rate (Î±)',
+          _learningRate,
+          0.01,
+          1.0,
+          (v) => setState(() => _learningRate = v),
+        ),
+        _buildSlider(
+          'Discount Factor (Î³)',
+          _discountFactor,
+          0.1,
+          1.0,
+          (v) => setState(() => _discountFactor = v),
+        ),
+        _buildSlider(
+          'Exploration (Îµ)',
+          _epsilon,
+          0.0,
+          1.0,
+          (v) => setState(() => _epsilon = v),
+        ),
       ],
     );
   }
 
-  Widget _buildSlider(String label, double value, double min, double max, Function(double) onChanged) {
+  Widget _buildSlider(
+    String label,
+    double value,
+    double min,
+    double max,
+    Function(double) onChanged,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
           SizedBox(
             width: 150,
-            child: Text('$label:', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            child: Text(
+              '$label:',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
           ),
           Expanded(
             child: Slider(
@@ -298,7 +328,10 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
           ),
           SizedBox(
             width: 50,
-            child: Text(value.toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              value.toStringAsFixed(2),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -354,7 +387,11 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
             children: [
               const Text(
                 'GRIDWORLD ENVIRONMENT',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.1,
+                ),
               ),
               if (_qTable.isNotEmpty)
                 TextButton(
@@ -415,7 +452,7 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
 
   Widget _buildLearningCurve() {
     if (_episodeRewards.isEmpty) return const SizedBox();
-    
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -428,7 +465,11 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
         children: [
           const Text(
             'LEARNING CURVE',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -484,10 +525,10 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 SizedBox(height: 8),
-                Text('Q(s,a) ← Q(s,a) + α[r + γ·max Q(s\',a\') - Q(s,a)]'),
+                Text('Q(s,a) â† Q(s,a) + Î±[r + Î³Â·max Q(s\',a\') - Q(s,a)]'),
                 SizedBox(height: 8),
-                Text('α = learning rate, γ = discount factor'),
-                Text('ε = exploration rate (ε-greedy policy)'),
+                Text('Î± = learning rate, Î³ = discount factor'),
+                Text('Îµ = exploration rate (Îµ-greedy policy)'),
               ],
             ),
           ),
@@ -526,9 +567,15 @@ class _Ai5QLearningSimState extends State<Ai5QLearningSim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: Colors.black54),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
         ],
       ),
     );
@@ -581,8 +628,13 @@ class _GridworldPainter extends CustomPainter {
     for (int i = 0; i < gridSize; i++) {
       for (int j = 0; j < gridSize; j++) {
         final pos = _Position(i, j);
-        final rect = Rect.fromLTWH(j * cellSize, i * cellSize, cellSize, cellSize);
-        
+        final rect = Rect.fromLTWH(
+          j * cellSize,
+          i * cellSize,
+          cellSize,
+          cellSize,
+        );
+
         Color color = Colors.white;
         if (obstacles.contains(pos)) {
           color = Colors.black;
@@ -593,12 +645,19 @@ class _GridworldPainter extends CustomPainter {
         } else if (pos == agentPos) {
           color = Colors.blue;
         }
-        
+
         canvas.drawRect(rect, Paint()..color = color);
-        canvas.drawRect(rect, Paint()..color = Colors.grey.shade300..style = PaintingStyle.stroke);
-        
+        canvas.drawRect(
+          rect,
+          Paint()
+            ..color = Colors.grey.shade300
+            ..style = PaintingStyle.stroke,
+        );
+
         // Draw Q-values as arrows if learned
-        if (qTable.containsKey(pos) && !obstacles.contains(pos) && pos != goalPos) {
+        if (qTable.containsKey(pos) &&
+            !obstacles.contains(pos) &&
+            pos != goalPos) {
           _drawQArrows(canvas, rect, qTable[pos]!);
         }
       }
@@ -661,8 +720,9 @@ class _LearningCurvePainter extends CustomPainter {
     final path = Path();
     for (int i = 0; i < rewards.length; i++) {
       final x = (i / (rewards.length - 1)) * size.width;
-      final y = size.height - ((rewards[i] - minReward) / range) * size.height * 0.9;
-      
+      final y =
+          size.height - ((rewards[i] - minReward) / range) * size.height * 0.9;
+
       if (i == 0) {
         path.moveTo(x, y);
       } else {
@@ -670,7 +730,13 @@ class _LearningCurvePainter extends CustomPainter {
       }
     }
 
-    canvas.drawPath(path, Paint()..color = Colors.blue..strokeWidth = 2..style = PaintingStyle.stroke);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.blue
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override

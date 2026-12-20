@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// ST-4: Bootstrap and Permutation Testing
-/// 
+///
 /// Demonstrates resampling methods for statistical inference without
 /// parametric assumptions. Includes bootstrap confidence intervals and
 /// permutation hypothesis tests.
@@ -15,22 +16,22 @@ class St4Sim extends StatefulWidget {
 
 class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  
+
   // Data presets
   String _selectedDataset = 'worked';
   List<double> _groupA = [12, 15, 14, 10, 13];
   List<double> _groupB = [16, 18, 15, 17, 19];
-  
+
   // Resampling settings
   String _statistic = 'mean'; // 'mean', 'median', 'trimmed'
   int _resampleCount = 1000;
-  
+
   // Bootstrap results
   List<double> _bootstrapStats = [];
   double? _bootstrapCI_lower;
   double? _bootstrapCI_upper;
   bool _isBootstrapping = false;
-  
+
   // Permutation test results
   List<double> _permutationStats = [];
   double? _observedDiff;
@@ -87,7 +88,9 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
       case 'median':
         final sorted = List<double>.from(data)..sort();
         final mid = sorted.length ~/ 2;
-        return sorted.length.isOdd ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        return sorted.length.isOdd
+            ? sorted[mid]
+            : (sorted[mid - 1] + sorted[mid]) / 2;
       case 'trimmed':
         // 20% trimmed mean
         final sorted = List<double>.from(data)..sort();
@@ -106,17 +109,22 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
     });
 
     final allData = [..._groupA, ..._groupB];
-    
+
     for (int i = 0; i < _resampleCount; i++) {
       // Resample with replacement
-      final resampleA = List.generate(_groupA.length, (_) => 
-        _groupA[_random.nextInt(_groupA.length)]);
-      final resampleB = List.generate(_groupB.length, (_) => 
-        _groupB[_random.nextInt(_groupB.length)]);
-      
-      final diff = _calculateStatistic(resampleB) - _calculateStatistic(resampleA);
+      final resampleA = List.generate(
+        _groupA.length,
+        (_) => _groupA[_random.nextInt(_groupA.length)],
+      );
+      final resampleB = List.generate(
+        _groupB.length,
+        (_) => _groupB[_random.nextInt(_groupB.length)],
+      );
+
+      final diff =
+          _calculateStatistic(resampleB) - _calculateStatistic(resampleA);
       _bootstrapStats.add(diff);
-      
+
       if (i % 100 == 0) {
         setState(() {});
         await Future.delayed(const Duration(milliseconds: 10));
@@ -127,7 +135,7 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
     final sorted = List<double>.from(_bootstrapStats)..sort();
     final lowerIdx = (_resampleCount * 0.025).floor();
     final upperIdx = (_resampleCount * 0.975).floor();
-    
+
     setState(() {
       _bootstrapCI_lower = sorted[lowerIdx];
       _bootstrapCI_upper = sorted[upperIdx];
@@ -143,18 +151,18 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
 
     final combined = [..._groupA, ..._groupB];
     final nA = _groupA.length;
-    
+
     for (int i = 0; i < _resampleCount; i++) {
       // Shuffle combined data
       final shuffled = List<double>.from(combined)..shuffle(_random);
-      
+
       // Split back
       final permA = shuffled.sublist(0, nA);
       final permB = shuffled.sublist(nA);
-      
+
       final diff = _calculateStatistic(permB) - _calculateStatistic(permA);
       _permutationStats.add(diff);
-      
+
       if (i % 100 == 0) {
         setState(() {});
         await Future.delayed(const Duration(milliseconds: 10));
@@ -165,7 +173,7 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
     final extremeCount = _permutationStats
         .where((d) => d.abs() >= _observedDiff!.abs())
         .length;
-    
+
     setState(() {
       _pValue = (extremeCount + 1) / (_resampleCount + 1);
       _isPermuting = false;
@@ -175,17 +183,6 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ST-4: Bootstrap & Permutation'),
-        backgroundColor: const Color(0xFF1565C0),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(text: 'Bootstrap'),
-            Tab(text: 'Permutation Test'),
-          ],
-        ),
-      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -193,10 +190,7 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
             Expanded(
               child: TabBarView(
                 controller: _tabController,
-                children: [
-                  _buildBootstrapTab(),
-                  _buildPermutationTab(),
-                ],
+                children: [_buildBootstrapTab(), _buildPermutationTab()],
               ),
             ),
           ],
@@ -217,12 +211,19 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
         children: [
           const Text(
             'RESAMPLING METHODS',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.2),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.2,
+            ),
           ),
           const SizedBox(height: 12),
-          
+
           // Dataset selection
-          const Text('Dataset:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          const Text(
+            'Dataset:',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -233,25 +234,36 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 12),
-          
+
           // Data display
           Row(
             children: [
               Expanded(
-                child: _buildDataColumn('Group A', _groupA, Colors.blue.shade50),
+                child: _buildDataColumn(
+                  'Group A',
+                  _groupA,
+                  Colors.blue.shade50,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _buildDataColumn('Group B', _groupB, Colors.green.shade50),
+                child: _buildDataColumn(
+                  'Group B',
+                  _groupB,
+                  Colors.green.shade50,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          
+
           // Statistic selection
           Row(
             children: [
-              const Text('Statistic:', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              const Text(
+                'Statistic:',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(width: 12),
               ChoiceChip(
                 label: const Text('Mean'),
@@ -282,7 +294,7 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
             ],
           ),
           const SizedBox(height: 8),
-          
+
           // Observed difference
           Container(
             padding: const EdgeInsets.all(12),
@@ -295,8 +307,11 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
                 const Icon(Icons.trending_up, color: Colors.orange),
                 const SizedBox(width: 12),
                 Text(
-                  'Observed Difference: ${_observedDiff?.toStringAsFixed(3) ?? "—"}',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  'Observed Difference: ${_observedDiff?.toStringAsFixed(3) ?? "â€”"}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -322,24 +337,29 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
             style: TextStyle(fontSize: 14, color: Colors.black87),
           ),
           const SizedBox(height: 16),
-          
+
           // Resample count
           Row(
             children: [
-              const Text('Resamples:', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Resamples:',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(width: 12),
-              ...[1000, 5000, 10000].map((count) => Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text('$count'),
-                  selected: _resampleCount == count,
-                  onSelected: (_) => setState(() => _resampleCount = count),
+              ...[1000, 5000, 10000].map(
+                (count) => Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text('$count'),
+                    selected: _resampleCount == count,
+                    onSelected: (_) => setState(() => _resampleCount = count),
+                  ),
                 ),
-              )),
+              ),
             ],
           ),
           const SizedBox(height: 16),
-          
+
           // Run button
           ElevatedButton.icon(
             onPressed: _isBootstrapping ? null : _runBootstrap,
@@ -347,17 +367,22 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : const Icon(Icons.play_arrow),
-            label: Text(_isBootstrapping ? 'Bootstrapping...' : 'Run Bootstrap'),
+            label: Text(
+              _isBootstrapping ? 'Bootstrapping...' : 'Run Bootstrap',
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1565C0),
               foregroundColor: Colors.white,
             ),
           ),
           const SizedBox(height: 20),
-          
+
           // Results
           if (_bootstrapStats.isNotEmpty) ...[
             Text(
@@ -365,7 +390,7 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
               style: const TextStyle(fontSize: 13, color: Colors.black54),
             ),
             const SizedBox(height: 12),
-            
+
             if (_bootstrapCI_lower != null && _bootstrapCI_upper != null) ...[
               Container(
                 padding: const EdgeInsets.all(16),
@@ -379,12 +404,18 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
                   children: [
                     const Text(
                       '95% Confidence Interval',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '[${_bootstrapCI_lower!.toStringAsFixed(3)}, ${_bootstrapCI_upper!.toStringAsFixed(3)}]',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
@@ -396,7 +427,7 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
               ),
               const SizedBox(height: 16),
             ],
-            
+
             // Visualization
             Container(
               height: 250,
@@ -436,7 +467,7 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
             style: TextStyle(fontSize: 14, color: Colors.black87),
           ),
           const SizedBox(height: 16),
-          
+
           // Hypothesis
           Container(
             padding: const EdgeInsets.all(12),
@@ -448,36 +479,41 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'H₀: The two groups have identical distributions',
+                  'Hâ‚€: The two groups have identical distributions',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'H₁: The groups differ in location',
+                  'Hâ‚: The groups differ in location',
                   style: TextStyle(fontSize: 13),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          
+
           // Resample count
           Row(
             children: [
-              const Text('Permutations:', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Permutations:',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(width: 12),
-              ...[1000, 5000, 10000].map((count) => Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text('$count'),
-                  selected: _resampleCount == count,
-                  onSelected: (_) => setState(() => _resampleCount = count),
+              ...[1000, 5000, 10000].map(
+                (count) => Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text('$count'),
+                    selected: _resampleCount == count,
+                    onSelected: (_) => setState(() => _resampleCount = count),
+                  ),
                 ),
-              )),
+              ),
             ],
           ),
           const SizedBox(height: 16),
-          
+
           // Run button
           ElevatedButton.icon(
             onPressed: _isPermuting ? null : _runPermutationTest,
@@ -485,7 +521,10 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : const Icon(Icons.shuffle),
             label: Text(_isPermuting ? 'Permuting...' : 'Run Permutation Test'),
@@ -495,7 +534,7 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
             ),
           ),
           const SizedBox(height: 20),
-          
+
           // Results
           if (_permutationStats.isNotEmpty) ...[
             Text(
@@ -503,15 +542,19 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
               style: const TextStyle(fontSize: 13, color: Colors.black54),
             ),
             const SizedBox(height: 12),
-            
+
             if (_pValue != null) ...[
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: _pValue! < 0.05 ? Colors.red.shade50 : Colors.green.shade50,
+                  color: _pValue! < 0.05
+                      ? Colors.red.shade50
+                      : Colors.green.shade50,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: _pValue! < 0.05 ? Colors.red.shade300 : Colors.green.shade300,
+                    color: _pValue! < 0.05
+                        ? Colors.red.shade300
+                        : Colors.green.shade300,
                   ),
                 ),
                 child: Column(
@@ -519,26 +562,35 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
                   children: [
                     const Text(
                       'p-value (two-tailed)',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       _pValue!.toStringAsFixed(4),
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       _pValue! < 0.05
-                          ? 'Reject H₀: Significant difference detected (α = 0.05)'
-                          : 'Fail to reject H₀: No significant difference',
-                      style: const TextStyle(fontSize: 13, color: Colors.black87),
+                          ? 'Reject Hâ‚€: Significant difference detected (Î± = 0.05)'
+                          : 'Fail to reject Hâ‚€: No significant difference',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.black87,
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
             ],
-            
+
             // Visualization
             Container(
               height: 250,
@@ -592,7 +644,11 @@ class _St4SimState extends State<St4Sim> with SingleTickerProviderStateMixin {
           const SizedBox(height: 6),
           Text(
             '${_statistic}: ${_calculateStatistic(data).toStringAsFixed(2)}',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
           ),
         ],
       ),
@@ -607,7 +663,12 @@ class _BootstrapDistributionPainter extends CustomPainter {
   final double? ciLower;
   final double? ciUpper;
 
-  _BootstrapDistributionPainter(this.stats, this.observed, this.ciLower, this.ciUpper);
+  _BootstrapDistributionPainter(
+    this.stats,
+    this.observed,
+    this.ciLower,
+    this.ciUpper,
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -616,45 +677,53 @@ class _BootstrapDistributionPainter extends CustomPainter {
     final double minVal = stats.reduce((a, b) => a < b ? a : b);
     final double maxVal = stats.reduce((a, b) => a > b ? a : b);
     final range = maxVal - minVal;
-    
+
     // Build histogram
     final bins = 40;
     final binWidth = range / bins;
     final histogram = List<int>.filled(bins, 0);
-    
+
     for (var value in stats) {
       if (binWidth > 0) {
-        final binIndex = ((value - minVal) / binWidth).floor().clamp(0, bins - 1);
+        final binIndex = ((value - minVal) / binWidth).floor().clamp(
+          0,
+          bins - 1,
+        );
         histogram[binIndex]++;
       }
     }
-    
+
     final maxCount = histogram.reduce(math.max).toDouble();
     final barWidth = size.width / bins;
-    
+
     // Draw bars
     for (int i = 0; i < bins; i++) {
-      final barHeight = maxCount > 0 ? (histogram[i] / maxCount) * size.height * 0.85 : 0;
-      
+      final double barHeight = maxCount > 0
+          ? (histogram[i] / maxCount) * size.height * 0.85
+          : 0.0;
+
       final x = i * barWidth;
       final binStart = minVal + i * binWidth;
       final binEnd = binStart + binWidth;
-      
+
       // Check if bin is in CI
-      final inCI = ciLower != null && ciUpper != null && 
-                   binEnd >= ciLower! && binStart <= ciUpper!;
-      
+      final inCI =
+          ciLower != null &&
+          ciUpper != null &&
+          binEnd >= ciLower! &&
+          binStart <= ciUpper!;
+
       final paint = Paint()
-        ..color = inCI 
+        ..color = inCI
             ? const Color(0xFF4CAF50).withOpacity(0.5)
             : const Color(0xFF42A5F5).withOpacity(0.3);
-      
+
       canvas.drawRect(
         Rect.fromLTWH(x, size.height - barHeight, barWidth - 1, barHeight),
         paint,
       );
     }
-    
+
     // Draw observed line
     if (range > 0) {
       final observedX = ((observed - minVal) / range) * size.width;
@@ -685,54 +754,67 @@ class _PermutationDistributionPainter extends CustomPainter {
     final double minVal = stats.reduce((a, b) => a < b ? a : b);
     final double maxVal = stats.reduce((a, b) => a > b ? a : b);
     final range = maxVal - minVal;
-    
+
     // Build histogram
     final bins = 40;
     final binWidth = range / bins;
     final histogram = List<int>.filled(bins, 0);
-    
+
     for (var value in stats) {
       if (binWidth > 0) {
-        final binIndex = ((value - minVal) / binWidth).floor().clamp(0, bins - 1);
+        final binIndex = ((value - minVal) / binWidth).floor().clamp(
+          0,
+          bins - 1,
+        );
         histogram[binIndex]++;
       }
     }
-    
+
     final maxCount = histogram.reduce(math.max).toDouble();
     final barWidth = size.width / bins;
-    
+
     // Draw bars
     for (int i = 0; i < bins; i++) {
-      final barHeight = maxCount > 0 ? (histogram[i] / maxCount) * size.height * 0.85 : 0;
-      
+      final double barHeight = maxCount > 0
+          ? (histogram[i] / maxCount) * size.height * 0.85
+          : 0.0;
+
       final x = i * barWidth;
       final binCenter = minVal + (i + 0.5) * binWidth;
-      
+
       // Check if extreme (beyond observed)
       final isExtreme = binCenter.abs() >= observed.abs();
-      
+
       final paint = Paint()
-        ..color = isExtreme 
+        ..color = isExtreme
             ? Colors.red.withOpacity(0.5)
             : const Color(0xFF42A5F5).withOpacity(0.3);
-      
+
       canvas.drawRect(
         Rect.fromLTWH(x, size.height - barHeight, barWidth - 1, barHeight),
         paint,
       );
     }
-    
+
     // Draw observed lines
     if (range > 0) {
       final observedX = ((observed - minVal) / range) * size.width;
       final negObservedX = ((-observed - minVal) / range) * size.width;
-      
+
       final linePaint = Paint()
         ..color = Colors.orange
         ..strokeWidth = 2;
-      
-      canvas.drawLine(Offset(observedX, 0), Offset(observedX, size.height), linePaint);
-      canvas.drawLine(Offset(negObservedX, 0), Offset(negObservedX, size.height), linePaint);
+
+      canvas.drawLine(
+        Offset(observedX, 0),
+        Offset(observedX, size.height),
+        linePaint,
+      );
+      canvas.drawLine(
+        Offset(negObservedX, 0),
+        Offset(negObservedX, size.height),
+        linePaint,
+      );
     }
   }
 

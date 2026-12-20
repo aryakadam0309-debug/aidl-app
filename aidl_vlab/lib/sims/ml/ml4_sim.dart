@@ -1,6 +1,8 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+
 import '../../utils/ml_algorithms.dart';
 
 class Ml4Sim extends StatefulWidget {
@@ -56,8 +58,9 @@ class _Ml4SimState extends State<Ml4Sim> {
     // Fold scores
     _foldScores = _folds.map((validation) {
       final validationIds = validation.map((s) => s.id).toSet();
-      final training =
-          _samples.where((s) => !validationIds.contains(s.id)).toList();
+      final training = _samples
+          .where((s) => !validationIds.contains(s.id))
+          .toList();
       final valScores = _scoreSamples(training, validation);
       return _calculateRates(valScores, 0.5).accuracy;
     }).toList();
@@ -76,14 +79,18 @@ class _Ml4SimState extends State<Ml4Sim> {
       final count = entry.$2;
 
       for (int i = 0; i < count; i++) {
-        samples.add(Point2D.named(
-          id: samples.length,
-          x: (label == 1 ? 0.8 : -0.8) +
-              DatasetGenerator.normalRandom(random) * 0.78,
-          y: (label == 1 ? 0.35 : -0.3) +
-              DatasetGenerator.normalRandom(random) * 0.82,
-          cluster: label,
-        ));
+        samples.add(
+          Point2D.named(
+            id: samples.length,
+            x:
+                (label == 1 ? 0.8 : -0.8) +
+                DatasetGenerator.normalRandom(random) * 0.78,
+            y:
+                (label == 1 ? 0.35 : -0.3) +
+                DatasetGenerator.normalRandom(random) * 0.82,
+            cluster: label,
+          ),
+        );
       }
     }
 
@@ -91,7 +98,9 @@ class _Ml4SimState extends State<Ml4Sim> {
   }
 
   Map<String, List<Point2D>> _stratifiedSplit(
-      List<Point2D> samples, int trainingPercent) {
+    List<Point2D> samples,
+    int trainingPercent,
+  ) {
     final random = Random(9021);
     final train = <Point2D>[];
     final test = <Point2D>[];
@@ -123,8 +132,7 @@ class _Ml4SimState extends State<Ml4Sim> {
 
   List<List<Point2D>> _makeFolds(List<Point2D> samples, int foldCount) {
     final random = Random(317);
-    final folds =
-        List.generate(foldCount, (_) => <Point2D>[]);
+    final folds = List.generate(foldCount, (_) => <Point2D>[]);
 
     for (final label in [0, 1]) {
       final group = samples.where((s) => s.cluster == label).toList();
@@ -139,22 +147,28 @@ class _Ml4SimState extends State<Ml4Sim> {
   }
 
   List<ScoredSample> _scoreSamples(
-      List<Point2D> training, List<Point2D> samples) {
+    List<Point2D> training,
+    List<Point2D> samples,
+  ) {
     return samples.map((sample) {
       final score = _probabilityOfClassOne(training, sample);
-      return ScoredSample(
-          id: sample.id, label: sample.cluster!, score: score);
+      return ScoredSample(id: sample.id, label: sample.cluster!, score: score);
     }).toList();
   }
 
   double _probabilityOfClassOne(List<Point2D> training, Point2D query) {
     if (training.isEmpty) return 0.5;
 
-    final neighbors = training
-        .map((s) => MapEntry(
-            s, sqrt(pow(s.x - query.x, 2) + pow(s.y - query.y, 2))))
-        .toList()
-      ..sort((a, b) => a.value.compareTo(b.value));
+    final neighbors =
+        training
+            .map(
+              (s) => MapEntry(
+                s,
+                sqrt(pow(s.x - query.x, 2) + pow(s.y - query.y, 2)),
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.value.compareTo(b.value));
 
     final k = min(5, training.length);
     final topK = neighbors.sublist(0, k);
@@ -163,7 +177,9 @@ class _Ml4SimState extends State<Ml4Sim> {
   }
 
   ConfusionMetrics _calculateRates(
-      List<ScoredSample> samples, double threshold) {
+    List<ScoredSample> samples,
+    double threshold,
+  ) {
     int tp = 0, tn = 0, fp = 0, fn = 0;
 
     for (final sample in samples) {
@@ -204,38 +220,34 @@ class _Ml4SimState extends State<Ml4Sim> {
     final thresholds = [
       double.infinity,
       ...samples.map((s) => s.score).toSet(),
-      double.negativeInfinity
-    ].toList()
-      ..sort((a, b) => b.compareTo(a));
+      double.negativeInfinity,
+    ].toList()..sort((a, b) => b.compareTo(a));
 
     return thresholds.map((t) {
       final rates = _calculateRates(samples, t);
-      return RocPoint(
-          threshold: t, fpr: rates.fpr, tpr: rates.tpr);
+      return RocPoint(threshold: t, fpr: rates.fpr, tpr: rates.tpr);
     }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildSplitVisualization(),
-          const SizedBox(height: 16),
-          _buildFoldsVisualization(),
-          const SizedBox(height: 16),
-          _buildMetricsPanel(),
-          const SizedBox(height: 16),
-          _buildRocChart(),
-          const SizedBox(height: 16),
-          _buildFoldScores(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildSplitVisualization(),
+        const SizedBox(height: 16),
+        _buildFoldsVisualization(),
+        const SizedBox(height: 16),
+        _buildMetricsPanel(),
+        const SizedBox(height: 16),
+        _buildRocChart(),
+        const SizedBox(height: 16),
+        _buildFoldScores(),
+      ],
     );
   }
 
@@ -248,7 +260,7 @@ class _Ml4SimState extends State<Ml4Sim> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'MACHINE LEARNING · ML-4',
+              'MACHINE LEARNING Â· ML-4',
               style: TextStyle(
                 color: Colors.white70,
                 fontSize: 12,
@@ -282,8 +294,10 @@ class _Ml4SimState extends State<Ml4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Evaluation controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Evaluation controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             _buildSlider(
               'Training share',
@@ -421,7 +435,7 @@ class _Ml4SimState extends State<Ml4Sim> {
         SizedBox(
           width: 100,
           child: Text(
-            '$label · ${samples.length}',
+            '$label Â· ${samples.length}',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -430,8 +444,9 @@ class _Ml4SimState extends State<Ml4Sim> {
             spacing: 4,
             runSpacing: 4,
             children: samples.map((s) {
-              final color =
-                  s.cluster == 0 ? const Color(0xFF3d7191) : const Color(0xFFa24d64);
+              final color = s.cluster == 0
+                  ? const Color(0xFF3d7191)
+                  : const Color(0xFFa24d64);
               return Container(
                 width: 10,
                 height: 10,
@@ -515,7 +530,9 @@ class _Ml4SimState extends State<Ml4Sim> {
                         const SizedBox(width: 12),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: isSelected ? Colors.amber : Colors.grey[300],
                             borderRadius: BorderRadius.circular(4),
@@ -559,10 +576,8 @@ class _Ml4SimState extends State<Ml4Sim> {
             const SizedBox(height: 16),
             Row(
               children: [
-                Expanded(
-                    child: _buildMetric('Accuracy', _rates.accuracy)),
-                Expanded(
-                    child: _buildMetric('Precision', _rates.precision)),
+                Expanded(child: _buildMetric('Accuracy', _rates.accuracy)),
+                Expanded(child: _buildMetric('Precision', _rates.precision)),
                 Expanded(child: _buildMetric('Recall', _rates.recall)),
                 Expanded(child: _buildMetric('F1-score', _rates.f1)),
               ],
@@ -586,18 +601,24 @@ class _Ml4SimState extends State<Ml4Sim> {
                   children: const [
                     Padding(
                       padding: EdgeInsets.all(8),
-                      child: Text('Actual ↓ / Predicted →',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text(
+                        'Actual â†“ / Predicted â†’',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                     Padding(
                       padding: EdgeInsets.all(8),
-                      child: Text('0',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text(
+                        '0',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                     Padding(
                       padding: EdgeInsets.all(8),
-                      child: Text('1',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text(
+                        '1',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
@@ -605,16 +626,19 @@ class _Ml4SimState extends State<Ml4Sim> {
                   children: [
                     const Padding(
                       padding: EdgeInsets.all(8),
-                      child:
-                          Text('0', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text(
+                        '0',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.all(8),
                       child: Column(
                         children: [
-                          Text('${_rates.tn}',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            '${_rates.tn}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           const Text('TN', style: TextStyle(fontSize: 10)),
                         ],
                       ),
@@ -623,9 +647,10 @@ class _Ml4SimState extends State<Ml4Sim> {
                       padding: const EdgeInsets.all(8),
                       child: Column(
                         children: [
-                          Text('${_rates.fp}',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            '${_rates.fp}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           const Text('FP', style: TextStyle(fontSize: 10)),
                         ],
                       ),
@@ -636,16 +661,19 @@ class _Ml4SimState extends State<Ml4Sim> {
                   children: [
                     const Padding(
                       padding: EdgeInsets.all(8),
-                      child:
-                          Text('1', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text(
+                        '1',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.all(8),
                       child: Column(
                         children: [
-                          Text('${_rates.fn}',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            '${_rates.fn}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           const Text('FN', style: TextStyle(fontSize: 10)),
                         ],
                       ),
@@ -654,9 +682,10 @@ class _Ml4SimState extends State<Ml4Sim> {
                       padding: const EdgeInsets.all(8),
                       child: Column(
                         children: [
-                          Text('${_rates.tp}',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            '${_rates.tp}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           const Text('TP', style: TextStyle(fontSize: 10)),
                         ],
                       ),
@@ -683,8 +712,10 @@ class _Ml4SimState extends State<Ml4Sim> {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            Text(label,
-                style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
             const SizedBox(height: 4),
             Text(
               '${(value * 100).toStringAsFixed(1)}%',
@@ -791,7 +822,7 @@ class _Ml4SimState extends State<Ml4Sim> {
                         0,
                         FlSpot(_rates.fpr, _rates.tpr),
                       ),
-                    ])
+                    ]),
                   ],
                   lineTouchData: LineTouchData(
                     enabled: false,
@@ -864,17 +895,23 @@ class _Ml4SimState extends State<Ml4Sim> {
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: isSelected ? Colors.amber[100] : Colors.grey[200],
+                          color: isSelected
+                              ? Colors.amber[100]
+                              : Colors.grey[200],
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: isSelected ? Colors.amber : Colors.grey[400]!,
+                            color: isSelected
+                                ? Colors.amber
+                                : Colors.grey[400]!,
                             width: 2,
                           ),
                         ),
                         child: Column(
                           children: [
-                            Text('Fold ${i + 1}',
-                                style: const TextStyle(fontSize: 12)),
+                            Text(
+                              'Fold ${i + 1}',
+                              style: const TextStyle(fontSize: 12),
+                            ),
                             const SizedBox(height: 8),
                             Container(
                               height: 100,
@@ -897,8 +934,9 @@ class _Ml4SimState extends State<Ml4Sim> {
                             const SizedBox(height: 8),
                             Text(
                               '${(score * 100).toStringAsFixed(1)}%',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),

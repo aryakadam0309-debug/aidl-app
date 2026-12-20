@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// SC-4: Supervised Learning: Backpropagation and RBF
-/// 
+///
 /// Compare Backpropagation and Radial Basis Function networks
 class Sc4Sim extends StatefulWidget {
   const Sc4Sim({super.key});
@@ -22,7 +23,11 @@ class _Sc4SimState extends State<Sc4Sim> {
   double _error = 1.0;
 
   // Network state
-  List<List<double>> _inputToHidden = [[0.5, -0.3], [0.4, 0.6], [0.2, -0.1]];
+  List<List<double>> _inputToHidden = [
+    [0.5, -0.3],
+    [0.4, 0.6],
+    [0.2, -0.1],
+  ];
   List<double> _hiddenToOutput = [0.7, -0.2, 0.5];
   List<double> _hiddenBias = [0.1, -0.1, 0.0];
   double _outputBias = 0.0;
@@ -54,19 +59,24 @@ class _Sc4SimState extends State<Sc4Sim> {
   void _forwardPass() {
     // Hidden layer
     final hidden = List<double>.generate(_hiddenNeurons, (i) {
-      final net = _inputValues[0] * _inputToHidden[i][0] +
-                  _inputValues[1] * _inputToHidden[i][1] +
-                  _hiddenBias[i];
+      final net =
+          _inputValues[0] * _inputToHidden[i][0] +
+          _inputValues[1] * _inputToHidden[i][1] +
+          _hiddenBias[i];
       return _sigmoid(net);
     });
-    
+
     setState(() => _hiddenOutputs = hidden);
 
     // Output layer
-    final outputNet = hidden.asMap().entries.fold(0.0, 
-        (sum, entry) => sum + entry.value * _hiddenToOutput[entry.key]) + _outputBias;
+    final outputNet =
+        hidden.asMap().entries.fold(
+          0.0,
+          (sum, entry) => sum + entry.value * _hiddenToOutput[entry.key],
+        ) +
+        _outputBias;
     final output = _sigmoid(outputNet);
-    
+
     setState(() {
       _finalOutput = output;
       _currentError = _targetOutput - output;
@@ -81,23 +91,36 @@ class _Sc4SimState extends State<Sc4Sim> {
 
     // Hidden gradients
     final hiddenGradients = List<double>.generate(_hiddenNeurons, (i) {
-      return outputGradient * _hiddenToOutput[i] * _sigmoidDerivative(_hiddenOutputs[i]);
+      return outputGradient *
+          _hiddenToOutput[i] *
+          _sigmoidDerivative(_hiddenOutputs[i]);
     });
 
     // Update weights
     setState(() {
       // Hidden to output
-      _hiddenToOutput = List<double>.generate(_hiddenNeurons, (i) =>
-        _hiddenToOutput[i] + _learningRate * outputGradient * _hiddenOutputs[i]);
+      _hiddenToOutput = List<double>.generate(
+        _hiddenNeurons,
+        (i) =>
+            _hiddenToOutput[i] +
+            _learningRate * outputGradient * _hiddenOutputs[i],
+      );
       _outputBias += _learningRate * outputGradient;
 
       // Input to hidden
-      _inputToHidden = List<List<double>>.generate(_hiddenNeurons, (i) => [
-        _inputToHidden[i][0] + _learningRate * hiddenGradients[i] * _inputValues[0],
-        _inputToHidden[i][1] + _learningRate * hiddenGradients[i] * _inputValues[1]
-      ]);
-      _hiddenBias = List<double>.generate(_hiddenNeurons, (i) =>
-        _hiddenBias[i] + _learningRate * hiddenGradients[i]);
+      _inputToHidden = List<List<double>>.generate(
+        _hiddenNeurons,
+        (i) => [
+          _inputToHidden[i][0] +
+              _learningRate * hiddenGradients[i] * _inputValues[0],
+          _inputToHidden[i][1] +
+              _learningRate * hiddenGradients[i] * _inputValues[1],
+        ],
+      );
+      _hiddenBias = List<double>.generate(
+        _hiddenNeurons,
+        (i) => _hiddenBias[i] + _learningRate * hiddenGradients[i],
+      );
 
       _error = _currentError.abs();
       _trainingEpoch++;
@@ -107,7 +130,11 @@ class _Sc4SimState extends State<Sc4Sim> {
   void _reset() {
     _animationTimer?.cancel();
     setState(() {
-      _inputToHidden = [[0.5, -0.3], [0.4, 0.6], [0.2, -0.1]];
+      _inputToHidden = [
+        [0.5, -0.3],
+        [0.4, 0.6],
+        [0.2, -0.1],
+      ];
       _hiddenToOutput = [0.7, -0.2, 0.5];
       _hiddenBias = [0.1, -0.1, 0.0];
       _outputBias = 0.0;
@@ -171,10 +198,6 @@ class _Sc4SimState extends State<Sc4Sim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SC-4: Backpropagation and RBF'),
-        backgroundColor: const Color(0xFF26A69A),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -206,8 +229,10 @@ class _Sc4SimState extends State<Sc4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Select Network Type',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Select Network Type',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -217,7 +242,9 @@ class _Sc4SimState extends State<Sc4Sim> {
                     selected: _networkType == NetworkType.backpropagation,
                     onSelected: (selected) {
                       if (selected) {
-                        setState(() => _networkType = NetworkType.backpropagation);
+                        setState(
+                          () => _networkType = NetworkType.backpropagation,
+                        );
                         _reset();
                       }
                     },
@@ -251,10 +278,12 @@ class _Sc4SimState extends State<Sc4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Parameters',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Parameters',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            Text('Learning Rate (η): ${_learningRate.toStringAsFixed(2)}'),
+            Text('Learning Rate (Î·): ${_learningRate.toStringAsFixed(2)}'),
             Slider(
               value: _learningRate,
               min: 0.01,
@@ -264,8 +293,10 @@ class _Sc4SimState extends State<Sc4Sim> {
             ),
             Text('Hidden Neurons: $_hiddenNeurons'),
             const SizedBox(height: 8),
-            const Text('(Fixed for this demonstration)', 
-                style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+            const Text(
+              '(Fixed for this demonstration)',
+              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+            ),
           ],
         ),
       ),
@@ -280,8 +311,10 @@ class _Sc4SimState extends State<Sc4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Training',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Training',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -301,10 +334,22 @@ class _Sc4SimState extends State<Sc4Sim> {
               ],
             ),
             const SizedBox(height: 12),
-            Text('Epoch: $_trainingEpoch', style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text('Error: ${_error.toStringAsFixed(4)}', style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text('Output: ${_finalOutput.toStringAsFixed(4)}', style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text('Target: ${_targetOutput.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              'Epoch: $_trainingEpoch',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'Error: ${_error.toStringAsFixed(4)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'Output: ${_finalOutput.toStringAsFixed(4)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'Target: ${_targetOutput.toStringAsFixed(2)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),
@@ -319,8 +364,10 @@ class _Sc4SimState extends State<Sc4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Training Animation',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Training Animation',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -332,19 +379,29 @@ class _Sc4SimState extends State<Sc4Sim> {
                   label: const Text('Animate'),
                 ),
                 ElevatedButton.icon(
-                  onPressed: !_isAnimating ? null : () {
-                    setState(() => _isPaused = !_isPaused);
-                    if (!_isPaused) _runAnimationStage();
-                  },
-                  icon: Icon(_isPaused ? Icons.play_arrow : Icons.pause, size: 18),
+                  onPressed: !_isAnimating
+                      ? null
+                      : () {
+                          setState(() => _isPaused = !_isPaused);
+                          if (!_isPaused) _runAnimationStage();
+                        },
+                  icon: Icon(
+                    _isPaused ? Icons.play_arrow : Icons.pause,
+                    size: 18,
+                  ),
                   label: Text(_isPaused ? 'Resume' : 'Pause'),
                 ),
               ],
             ),
             if (_isAnimating) ...[
               const SizedBox(height: 8),
-              Text(_getAnimationStageText(),
-                  style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+              Text(
+                _getAnimationStageText(),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
             ],
           ],
         ),
@@ -354,12 +411,18 @@ class _Sc4SimState extends State<Sc4Sim> {
 
   String _getAnimationStageText() {
     switch (_animationStage) {
-      case 1: return 'Step 1: Input layer';
-      case 2: return 'Step 2: Forward to hidden layer';
-      case 3: return 'Step 3: Forward to output';
-      case 4: return 'Step 4: Calculate error';
-      case 5: return 'Step 5: Backpropagate and update weights';
-      default: return '';
+      case 1:
+        return 'Step 1: Input layer';
+      case 2:
+        return 'Step 2: Forward to hidden layer';
+      case 3:
+        return 'Step 3: Forward to output';
+      case 4:
+        return 'Step 4: Calculate error';
+      case 5:
+        return 'Step 5: Backpropagate and update weights';
+      default:
+        return '';
     }
   }
 
@@ -369,10 +432,12 @@ class _Sc4SimState extends State<Sc4Sim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            Text(_networkType == NetworkType.backpropagation 
-                ? 'Backpropagation Network' 
-                : 'RBF Network',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              _networkType == NetworkType.backpropagation
+                  ? 'Backpropagation Network'
+                  : 'RBF Network',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 300,
@@ -400,23 +465,25 @@ class _Sc4SimState extends State<Sc4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_networkType == NetworkType.backpropagation 
-                ? 'Backpropagation Details' 
-                : 'RBF Network Details',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              _networkType == NetworkType.backpropagation
+                  ? 'Backpropagation Details'
+                  : 'RBF Network Details',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             if (_networkType == NetworkType.backpropagation) ...[
-              const Text('• Multi-layer feed-forward network'),
-              const Text('• Gradient descent with chain rule'),
-              const Text('• Error backpropagation from output to input'),
-              const Text('• Sigmoid activation in hidden and output layers'),
-              const Text('• Suitable for complex non-linear problems'),
+              const Text('â€¢ Multi-layer feed-forward network'),
+              const Text('â€¢ Gradient descent with chain rule'),
+              const Text('â€¢ Error backpropagation from output to input'),
+              const Text('â€¢ Sigmoid activation in hidden and output layers'),
+              const Text('â€¢ Suitable for complex non-linear problems'),
             ] else ...[
-              const Text('• Radial Basis Function network'),
-              const Text('• Hidden layer uses RBF kernels (Gaussian)'),
-              const Text('• Output is linear combination of RBFs'),
-              const Text('• Fast training, good interpolation'),
-              const Text('• Requires choosing centers and widths'),
+              const Text('â€¢ Radial Basis Function network'),
+              const Text('â€¢ Hidden layer uses RBF kernels (Gaussian)'),
+              const Text('â€¢ Output is linear combination of RBFs'),
+              const Text('â€¢ Fast training, good interpolation'),
+              const Text('â€¢ Requires choosing centers and widths'),
             ],
           ],
         ),
@@ -443,40 +510,70 @@ class _NetworkVisualizationPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..style = PaintingStyle.fill;
-    final strokePaint = Paint()..style = PaintingStyle.stroke..strokeWidth = 2;
+    final strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
 
     // Input layer
     final inputY = [size.height * 0.35, size.height * 0.65];
     for (var i = 0; i < 2; i++) {
-      paint.color = animationStage >= 1 ? const Color(0xFF28734B) : Colors.grey[300]!;
-      strokePaint.color = animationStage >= 1 ? const Color(0xFF28734B) : Colors.grey[600]!;
+      paint.color = animationStage >= 1
+          ? const Color(0xFF28734B)
+          : Colors.grey[300]!;
+      strokePaint.color = animationStage >= 1
+          ? const Color(0xFF28734B)
+          : Colors.grey[600]!;
       canvas.drawCircle(Offset(size.width * 0.15, inputY[i]), 25, paint);
       canvas.drawCircle(Offset(size.width * 0.15, inputY[i]), 25, strokePaint);
-      
-      _drawText(canvas, 'x${i+1}', Offset(size.width * 0.15, inputY[i]), 
-          animationStage >= 1);
+
+      _drawText(
+        canvas,
+        'x${i + 1}',
+        Offset(size.width * 0.15, inputY[i]),
+        animationStage >= 1,
+      );
     }
 
     // Hidden layer
     final hiddenY = List.generate(3, (i) => size.height * (0.25 + i * 0.25));
     for (var i = 0; i < 3; i++) {
-      paint.color = animationStage >= 2 ? Colors.orange[200]! : Colors.grey[300]!;
-      strokePaint.color = animationStage >= 2 ? Colors.orange : Colors.grey[600]!;
+      paint.color = animationStage >= 2
+          ? Colors.orange[200]!
+          : Colors.grey[300]!;
+      strokePaint.color = animationStage >= 2
+          ? Colors.orange
+          : Colors.grey[600]!;
       canvas.drawCircle(Offset(size.width * 0.5, hiddenY[i]), 25, paint);
       canvas.drawCircle(Offset(size.width * 0.5, hiddenY[i]), 25, strokePaint);
-      
-      _drawText(canvas, 'h${i+1}', Offset(size.width * 0.5, hiddenY[i]), 
-          animationStage >= 2);
+
+      _drawText(
+        canvas,
+        'h${i + 1}',
+        Offset(size.width * 0.5, hiddenY[i]),
+        animationStage >= 2,
+      );
     }
 
     // Output layer
-    paint.color = animationStage >= 3 ? const Color(0xFF28734B) : Colors.grey[300]!;
-    strokePaint.color = animationStage >= 3 ? const Color(0xFF28734B) : Colors.grey[600]!;
+    paint.color = animationStage >= 3
+        ? const Color(0xFF28734B)
+        : Colors.grey[300]!;
+    strokePaint.color = animationStage >= 3
+        ? const Color(0xFF28734B)
+        : Colors.grey[600]!;
     canvas.drawCircle(Offset(size.width * 0.85, size.height * 0.5), 30, paint);
-    canvas.drawCircle(Offset(size.width * 0.85, size.height * 0.5), 30, strokePaint);
-    
-    _drawText(canvas, 'y', Offset(size.width * 0.85, size.height * 0.5), 
-        animationStage >= 3);
+    canvas.drawCircle(
+      Offset(size.width * 0.85, size.height * 0.5),
+      30,
+      strokePaint,
+    );
+
+    _drawText(
+      canvas,
+      'y',
+      Offset(size.width * 0.85, size.height * 0.5),
+      animationStage >= 3,
+    );
 
     // Connections (simplified)
     strokePaint.color = Colors.grey[400]!;
@@ -499,7 +596,12 @@ class _NetworkVisualizationPainter extends CustomPainter {
     }
   }
 
-  void _drawText(Canvas canvas, String text, Offset position, bool highlighted) {
+  void _drawText(
+    Canvas canvas,
+    String text,
+    Offset position,
+    bool highlighted,
+  ) {
     final textPainter = TextPainter(
       text: TextSpan(
         text: text,
@@ -512,8 +614,13 @@ class _NetworkVisualizationPainter extends CustomPainter {
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
     )..layout();
-    textPainter.paint(canvas, Offset(position.dx - textPainter.width / 2, 
-        position.dy - textPainter.height / 2));
+    textPainter.paint(
+      canvas,
+      Offset(
+        position.dx - textPainter.width / 2,
+        position.dy - textPainter.height / 2,
+      ),
+    );
   }
 
   @override

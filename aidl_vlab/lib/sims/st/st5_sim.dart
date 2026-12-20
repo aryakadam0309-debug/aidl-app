@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// ST-5: Bayesian Inference with Beta Distributions
-/// 
+///
 /// Interactive Bayesian updating using conjugate Beta-Binomial model for
 /// coin flip inference. Demonstrates prior-data trade-off and credible intervals.
 class St5Sim extends StatefulWidget {
@@ -16,7 +17,7 @@ class _St5SimState extends State<St5Sim> {
   // Prior parameters
   double _alpha = 1.0;
   double _beta = 1.0;
-  
+
   // Observed data
   int _heads = 0;
   int _tails = 0;
@@ -24,24 +25,22 @@ class _St5SimState extends State<St5Sim> {
   // Posterior parameters (alpha + heads, beta + tails)
   double get _posteriorAlpha => _alpha + _heads;
   double get _posteriorBeta => _beta + _tails;
-  
+
   // Statistics
   double get _priorMean => _alpha / (_alpha + _beta);
-  double get _posteriorMean => _posteriorAlpha / (_posteriorAlpha + _posteriorBeta);
+  double get _posteriorMean =>
+      _posteriorAlpha / (_posteriorAlpha + _posteriorBeta);
   double get _posteriorMode => (_posteriorAlpha > 1 && _posteriorBeta > 1)
       ? (_posteriorAlpha - 1) / (_posteriorAlpha + _posteriorBeta - 2)
       : double.nan;
-  
+
   int get _totalObservations => _heads + _tails;
-  double get _priorWeight => (_alpha + _beta) / (_alpha + _beta + _totalObservations);
+  double get _priorWeight =>
+      (_alpha + _beta) / (_alpha + _beta + _totalObservations);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ST-5: Bayesian Inference'),
-        backgroundColor: const Color(0xFF1565C0),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -77,7 +76,7 @@ class _St5SimState extends State<St5Sim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'EXPERIMENT ST-5 · BAYESIAN STATISTICS',
+            'EXPERIMENT ST-5 Â· BAYESIAN STATISTICS',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -105,11 +104,15 @@ class _St5SimState extends State<St5Sim> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'PRIOR BELIEF: Beta(α, β)',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          'PRIOR BELIEF: Beta(Î±, Î²)',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 12),
-        
+
         // Preset buttons
         Wrap(
           spacing: 8,
@@ -117,16 +120,22 @@ class _St5SimState extends State<St5Sim> {
           children: [
             _buildPresetButton('Flat (1, 1)', () => _applyPreset(1, 1)),
             _buildPresetButton('Weak (2, 2)', () => _applyPreset(2, 2)),
-            _buildPresetButton('Strong Fair (20, 20)', () => _applyPreset(20, 20)),
+            _buildPresetButton(
+              'Strong Fair (20, 20)',
+              () => _applyPreset(20, 20),
+            ),
             _buildPresetButton('Biased (10, 5)', () => _applyPreset(10, 5)),
           ],
         ),
         const SizedBox(height: 16),
-        
+
         // Alpha slider
         Row(
           children: [
-            const Text('α (heads):', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const Text(
+              'Î± (heads):',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Slider(
@@ -147,11 +156,14 @@ class _St5SimState extends State<St5Sim> {
             ),
           ],
         ),
-        
+
         // Beta slider
         Row(
           children: [
-            const Text('β (tails):', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const Text(
+              'Î² (tails):',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Slider(
@@ -172,7 +184,7 @@ class _St5SimState extends State<St5Sim> {
             ),
           ],
         ),
-        
+
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(12),
@@ -196,10 +208,14 @@ class _St5SimState extends State<St5Sim> {
       children: [
         const Text(
           'OBSERVED DATA',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 12),
-        
+
         Row(
           children: [
             Expanded(
@@ -212,18 +228,27 @@ class _St5SimState extends State<St5Sim> {
                 ),
                 child: Column(
                   children: [
-                    const Icon(Icons.check_circle, color: Colors.blue, size: 32),
+                    const Icon(
+                      Icons.check_circle,
+                      color: Colors.blue,
+                      size: 32,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       'Heads: $_heads',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         IconButton(
-                          onPressed: _heads > 0 ? () => setState(() => _heads--) : null,
+                          onPressed: _heads > 0
+                              ? () => setState(() => _heads--)
+                              : null,
                           icon: const Icon(Icons.remove),
                         ),
                         IconButton(
@@ -251,14 +276,19 @@ class _St5SimState extends State<St5Sim> {
                     const SizedBox(height: 8),
                     Text(
                       'Tails: $_tails',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         IconButton(
-                          onPressed: _tails > 0 ? () => setState(() => _tails--) : null,
+                          onPressed: _tails > 0
+                              ? () => setState(() => _tails--)
+                              : null,
                           icon: const Icon(Icons.remove),
                         ),
                         IconButton(
@@ -274,7 +304,7 @@ class _St5SimState extends State<St5Sim> {
           ],
         ),
         const SizedBox(height: 12),
-        
+
         // Quick add buttons
         Wrap(
           spacing: 8,
@@ -313,7 +343,11 @@ class _St5SimState extends State<St5Sim> {
         children: [
           const Text(
             'DISTRIBUTION CURVES',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -350,7 +384,11 @@ class _St5SimState extends State<St5Sim> {
       children: [
         const Text(
           'POSTERIOR STATISTICS',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 12),
         GridView.count(
@@ -362,11 +400,22 @@ class _St5SimState extends State<St5Sim> {
           mainAxisSpacing: 12,
           children: [
             _buildStatCard('Posterior Mean', _posteriorMean.toStringAsFixed(3)),
-            _buildStatCard('Posterior Mode', 
-                _posteriorMode.isNaN ? 'N/A' : _posteriorMode.toStringAsFixed(3)),
-            _buildStatCard('Prior Weight', '${(_priorWeight * 100).toStringAsFixed(1)}%'),
-            _buildStatCard('Data Weight', '${((1 - _priorWeight) * 100).toStringAsFixed(1)}%'),
-            _buildStatCard('Total Evidence', '${(_posteriorAlpha + _posteriorBeta).toStringAsFixed(1)}'),
+            _buildStatCard(
+              'Posterior Mode',
+              _posteriorMode.isNaN ? 'N/A' : _posteriorMode.toStringAsFixed(3),
+            ),
+            _buildStatCard(
+              'Prior Weight',
+              '${(_priorWeight * 100).toStringAsFixed(1)}%',
+            ),
+            _buildStatCard(
+              'Data Weight',
+              '${((1 - _priorWeight) * 100).toStringAsFixed(1)}%',
+            ),
+            _buildStatCard(
+              'Total Evidence',
+              '${(_posteriorAlpha + _posteriorBeta).toStringAsFixed(1)}',
+            ),
             _buildStatCard('Sample Size', '$_totalObservations'),
           ],
         ),
@@ -426,12 +475,12 @@ class _St5SimState extends State<St5Sim> {
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                const Text('Prior: Beta(α, β)'),
+                const Text('Prior: Beta(Î±, Î²)'),
                 const Text('Likelihood: Binomial(h, t)'),
-                const Text('Posterior: Beta(α+h, β+t)'),
+                const Text('Posterior: Beta(Î±+h, Î²+t)'),
                 const SizedBox(height: 8),
                 const Text(
-                  'Posterior mean = (α+h) / (α+β+h+t)',
+                  'Posterior mean = (Î±+h) / (Î±+Î²+h+t)',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],
@@ -456,11 +505,7 @@ class _St5SimState extends State<St5Sim> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 20,
-          height: 3,
-          color: color,
-        ),
+        Container(width: 20, height: 3, color: color),
         const SizedBox(width: 6),
         Text(label, style: const TextStyle(fontSize: 12)),
       ],
@@ -502,10 +547,12 @@ class _St5SimState extends State<St5Sim> {
 
   String _calculate95CI() {
     // Approximate 95% credible interval using quantile function
-    // For simplicity, using mean ± 2*SE approximation
+    // For simplicity, using mean Â± 2*SE approximation
     final mean = _posteriorMean;
-    final variance = (_posteriorAlpha * _posteriorBeta) / 
-        (math.pow(_posteriorAlpha + _posteriorBeta, 2) * (_posteriorAlpha + _posteriorBeta + 1));
+    final variance =
+        (_posteriorAlpha * _posteriorBeta) /
+        (math.pow(_posteriorAlpha + _posteriorBeta, 2) *
+            (_posteriorAlpha + _posteriorBeta + 1));
     final se = math.sqrt(variance);
     final lower = (mean - 1.96 * se).clamp(0.0, 1.0);
     final upper = (mean + 1.96 * se).clamp(0.0, 1.0);
@@ -534,44 +581,55 @@ class _BetaDistributionPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final steps = 200;
-    
+
     // Draw prior
     _drawBetaCurve(canvas, size, priorAlpha, priorBeta, Colors.purple, steps);
-    
+
     // Draw likelihood (normalized binomial)
     if (heads + tails > 0) {
       _drawLikelihood(canvas, size, heads, tails, Colors.orange, steps);
     }
-    
+
     // Draw posterior
     _drawBetaCurve(canvas, size, postAlpha, postBeta, Colors.green, steps);
-    
+
     // Draw axes
     final axisPaint = Paint()
       ..color = Colors.black26
       ..strokeWidth = 1;
-    canvas.drawLine(Offset(0, size.height), Offset(size.width, size.height), axisPaint);
+    canvas.drawLine(
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+      axisPaint,
+    );
     canvas.drawLine(Offset(0, 0), Offset(0, size.height), axisPaint);
   }
 
-  void _drawBetaCurve(Canvas canvas, Size size, double alpha, double beta, Color color, int steps) {
+  void _drawBetaCurve(
+    Canvas canvas,
+    Size size,
+    double alpha,
+    double beta,
+    Color color,
+    int steps,
+  ) {
     final path = Path();
     bool first = true;
     double maxDensity = 0;
-    
+
     // Find max density for normalization
     for (int i = 0; i <= steps; i++) {
       final p = i / steps;
       final density = _betaPDF(p, alpha, beta);
       if (density > maxDensity) maxDensity = density;
     }
-    
+
     for (int i = 0; i <= steps; i++) {
       final p = i / steps;
       final density = _betaPDF(p, alpha, beta);
       final x = p * size.width;
       final y = size.height - (density / maxDensity) * size.height * 0.9;
-      
+
       if (first) {
         path.moveTo(x, y);
         first = false;
@@ -579,7 +637,7 @@ class _BetaDistributionPainter extends CustomPainter {
         path.lineTo(x, y);
       }
     }
-    
+
     canvas.drawPath(
       path,
       Paint()
@@ -589,24 +647,31 @@ class _BetaDistributionPainter extends CustomPainter {
     );
   }
 
-  void _drawLikelihood(Canvas canvas, Size size, int h, int t, Color color, int steps) {
+  void _drawLikelihood(
+    Canvas canvas,
+    Size size,
+    int h,
+    int t,
+    Color color,
+    int steps,
+  ) {
     final path = Path();
     bool first = true;
     double maxLikelihood = 0;
-    
+
     // Find max likelihood
     for (int i = 0; i <= steps; i++) {
       final p = i / steps;
       final likelihood = math.pow(p, h) * math.pow(1 - p, t);
       if (likelihood > maxLikelihood) maxLikelihood = likelihood.toDouble();
     }
-    
+
     for (int i = 0; i <= steps; i++) {
       final p = i / steps;
       final likelihood = math.pow(p, h) * math.pow(1 - p, t);
       final x = p * size.width;
       final y = size.height - (likelihood / maxLikelihood) * size.height * 0.9;
-      
+
       if (first) {
         path.moveTo(x, y);
         first = false;
@@ -614,7 +679,7 @@ class _BetaDistributionPainter extends CustomPainter {
         path.lineTo(x, y);
       }
     }
-    
+
     canvas.drawPath(
       path,
       Paint()

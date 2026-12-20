@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/neural_network.dart';
 
 // DL-6: Batch Normalization
@@ -48,27 +50,25 @@ class _Dl6SimState extends State<Dl6Sim> {
     final mean = _mean(values);
     final variance =
         values.map((v) => pow(v - mean, 2)).reduce((a, b) => a + b) /
-            values.length;
+        values.length;
     return sqrt(variance);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(),
-          const SizedBox(height: 16),
-          _buildDistributionVisualization(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(),
+        const SizedBox(height: 16),
+        _buildDistributionVisualization(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -80,17 +80,23 @@ class _Dl6SimState extends State<Dl6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('DEEP LEARNING · DL-6',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'DEEP LEARNING Â· DL-6',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Batch Normalization',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Batch Normalization',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Normalize layer inputs to stabilize and accelerate training.',
@@ -109,8 +115,10 @@ class _Dl6SimState extends State<Dl6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Batch Normalization Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Batch Normalization Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             CheckboxListTile(
               title: const Text('Use Batch Normalization'),
@@ -143,21 +151,29 @@ class _Dl6SimState extends State<Dl6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Distribution Statistics',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Distribution Statistics',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: Column(
                     children: [
-                      const Text('Before BatchNorm',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Before BatchNorm',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 8),
                       _buildStatCard(
-                          'Mean', _mean(_inputDist).toStringAsFixed(2)),
+                        'Mean',
+                        _mean(_inputDist).toStringAsFixed(2),
+                      ),
                       _buildStatCard(
-                          'Std Dev', _std(_inputDist).toStringAsFixed(2)),
+                        'Std Dev',
+                        _std(_inputDist).toStringAsFixed(2),
+                      ),
                     ],
                   ),
                 ),
@@ -165,13 +181,19 @@ class _Dl6SimState extends State<Dl6Sim> {
                 Expanded(
                   child: Column(
                     children: [
-                      const Text('After BatchNorm',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      const Text(
+                        'After BatchNorm',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 8),
-                      _buildStatCard('Mean',
-                          _mean(_normalizedDist).toStringAsFixed(2)),
                       _buildStatCard(
-                          'Std Dev', _std(_normalizedDist).toStringAsFixed(2)),
+                        'Mean',
+                        _mean(_normalizedDist).toStringAsFixed(2),
+                      ),
+                      _buildStatCard(
+                        'Std Dev',
+                        _std(_normalizedDist).toStringAsFixed(2),
+                      ),
                     ],
                   ),
                 ),
@@ -206,8 +228,10 @@ class _Dl6SimState extends State<Dl6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Activation Distribution',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Activation Distribution',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 1.5,
@@ -238,19 +262,21 @@ class _Dl6SimState extends State<Dl6Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Batch Normalization',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About Batch Normalization',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Batch Normalization normalizes layer inputs to have mean=0 and std=1 for each mini-batch.\n\n'
               'Benefits:\n'
-              '• Faster training convergence\n'
-              '• Allows higher learning rates\n'
-              '• Reduces sensitivity to initialization\n'
-              '• Acts as regularization\n'
-              '• Reduces internal covariate shift\n\n'
-              'The technique applies: BN(x) = γ * (x - μ) / σ + β\n'
-              'where μ and σ are batch statistics, and γ and β are learned parameters.',
+              'â€¢ Faster training convergence\n'
+              'â€¢ Allows higher learning rates\n'
+              'â€¢ Reduces sensitivity to initialization\n'
+              'â€¢ Acts as regularization\n'
+              'â€¢ Reduces internal covariate shift\n\n'
+              'The technique applies: BN(x) = Î³ * (x - Î¼) / Ïƒ + Î²\n'
+              'where Î¼ and Ïƒ are batch statistics, and Î³ and Î² are learned parameters.',
               style: TextStyle(fontSize: 14),
             ),
           ],
@@ -282,11 +308,12 @@ class _DistributionPainter extends CustomPainter {
     final inputHist = _createHistogram(inputDist, bins);
     final normHist = _createHistogram(normalizedDist, bins);
 
-    final maxCount =
-        [...inputHist.values, ...normHist.values].reduce(max).toDouble();
+    final maxCount = [
+      ...inputHist.values,
+      ...normHist.values,
+    ].reduce(max).toDouble();
 
-    double toX(double bin) =>
-        padding + (bin / bins) * plotWidth;
+    double toX(double bin) => padding + (bin / bins) * plotWidth;
     double toY(double count) =>
         size.height - padding - (count / maxCount) * plotHeight;
 
@@ -299,7 +326,12 @@ class _DistributionPainter extends CustomPainter {
       final x = toX(bin.toDouble());
       final width = plotWidth / bins;
       canvas.drawRect(
-        Rect.fromLTWH(x, toY(count.toDouble()), width, plotHeight - toY(count.toDouble()) + padding),
+        Rect.fromLTWH(
+          x,
+          toY(count.toDouble()),
+          width,
+          plotHeight - toY(count.toDouble()) + padding,
+        ),
         inputPaint,
       );
     });
@@ -314,7 +346,12 @@ class _DistributionPainter extends CustomPainter {
         final x = toX(bin.toDouble());
         final width = plotWidth / bins;
         canvas.drawRect(
-          Rect.fromLTWH(x, toY(count.toDouble()), width, plotHeight - toY(count.toDouble()) + padding),
+          Rect.fromLTWH(
+            x,
+            toY(count.toDouble()),
+            width,
+            plotHeight - toY(count.toDouble()) + padding,
+          ),
           normPaint,
         );
       });

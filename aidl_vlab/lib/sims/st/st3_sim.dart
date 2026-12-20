@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// ST-3: Hypothesis Testing and Statistical Power
-/// 
+///
 /// Interactive hypothesis testing workflow using proportion z-test.
 /// Demonstrates p-values, Type I/II errors, and the effect of sample size.
 class St3Sim extends StatefulWidget {
@@ -16,11 +17,12 @@ class _St3SimState extends State<St3Sim> {
   // Town setup
   String _townType = 'wrong'; // 'wrong' (65% tea) or 'right' (50% tea)
   final int _populationSize = 400;
-  
+
   // Sample settings
   int _sampleSize = 50;
-  String _strictness = 'normal'; // 'easygoing' (0.10), 'normal' (0.05), 'strict' (0.01)
-  
+  String _strictness =
+      'normal'; // 'easygoing' (0.10), 'normal' (0.05), 'strict' (0.01)
+
   // Current study state
   int _step = 1; // 1: Setup, 2: Sample, 3: Predict, 4: Results, 5: Repeat 100
   List<int> _currentSample = [];
@@ -28,7 +30,7 @@ class _St3SimState extends State<St3Sim> {
   String? _userPrediction; // 'doubt' or 'keep'
   double? _pValue;
   bool? _statisticalDecision; // true = doubt, false = keep
-  
+
   // Multiple studies results
   List<bool> _studyResults = [];
   bool _isRunningStudies = false;
@@ -37,9 +39,12 @@ class _St3SimState extends State<St3Sim> {
 
   double get _alpha {
     switch (_strictness) {
-      case 'easygoing': return 0.10;
-      case 'strict': return 0.01;
-      default: return 0.05;
+      case 'easygoing':
+        return 0.10;
+      case 'strict':
+        return 0.01;
+      default:
+        return 0.05;
     }
   }
 
@@ -48,10 +53,6 @@ class _St3SimState extends State<St3Sim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ST-3: Hypothesis Testing'),
-        backgroundColor: const Color(0xFF1565C0),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -83,7 +84,7 @@ class _St3SimState extends State<St3Sim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'EXPERIMENT ST-3 · HYPOTHESIS TESTING',
+            'EXPERIMENT ST-3 Â· HYPOTHESIS TESTING',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -93,12 +94,12 @@ class _St3SimState extends State<St3Sim> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'The Café Claim: Hypothesis Testing Workflow',
+            'The CafÃ© Claim: Hypothesis Testing Workflow',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           const Text(
-            'A café claims exactly half their customers prefer tea. Test this claim through sampling, prediction, and statistical analysis.',
+            'A cafÃ© claims exactly half their customers prefer tea. Test this claim through sampling, prediction, and statistical analysis.',
             style: TextStyle(fontSize: 14, color: Colors.black87),
           ),
         ],
@@ -143,12 +144,12 @@ class _St3SimState extends State<St3Sim> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Null Hypothesis (H₀): p = 0.50',
+                'Null Hypothesis (Hâ‚€): p = 0.50',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
               const Text(
-                'The café claims exactly half of their 400 customers prefer tea over coffee.',
+                'The cafÃ© claims exactly half of their 400 customers prefer tea over coffee.',
                 style: TextStyle(fontSize: 14),
               ),
             ],
@@ -164,7 +165,7 @@ class _St3SimState extends State<St3Sim> {
           children: [
             Expanded(
               child: _buildChoiceChip(
-                'Café is Wrong',
+                'CafÃ© is Wrong',
                 _townType == 'wrong',
                 () => setState(() => _townType = 'wrong'),
                 subtitle: '65% prefer tea (260/400)',
@@ -173,7 +174,7 @@ class _St3SimState extends State<St3Sim> {
             const SizedBox(width: 12),
             Expanded(
               child: _buildChoiceChip(
-                'Café is Right',
+                'CafÃ© is Right',
                 _townType == 'right',
                 () => setState(() => _townType = 'right'),
                 subtitle: '50% prefer tea (200/400)',
@@ -189,7 +190,7 @@ class _St3SimState extends State<St3Sim> {
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           ),
-          child: const Text('Let\'s Test It →'),
+          child: const Text('Let\'s Test It â†’'),
         ),
       ],
     );
@@ -224,7 +225,7 @@ class _St3SimState extends State<St3Sim> {
         ),
         const SizedBox(height: 16),
         const Text(
-          'Significance Level (α):',
+          'Significance Level (Î±):',
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
@@ -263,14 +264,17 @@ class _St3SimState extends State<St3Sim> {
                     const SizedBox(width: 12),
                     Text(
                       'Sample: $_teaCount out of ${_currentSample.length} prefer tea',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
               Text(
-                'Sample proportion: p̂ = ${(_teaCount / _currentSample.length).toStringAsFixed(3)}',
+                'Sample proportion: pÌ‚ = ${(_teaCount / _currentSample.length).toStringAsFixed(3)}',
                 style: const TextStyle(fontSize: 14),
               ),
               const SizedBox(height: 16),
@@ -282,7 +286,7 @@ class _St3SimState extends State<St3Sim> {
                       backgroundColor: const Color(0xFF1565C0),
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Make Your Call →'),
+                    child: const Text('Make Your Call â†’'),
                   ),
                   const SizedBox(width: 12),
                   OutlinedButton(
@@ -313,7 +317,7 @@ class _St3SimState extends State<St3Sim> {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            'Sample: $_teaCount out of ${_currentSample.length} prefer tea (p̂ = ${(_teaCount / _currentSample.length).toStringAsFixed(3)})',
+            'Sample: $_teaCount out of ${_currentSample.length} prefer tea (pÌ‚ = ${(_teaCount / _currentSample.length).toStringAsFixed(3)})',
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
         ),
@@ -355,7 +359,7 @@ class _St3SimState extends State<St3Sim> {
               backgroundColor: const Color(0xFF1565C0),
               foregroundColor: Colors.white,
             ),
-            child: const Text('Check My Call →'),
+            child: const Text('Check My Call â†’'),
           ),
         ],
       ],
@@ -363,9 +367,10 @@ class _St3SimState extends State<St3Sim> {
   }
 
   Widget _buildStep4Results() {
-    final userCorrect = (_userPrediction == 'doubt') == (_statisticalDecision == true);
+    final userCorrect =
+        (_userPrediction == 'doubt') == (_statisticalDecision == true);
     final outcome = _determineOutcome();
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -374,7 +379,7 @@ class _St3SimState extends State<St3Sim> {
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
-        
+
         // Sample info
         Container(
           padding: const EdgeInsets.all(12),
@@ -388,30 +393,32 @@ class _St3SimState extends State<St3Sim> {
           ),
         ),
         const SizedBox(height: 16),
-        
+
         // Statistical results
         _buildResultCard(
           'p-value',
           _pValue!.toStringAsFixed(4),
-          'Probability of seeing this result if H₀ is true',
+          'Probability of seeing this result if Hâ‚€ is true',
           Colors.purple.shade50,
         ),
         const SizedBox(height: 12),
         _buildResultCard(
-          'Significance Level (α)',
+          'Significance Level (Î±)',
           _alpha.toStringAsFixed(2),
-          'Threshold for rejecting H₀',
+          'Threshold for rejecting Hâ‚€',
           Colors.orange.shade50,
         ),
         const SizedBox(height: 12),
         _buildResultCard(
           'Statistical Decision',
-          _statisticalDecision! ? 'Reject H₀ (Doubt claim)' : 'Fail to reject H₀',
-          _pValue! < _alpha ? 'p-value < α' : 'p-value ≥ α',
+          _statisticalDecision!
+              ? 'Reject Hâ‚€ (Doubt claim)'
+              : 'Fail to reject Hâ‚€',
+          _pValue! < _alpha ? 'p-value < Î±' : 'p-value â‰¥ Î±',
           _statisticalDecision! ? Colors.red.shade50 : Colors.green.shade50,
         ),
         const SizedBox(height: 20),
-        
+
         // Comparison
         Container(
           padding: const EdgeInsets.all(16),
@@ -419,7 +426,9 @@ class _St3SimState extends State<St3Sim> {
             color: userCorrect ? Colors.green.shade50 : Colors.orange.shade50,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: userCorrect ? Colors.green.shade300 : Colors.orange.shade300,
+              color: userCorrect
+                  ? Colors.green.shade300
+                  : Colors.orange.shade300,
             ),
           ),
           child: Column(
@@ -433,19 +442,28 @@ class _St3SimState extends State<St3Sim> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    userCorrect ? 'Your prediction matches!' : 'Different conclusion',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    userCorrect
+                        ? 'Your prediction matches!'
+                        : 'Different conclusion',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              Text('Your call: ${_userPrediction == "doubt" ? "Doubt" : "Believe"}'),
-              Text('Statistical test: ${_statisticalDecision! ? "Reject" : "Keep"} H₀'),
+              Text(
+                'Your call: ${_userPrediction == "doubt" ? "Doubt" : "Believe"}',
+              ),
+              Text(
+                'Statistical test: ${_statisticalDecision! ? "Reject" : "Keep"} Hâ‚€',
+              ),
             ],
           ),
         ),
         const SizedBox(height: 20),
-        
+
         // Show truth
         OutlinedButton.icon(
           onPressed: () {
@@ -458,7 +476,7 @@ class _St3SimState extends State<St3Sim> {
           label: const Text('Reveal True Population'),
         ),
         const SizedBox(height: 12),
-        
+
         Row(
           children: [
             ElevatedButton(
@@ -467,7 +485,7 @@ class _St3SimState extends State<St3Sim> {
                 backgroundColor: const Color(0xFF1565C0),
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Run 100 Studies →'),
+              child: const Text('Run 100 Studies â†’'),
             ),
             const SizedBox(width: 12),
             OutlinedButton(
@@ -485,7 +503,7 @@ class _St3SimState extends State<St3Sim> {
           ],
         ),
         const SizedBox(height: 16),
-        
+
         // Outcome explanation
         Container(
           padding: const EdgeInsets.all(16),
@@ -498,7 +516,10 @@ class _St3SimState extends State<St3Sim> {
             children: [
               Text(
                 'Outcome: $outcome',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Text(_getOutcomeExplanation(outcome)),
@@ -512,7 +533,7 @@ class _St3SimState extends State<St3Sim> {
   Widget _buildStep5MultipleStudies() {
     final doubtCount = _studyResults.where((d) => d).length;
     final keepCount = _studyResults.length - doubtCount;
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -526,28 +547,33 @@ class _St3SimState extends State<St3Sim> {
           style: TextStyle(fontSize: 14),
         ),
         const SizedBox(height: 16),
-        
+
         Row(
           children: [
-            Text('Population: ${_townType == "wrong" ? "65% tea (Wrong)" : "50% tea (Right)"}'),
+            Text(
+              'Population: ${_townType == "wrong" ? "65% tea (Wrong)" : "50% tea (Right)"}',
+            ),
             const SizedBox(width: 16),
             Text('n = $_sampleSize'),
             const SizedBox(width: 16),
-            Text('α = ${(_alpha * 100).toStringAsFixed(0)}%'),
+            Text('Î± = ${(_alpha * 100).toStringAsFixed(0)}%'),
           ],
         ),
         const SizedBox(height: 16),
-        
+
         if (_studyResults.isEmpty)
           ElevatedButton.icon(
             onPressed: _isRunningStudies ? null : _runMultipleStudies,
-            icon: _isRunningStudies 
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                )
-              : const Icon(Icons.play_arrow),
+            icon: _isRunningStudies
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.play_arrow),
             label: Text(_isRunningStudies ? 'Running...' : 'Run 100 Studies'),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1565C0),
@@ -574,7 +600,7 @@ class _St3SimState extends State<St3Sim> {
                 children: [
                   Expanded(
                     child: _buildResultCard(
-                      'Rejected H₀',
+                      'Rejected Hâ‚€',
                       '$doubtCount / 100',
                       'Studies that doubted claim',
                       Colors.red.shade50,
@@ -583,7 +609,7 @@ class _St3SimState extends State<St3Sim> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildResultCard(
-                      'Kept H₀',
+                      'Kept Hâ‚€',
                       '$keepCount / 100',
                       'Studies with insufficient evidence',
                       Colors.green.shade50,
@@ -603,7 +629,10 @@ class _St3SimState extends State<St3Sim> {
                   children: [
                     const Text(
                       'Error Analysis',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(_getErrorAnalysis(doubtCount)),
@@ -644,7 +673,11 @@ class _St3SimState extends State<St3Sim> {
         children: [
           const Text(
             'POPULATION (400 people)',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -695,11 +728,11 @@ class _St3SimState extends State<St3Sim> {
           ),
           const SizedBox(height: 8),
           const Text(
-            '• Null Hypothesis (H₀): The claim being tested (p = 0.50)\n'
-            '• p-value: Probability of observing this result if H₀ is true\n'
-            '• Significance level (α): Threshold for rejecting H₀\n'
-            '• Type I Error: Rejecting true H₀ (false alarm)\n'
-            '• Type II Error: Failing to reject false H₀ (missed detection)',
+            'â€¢ Null Hypothesis (Hâ‚€): The claim being tested (p = 0.50)\n'
+            'â€¢ p-value: Probability of observing this result if Hâ‚€ is true\n'
+            'â€¢ Significance level (Î±): Threshold for rejecting Hâ‚€\n'
+            'â€¢ Type I Error: Rejecting true Hâ‚€ (false alarm)\n'
+            'â€¢ Type II Error: Failing to reject false Hâ‚€ (missed detection)',
             style: TextStyle(fontSize: 13, height: 1.6),
           ),
           const SizedBox(height: 12),
@@ -717,9 +750,9 @@ class _St3SimState extends State<St3Sim> {
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                const Text('z = (p̂ - p₀) / SE'),
-                const Text('SE = √[p₀(1-p₀)/n]'),
-                const Text('p-value = 2 × P(Z ≥ |z|)'),
+                const Text('z = (pÌ‚ - pâ‚€) / SE'),
+                const Text('SE = âˆš[pâ‚€(1-pâ‚€)/n]'),
+                const Text('p-value = 2 Ã— P(Z â‰¥ |z|)'),
               ],
             ),
           ),
@@ -729,13 +762,20 @@ class _St3SimState extends State<St3Sim> {
   }
 
   // Helper widgets
-  Widget _buildChoiceChip(String label, bool selected, VoidCallback onTap, {String? subtitle}) {
+  Widget _buildChoiceChip(
+    String label,
+    bool selected,
+    VoidCallback onTap, {
+    String? subtitle,
+  }) {
     return InkWell(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF1565C0).withOpacity(0.1) : Colors.white,
+          color: selected
+              ? const Color(0xFF1565C0).withOpacity(0.1)
+              : Colors.white,
           border: Border.all(
             color: selected ? const Color(0xFF1565C0) : Colors.grey.shade300,
             width: selected ? 2 : 1,
@@ -782,7 +822,12 @@ class _St3SimState extends State<St3Sim> {
     );
   }
 
-  Widget _buildPredictionButton(String title, String value, String subtitle, Color bgColor) {
+  Widget _buildPredictionButton(
+    String title,
+    String value,
+    String subtitle,
+    Color bgColor,
+  ) {
     final selected = _userPrediction == value;
     return InkWell(
       onTap: () => setState(() => _userPrediction = value),
@@ -791,7 +836,9 @@ class _St3SimState extends State<St3Sim> {
         decoration: BoxDecoration(
           color: selected ? bgColor : Colors.white,
           border: Border.all(
-            color: selected ? (value == 'doubt' ? Colors.red : Colors.green) : Colors.grey.shade300,
+            color: selected
+                ? (value == 'doubt' ? Colors.red : Colors.green)
+                : Colors.grey.shade300,
             width: selected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(8),
@@ -804,7 +851,11 @@ class _St3SimState extends State<St3Sim> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: selected ? (value == 'doubt' ? Colors.red.shade700 : Colors.green.shade700) : Colors.black87,
+                color: selected
+                    ? (value == 'doubt'
+                          ? Colors.red.shade700
+                          : Colors.green.shade700)
+                    : Colors.black87,
               ),
             ),
             const SizedBox(height: 4),
@@ -818,7 +869,12 @@ class _St3SimState extends State<St3Sim> {
     );
   }
 
-  Widget _buildResultCard(String title, String value, String subtitle, Color bgColor) {
+  Widget _buildResultCard(
+    String title,
+    String value,
+    String subtitle,
+    Color bgColor,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -831,7 +887,11 @@ class _St3SimState extends State<St3Sim> {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Colors.black54,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
@@ -869,8 +929,13 @@ class _St3SimState extends State<St3Sim> {
   // Helper methods
   void _drawSample() {
     setState(() {
-      _currentSample = List.generate(_sampleSize, (_) => _random.nextInt(_populationSize));
-      _teaCount = _currentSample.where((i) => _random.nextDouble() < _trueProportion).length;
+      _currentSample = List.generate(
+        _sampleSize,
+        (_) => _random.nextInt(_populationSize),
+      );
+      _teaCount = _currentSample
+          .where((i) => _random.nextDouble() < _trueProportion)
+          .length;
       _userPrediction = null;
       _pValue = null;
       _statisticalDecision = null;
@@ -882,10 +947,10 @@ class _St3SimState extends State<St3Sim> {
     final p0 = 0.50;
     final se = math.sqrt(p0 * (1 - p0) / _currentSample.length);
     final z = (pHat - p0) / se;
-    
+
     // Two-tailed p-value
     final pValue = 2 * (1 - _normalCDF(z.abs()));
-    
+
     setState(() {
       _pValue = pValue;
       _statisticalDecision = pValue < _alpha;
@@ -901,24 +966,26 @@ class _St3SimState extends State<St3Sim> {
     // Approximation of error function
     final sign = x < 0 ? -1 : 1;
     x = x.abs();
-    
+
     const a1 = 0.254829592;
     const a2 = -0.284496736;
     const a3 = 1.421413741;
     const a4 = -1.453152027;
     const a5 = 1.061405429;
     const p = 0.3275911;
-    
+
     final t = 1.0 / (1.0 + p * x);
-    final y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * math.exp(-x * x);
-    
+    final y =
+        1.0 -
+        (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * math.exp(-x * x);
+
     return sign * y;
   }
 
   String _determineOutcome() {
     final claimTrue = _townType == 'right';
     final rejected = _statisticalDecision!;
-    
+
     if (claimTrue && !rejected) return 'Correct Decision';
     if (claimTrue && rejected) return 'Type I Error (False Alarm)';
     if (!claimTrue && rejected) return 'Correct Rejection';
@@ -928,13 +995,13 @@ class _St3SimState extends State<St3Sim> {
   String _getOutcomeExplanation(String outcome) {
     switch (outcome) {
       case 'Correct Decision':
-        return 'H₀ is true and we correctly failed to reject it.';
+        return 'Hâ‚€ is true and we correctly failed to reject it.';
       case 'Type I Error (False Alarm)':
-        return 'H₀ is true but we incorrectly rejected it. This happens α% of the time.';
+        return 'Hâ‚€ is true but we incorrectly rejected it. This happens Î±% of the time.';
       case 'Correct Rejection':
-        return 'H₀ is false and we correctly rejected it. Good statistical power!';
+        return 'Hâ‚€ is false and we correctly rejected it. Good statistical power!';
       case 'Type II Error (Missed Detection)':
-        return 'H₀ is false but we failed to detect it. Increase sample size for better power.';
+        return 'Hâ‚€ is false but we failed to detect it. Increase sample size for better power.';
       default:
         return '';
     }
@@ -942,14 +1009,14 @@ class _St3SimState extends State<St3Sim> {
 
   String _getErrorAnalysis(int doubtCount) {
     final claimTrue = _townType == 'right';
-    
+
     if (claimTrue) {
-      return 'H₀ is true (café is right). Out of 100 studies, $doubtCount rejected H₀. '
+      return 'Hâ‚€ is true (cafÃ© is right). Out of 100 studies, $doubtCount rejected Hâ‚€. '
           'These are Type I errors (false alarms). Expected rate: ${(_alpha * 100).toStringAsFixed(0)}%. '
           'Observed rate: ${doubtCount}%.';
     } else {
       final keepCount = 100 - doubtCount;
-      return 'H₀ is false (café is wrong). Out of 100 studies, $keepCount failed to reject H₀. '
+      return 'Hâ‚€ is false (cafÃ© is wrong). Out of 100 studies, $keepCount failed to reject Hâ‚€. '
           'These are Type II errors (missed detections). '
           'Power = ${doubtCount}% (ability to detect the false claim). '
           'Increase sample size to improve power.';
@@ -963,10 +1030,10 @@ class _St3SimState extends State<St3Sim> {
         title: const Text('True Population'),
         content: Text(
           _townType == 'wrong'
-              ? 'The café is WRONG. Actually 65% prefer tea (260 out of 400).\n\n'
-                  'If your test rejected H₀, you correctly detected the false claim!'
-              : 'The café is RIGHT. Exactly 50% prefer tea (200 out of 400).\n\n'
-                  'If your test rejected H₀, that\'s a Type I error (false alarm).',
+              ? 'The cafÃ© is WRONG. Actually 65% prefer tea (260 out of 400).\n\n'
+                    'If your test rejected Hâ‚€, you correctly detected the false claim!'
+              : 'The cafÃ© is RIGHT. Exactly 50% prefer tea (200 out of 400).\n\n'
+                    'If your test rejected Hâ‚€, that\'s a Type I error (false alarm).',
         ),
         actions: [
           TextButton(
@@ -986,18 +1053,23 @@ class _St3SimState extends State<St3Sim> {
 
     for (int i = 0; i < 100; i++) {
       // Simulate one study
-      final sample = List.generate(_sampleSize, (_) => _random.nextInt(_populationSize));
-      final teaCount = sample.where((idx) => _random.nextDouble() < _trueProportion).length;
-      
+      final sample = List.generate(
+        _sampleSize,
+        (_) => _random.nextInt(_populationSize),
+      );
+      final teaCount = sample
+          .where((idx) => _random.nextDouble() < _trueProportion)
+          .length;
+
       final pHat = teaCount / sample.length;
       final p0 = 0.50;
       final se = math.sqrt(p0 * (1 - p0) / sample.length);
       final z = (pHat - p0) / se;
       final pValue = 2 * (1 - _normalCDF(z.abs()));
       final rejected = pValue < _alpha;
-      
+
       setState(() => _studyResults.add(rejected));
-      
+
       // Small delay for visualization
       if (i % 10 == 0) {
         await Future.delayed(const Duration(milliseconds: 50));
@@ -1028,26 +1100,26 @@ class _PopulationGridPainter extends CustomPainter {
     final rows = (populationSize / cols).ceil();
     final cellWidth = size.width / cols;
     final cellHeight = size.height / rows;
-    
+
     final sampleSet = Set<int>.from(sample);
     final random = math.Random(42); // Fixed seed for consistent colors
-    
+
     for (int i = 0; i < populationSize; i++) {
       final row = i ~/ cols;
       final col = i % cols;
       final x = col * cellWidth;
       final y = row * cellHeight;
-      
+
       final isTea = random.nextDouble() < teaProportion;
       final inSample = sampleSet.contains(i);
-      
+
       final paint = Paint()
         ..style = PaintingStyle.fill
         ..color = isTea ? Colors.blue.shade200 : Colors.brown.shade200;
-      
+
       final rect = Rect.fromLTWH(x + 1, y + 1, cellWidth - 2, cellHeight - 2);
       canvas.drawRect(rect, paint);
-      
+
       if (inSample) {
         canvas.drawRect(
           rect,
@@ -1073,38 +1145,61 @@ class _StudyResultsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (results.isEmpty) return;
-    
+
     final doubtCount = results.where((d) => d).length;
     final keepCount = results.length - doubtCount;
-    
+
     final maxCount = math.max(doubtCount, keepCount).toDouble();
     final barWidth = size.width * 0.3;
     final spacing = size.width * 0.1;
-    
+
     // Draw bars
     final doubtHeight = (doubtCount / maxCount) * size.height * 0.8;
     final keepHeight = (keepCount / maxCount) * size.height * 0.8;
-    
+
     // Doubt bar
     canvas.drawRect(
       Rect.fromLTWH(spacing, size.height - doubtHeight, barWidth, doubtHeight),
       Paint()..color = Colors.red.shade300,
     );
-    
+
     // Keep bar
     canvas.drawRect(
-      Rect.fromLTWH(spacing * 2 + barWidth, size.height - keepHeight, barWidth, keepHeight),
+      Rect.fromLTWH(
+        spacing * 2 + barWidth,
+        size.height - keepHeight,
+        barWidth,
+        keepHeight,
+      ),
       Paint()..color = Colors.green.shade300,
     );
-    
+
     // Labels
     final textStyle = const TextStyle(color: Colors.black87, fontSize: 14);
-    
-    _drawText(canvas, 'Rejected\n$doubtCount', spacing + barWidth / 2, size.height - doubtHeight - 20, textStyle);
-    _drawText(canvas, 'Kept\n$keepCount', spacing * 2 + barWidth * 1.5, size.height - keepHeight - 20, textStyle);
+
+    _drawText(
+      canvas,
+      'Rejected\n$doubtCount',
+      spacing + barWidth / 2,
+      size.height - doubtHeight - 20,
+      textStyle,
+    );
+    _drawText(
+      canvas,
+      'Kept\n$keepCount',
+      spacing * 2 + barWidth * 1.5,
+      size.height - keepHeight - 20,
+      textStyle,
+    );
   }
 
-  void _drawText(Canvas canvas, String text, double x, double y, TextStyle style) {
+  void _drawText(
+    Canvas canvas,
+    String text,
+    double x,
+    double y,
+    TextStyle style,
+  ) {
     final textPainter = TextPainter(
       text: TextSpan(text: text, style: style),
       textAlign: TextAlign.center,

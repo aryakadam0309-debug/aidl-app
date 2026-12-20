@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 // DL-8: Convolutional Neural Networks (CNN) Concepts
@@ -67,27 +68,30 @@ class _Dl8SimState extends State<Dl8Sim> {
     if (_selectedOperation == 'pooling') {
       _outputFeatureMap = _maxPooling(_inputImage, _kernelSize, _stride);
     } else {
-      _outputFeatureMap =
-          _convolve(_inputImage, _kernels[_selectedKernel]!, _stride, _padding);
+      _outputFeatureMap = _convolve(
+        _inputImage,
+        _kernels[_selectedKernel]!,
+        _stride,
+        _padding,
+      );
     }
   }
 
-  List<List<double>> _convolve(List<List<double>> input,
-      List<List<double>> kernel, int stride, int padding) {
+  List<List<double>> _convolve(
+    List<List<double>> input,
+    List<List<double>> kernel,
+    int stride,
+    int padding,
+  ) {
     final inputH = input.length;
     final inputW = input[0].length;
     final kernelH = kernel.length;
     final kernelW = kernel[0].length;
 
-    final outputH =
-        ((inputH + 2 * padding - kernelH) / stride).floor() + 1;
-    final outputW =
-        ((inputW + 2 * padding - kernelW) / stride).floor() + 1;
+    final outputH = ((inputH + 2 * padding - kernelH) / stride).floor() + 1;
+    final outputW = ((inputW + 2 * padding - kernelW) / stride).floor() + 1;
 
-    final output = List.generate(
-      outputH,
-      (_) => List.filled(outputW, 0.0),
-    );
+    final output = List.generate(outputH, (_) => List.filled(outputW, 0.0));
 
     for (var i = 0; i < outputH; i++) {
       for (var j = 0; j < outputW; j++) {
@@ -110,17 +114,17 @@ class _Dl8SimState extends State<Dl8Sim> {
   }
 
   List<List<double>> _maxPooling(
-      List<List<double>> input, int poolSize, int stride) {
+    List<List<double>> input,
+    int poolSize,
+    int stride,
+  ) {
     final inputH = input.length;
     final inputW = input[0].length;
 
     final outputH = ((inputH - poolSize) / stride).floor() + 1;
     final outputW = ((inputW - poolSize) / stride).floor() + 1;
 
-    final output = List.generate(
-      outputH,
-      (_) => List.filled(outputW, 0.0),
-    );
+    final output = List.generate(outputH, (_) => List.filled(outputW, 0.0));
 
     for (var i = 0; i < outputH; i++) {
       for (var j = 0; j < outputW; j++) {
@@ -141,27 +145,30 @@ class _Dl8SimState extends State<Dl8Sim> {
     return output;
   }
 
-  int _calculateOutputSize(int inputSize, int kernelSize, int stride, int padding) {
+  int _calculateOutputSize(
+    int inputSize,
+    int kernelSize,
+    int stride,
+    int padding,
+  ) {
     return ((inputSize + 2 * padding - kernelSize) / stride).floor() + 1;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(),
-          const SizedBox(height: 16),
-          _buildVisualization(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(),
+        const SizedBox(height: 16),
+        _buildVisualization(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -173,17 +180,23 @@ class _Dl8SimState extends State<Dl8Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('DEEP LEARNING · DL-8',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'DEEP LEARNING Â· DL-8',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Convolutional Neural Networks',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Convolutional Neural Networks',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Understand convolution, pooling, and feature extraction.',
@@ -202,8 +215,10 @@ class _Dl8SimState extends State<Dl8Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('CNN Operation Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'CNN Operation Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             const Text('Operation Type'),
             DropdownButton<String>(
@@ -211,7 +226,9 @@ class _Dl8SimState extends State<Dl8Sim> {
               isExpanded: true,
               items: const [
                 DropdownMenuItem(
-                    value: 'convolution', child: Text('Convolution')),
+                  value: 'convolution',
+                  child: Text('Convolution'),
+                ),
                 DropdownMenuItem(value: 'pooling', child: Text('Max Pooling')),
               ],
               onChanged: (val) => setState(() {
@@ -227,9 +244,13 @@ class _Dl8SimState extends State<Dl8Sim> {
                 isExpanded: true,
                 items: const [
                   DropdownMenuItem(
-                      value: 'edge_vertical', child: Text('Vertical Edge')),
+                    value: 'edge_vertical',
+                    child: Text('Vertical Edge'),
+                  ),
                   DropdownMenuItem(
-                      value: 'edge_horizontal', child: Text('Horizontal Edge')),
+                    value: 'edge_horizontal',
+                    child: Text('Horizontal Edge'),
+                  ),
                   DropdownMenuItem(value: 'sharpen', child: Text('Sharpen')),
                   DropdownMenuItem(value: 'blur', child: Text('Blur')),
                 ],
@@ -240,7 +261,9 @@ class _Dl8SimState extends State<Dl8Sim> {
               ),
             ],
             const SizedBox(height: 16),
-            Text('${_selectedOperation == "pooling" ? "Pool" : "Kernel"} Size: $_kernelSize'),
+            Text(
+              '${_selectedOperation == "pooling" ? "Pool" : "Kernel"} Size: $_kernelSize',
+            ),
             Slider(
               value: _kernelSize.toDouble(),
               min: 2,
@@ -278,19 +301,21 @@ class _Dl8SimState extends State<Dl8Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Layer Dimensions',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Layer Dimensions',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
-                  child: _buildDimensionCard('Input', '8 × 8', Colors.blue),
+                  child: _buildDimensionCard('Input', '8 Ã— 8', Colors.blue),
                 ),
                 const Icon(Icons.arrow_forward),
                 Expanded(
                   child: _buildDimensionCard(
                     _selectedOperation == 'pooling' ? 'Pooled' : 'Conv',
-                    '$outputSize × $outputSize',
+                    '$outputSize Ã— $outputSize',
                     Colors.green,
                   ),
                 ),
@@ -298,8 +323,8 @@ class _Dl8SimState extends State<Dl8Sim> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Formula: Output = ⌊(Input + 2×Padding - Kernel) / Stride⌋ + 1\n'
-              'Result: ⌊(8 + 2×$_padding - $_kernelSize) / $_stride⌋ + 1 = $outputSize',
+              'Formula: Output = âŒŠ(Input + 2Ã—Padding - Kernel) / StrideâŒ‹ + 1\n'
+              'Result: âŒŠ(8 + 2Ã—$_padding - $_kernelSize) / $_strideâŒ‹ + 1 = $outputSize',
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
@@ -317,9 +342,10 @@ class _Dl8SimState extends State<Dl8Sim> {
           children: [
             Text(label, style: const TextStyle(fontSize: 11)),
             const SizedBox(height: 4),
-            Text(dimension,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              dimension,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -345,8 +371,10 @@ class _Dl8SimState extends State<Dl8Sim> {
                 Expanded(
                   child: Column(
                     children: [
-                      const Text('Input',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Input',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 8),
                       AspectRatio(
                         aspectRatio: 1,
@@ -359,8 +387,10 @@ class _Dl8SimState extends State<Dl8Sim> {
                 Expanded(
                   child: Column(
                     children: [
-                      const Text('Output',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Output',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       const SizedBox(height: 8),
                       AspectRatio(
                         aspectRatio: 1,
@@ -412,15 +442,17 @@ class _Dl8SimState extends State<Dl8Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About CNNs',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About CNNs',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Convolutional Neural Networks use:\n\n'
-              '• Convolution: Applies filters (kernels) to detect features like edges, textures\n'
-              '• Pooling: Downsamples feature maps to reduce dimensions and computation\n'
-              '• Stride: Controls how much the filter moves\n'
-              '• Padding: Adds borders to maintain spatial dimensions\n\n'
+              'â€¢ Convolution: Applies filters (kernels) to detect features like edges, textures\n'
+              'â€¢ Pooling: Downsamples feature maps to reduce dimensions and computation\n'
+              'â€¢ Stride: Controls how much the filter moves\n'
+              'â€¢ Padding: Adds borders to maintain spatial dimensions\n\n'
               'CNNs excel at computer vision tasks: image classification, object detection, segmentation.',
               style: TextStyle(fontSize: 14),
             ),

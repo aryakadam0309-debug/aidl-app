@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../utils/statistics.dart';
 
 /// ST-1: Probability Distributions Simulator
-/// 
+///
 /// Interactive exploration of common probability distributions including
 /// Normal, Binomial, Poisson, Exponential, and Uniform distributions.
 class St1Sim extends StatefulWidget {
@@ -14,21 +15,21 @@ class St1Sim extends StatefulWidget {
 
 class _St1SimState extends State<St1Sim> {
   String _selectedDistribution = 'Normal';
-  
+
   // Normal distribution parameters
   double _normalMean = 0.0;
   double _normalStdDev = 1.0;
-  
+
   // Binomial parameters
   int _binomialN = 10;
   double _binomialP = 0.5;
-  
+
   // Poisson parameters
   double _poissonLambda = 3.0;
-  
+
   // Exponential parameters
   double _exponentialLambda = 1.0;
-  
+
   // Uniform parameters
   double _uniformA = 0.0;
   double _uniformB = 1.0;
@@ -44,10 +45,6 @@ class _St1SimState extends State<St1Sim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ST-1: Probability Distributions'),
-        backgroundColor: const Color(0xFF1565C0),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -65,7 +62,7 @@ class _St1SimState extends State<St1Sim> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'STATISTICS · ST-1',
+                      'STATISTICS Â· ST-1',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -76,7 +73,10 @@ class _St1SimState extends State<St1Sim> {
                     const SizedBox(height: 8),
                     const Text(
                       'Probability Distributions Simulator',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     const Text(
@@ -108,7 +108,9 @@ class _St1SimState extends State<St1Sim> {
                     },
                     selectedColor: const Color(0xFF1565C0),
                     labelStyle: TextStyle(
-                      color: _selectedDistribution == dist ? Colors.white : Colors.black87,
+                      color: _selectedDistribution == dist
+                          ? Colors.white
+                          : Colors.black87,
                       fontWeight: FontWeight.w600,
                     ),
                   );
@@ -163,10 +165,10 @@ class _St1SimState extends State<St1Sim> {
       case 'Normal':
         return Column(
           children: [
-            _buildSlider('Mean (μ)', _normalMean, -5, 5, 0.1, (value) {
+            _buildSlider('Mean (Î¼)', _normalMean, -5, 5, 0.1, (value) {
               setState(() => _normalMean = value);
             }),
-            _buildSlider('Std Dev (σ)', _normalStdDev, 0.1, 3, 0.1, (value) {
+            _buildSlider('Std Dev (Ïƒ)', _normalStdDev, 0.1, 3, 0.1, (value) {
               setState(() => _normalStdDev = value);
             }),
           ],
@@ -174,7 +176,9 @@ class _St1SimState extends State<St1Sim> {
       case 'Binomial':
         return Column(
           children: [
-            _buildSlider('n (trials)', _binomialN.toDouble(), 1, 50, 1, (value) {
+            _buildSlider('n (trials)', _binomialN.toDouble(), 1, 50, 1, (
+              value,
+            ) {
               setState(() => _binomialN = value.toInt());
             }),
             _buildSlider('p (probability)', _binomialP, 0, 1, 0.01, (value) {
@@ -183,11 +187,13 @@ class _St1SimState extends State<St1Sim> {
           ],
         );
       case 'Poisson':
-        return _buildSlider('λ (rate)', _poissonLambda, 0.1, 10, 0.1, (value) {
+        return _buildSlider('Î» (rate)', _poissonLambda, 0.1, 10, 0.1, (value) {
           setState(() => _poissonLambda = value);
         });
       case 'Exponential':
-        return _buildSlider('λ (rate)', _exponentialLambda, 0.1, 5, 0.1, (value) {
+        return _buildSlider('Î» (rate)', _exponentialLambda, 0.1, 5, 0.1, (
+          value,
+        ) {
           setState(() => _exponentialLambda = value);
         });
       case 'Uniform':
@@ -197,7 +203,9 @@ class _St1SimState extends State<St1Sim> {
               setState(() => _uniformA = value);
             }),
             _buildSlider('b (max)', _uniformB, -5, 5, 0.1, (value) {
-              setState(() => _uniformB = value > _uniformA ? value : _uniformA + 0.1);
+              setState(
+                () => _uniformB = value > _uniformA ? value : _uniformA + 0.1,
+              );
             }),
           ],
         );
@@ -300,9 +308,9 @@ class _St1SimState extends State<St1Sim> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _StatItem('Mean (μ)', mean.toStringAsFixed(3)),
-              _StatItem('Variance (σ²)', variance.toStringAsFixed(3)),
-              _StatItem('Std Dev (σ)', stdDev.toStringAsFixed(3)),
+              _StatItem('Mean (Î¼)', mean.toStringAsFixed(3)),
+              _StatItem('Variance (ÏƒÂ²)', variance.toStringAsFixed(3)),
+              _StatItem('Std Dev (Ïƒ)', stdDev.toStringAsFixed(3)),
             ],
           ),
         ],
@@ -312,27 +320,32 @@ class _St1SimState extends State<St1Sim> {
 
   Widget _buildDescription() {
     String description;
-    
+
     switch (_selectedDistribution) {
       case 'Normal':
-        description = 'The Normal (Gaussian) distribution is the most common continuous probability distribution. '
+        description =
+            'The Normal (Gaussian) distribution is the most common continuous probability distribution. '
             'It is symmetric around the mean and describes many natural phenomena. '
             'About 68% of values fall within 1 standard deviation, 95% within 2, and 99.7% within 3.';
         break;
       case 'Binomial':
-        description = 'The Binomial distribution models the number of successes in n independent trials, '
+        description =
+            'The Binomial distribution models the number of successes in n independent trials, '
             'each with probability p of success. It is commonly used for binary outcomes (success/failure).';
         break;
       case 'Poisson':
-        description = 'The Poisson distribution models the number of events occurring in a fixed interval of time or space. '
+        description =
+            'The Poisson distribution models the number of events occurring in a fixed interval of time or space. '
             'It is used for rare events like customer arrivals, defects in manufacturing, or radioactive decay.';
         break;
       case 'Exponential':
-        description = 'The Exponential distribution models the time between events in a Poisson process. '
+        description =
+            'The Exponential distribution models the time between events in a Poisson process. '
             'It is memoryless and commonly used for waiting times and lifetimes of systems.';
         break;
       case 'Uniform':
-        description = 'The Uniform distribution gives equal probability to all values in a range [a, b]. '
+        description =
+            'The Uniform distribution gives equal probability to all values in a range [a, b]. '
             'It is used when all outcomes are equally likely, such as random number generation.';
         break;
       default:
@@ -363,10 +376,7 @@ class _St1SimState extends State<St1Sim> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            description,
-            style: const TextStyle(fontSize: 14, height: 1.4),
-          ),
+          Text(description, style: const TextStyle(fontSize: 14, height: 1.4)),
         ],
       ),
     );
@@ -383,9 +393,7 @@ class _St1SimState extends State<St1Sim> {
           BinomialDistribution(_binomialN, _binomialP),
         );
       case 'Poisson':
-        return PoissonDistributionPainter(
-          PoissonDistribution(_poissonLambda),
-        );
+        return PoissonDistributionPainter(PoissonDistribution(_poissonLambda));
       case 'Exponential':
         return ExponentialDistributionPainter(
           ExponentialDistribution(_exponentialLambda),
@@ -447,7 +455,7 @@ class NormalDistributionPainter extends CustomPainter {
     // Calculate y values
     final points = <Offset>[];
     var maxY = 0.0;
-    
+
     for (var i = 0; i <= 200; i++) {
       final x = xMin + (xMax - xMin) * i / 200;
       final y = distribution.pdf(x);
@@ -583,7 +591,7 @@ class PoissonDistributionPainter extends CustomPainter {
 
     final maxK = (distribution.lambda * 3).ceil().clamp(5, 30);
     var maxY = 0.0;
-    
+
     for (var k = 0; k <= maxK; k++) {
       final y = distribution.pmf(k);
       if (y > maxY) maxY = y;

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// AI-4: Genetic Algorithm and Traveling Salesperson Problem
-/// 
+///
 /// Solve TSP using genetic algorithm with selection, crossover, and mutation
 class Ai4GeneticSim extends StatefulWidget {
   const Ai4GeneticSim({super.key});
@@ -93,7 +94,10 @@ class _Ai4GeneticSimState extends State<Ai4GeneticSim> {
   Individual _selectParent() {
     // Tournament selection
     final random = math.Random();
-    final tournament = List.generate(5, (_) => _population[random.nextInt(_population.length)]);
+    final tournament = List.generate(
+      5,
+      (_) => _population[random.nextInt(_population.length)],
+    );
     tournament.sort((a, b) => b.fitness.compareTo(a.fitness));
     return tournament.first;
   }
@@ -165,10 +169,6 @@ class _Ai4GeneticSimState extends State<Ai4GeneticSim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI-4: Genetic Algorithm - TSP'),
-        backgroundColor: const Color(0xFFE64A19),
-      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -196,8 +196,10 @@ class _Ai4GeneticSimState extends State<Ai4GeneticSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('GA Parameters',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'GA Parameters',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Text('Population Size: $_populationSize'),
             Slider(
@@ -217,7 +219,9 @@ class _Ai4GeneticSimState extends State<Ai4GeneticSim> {
               max: 0.1,
               onChanged: (value) => setState(() => _mutationRate = value),
             ),
-            Text('Crossover Rate: ${(_crossoverRate * 100).toStringAsFixed(0)}%'),
+            Text(
+              'Crossover Rate: ${(_crossoverRate * 100).toStringAsFixed(0)}%',
+            ),
             Slider(
               value: _crossoverRate,
               min: 0.5,
@@ -242,8 +246,10 @@ class _Ai4GeneticSimState extends State<Ai4GeneticSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Evolution',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Evolution',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -267,12 +273,18 @@ class _Ai4GeneticSimState extends State<Ai4GeneticSim> {
               ],
             ),
             const SizedBox(height: 12),
-            Text('Generation: $_generation',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text('Best Distance: ${bestDistance.toStringAsFixed(2)}',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text('Best Fitness: ${_bestIndividual?.fitness.toStringAsFixed(4) ?? "0"}',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              'Generation: $_generation',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'Best Distance: ${bestDistance.toStringAsFixed(2)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              'Best Fitness: ${_bestIndividual?.fitness.toStringAsFixed(4) ?? "0"}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),
@@ -285,8 +297,10 @@ class _Ai4GeneticSimState extends State<Ai4GeneticSim> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('Best Route',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Best Route',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 400,
@@ -311,15 +325,17 @@ class _Ai4GeneticSimState extends State<Ai4GeneticSim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Genetic Algorithm',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'Genetic Algorithm',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            const Text('• Population-based optimization'),
-            const Text('• Selection: tournament selection'),
-            const Text('• Crossover: ordered crossover (OX)'),
-            const Text('• Mutation: swap mutation'),
-            const Text('• Elitism: preserve best solutions'),
-            const Text('• Fitness: 1 / (1 + distance)'),
+            const Text('â€¢ Population-based optimization'),
+            const Text('â€¢ Selection: tournament selection'),
+            const Text('â€¢ Crossover: ordered crossover (OX)'),
+            const Text('â€¢ Mutation: swap mutation'),
+            const Text('â€¢ Elitism: preserve best solutions'),
+            const Text('â€¢ Fitness: 1 / (1 + distance)'),
           ],
         ),
       ),
@@ -345,11 +361,7 @@ class _TSPPainter extends CustomPainter {
     for (var i = 0; i < route!.length; i++) {
       final from = cities[route![i]];
       final to = cities[route![(i + 1) % route!.length]];
-      canvas.drawLine(
-        Offset(from.x, from.y),
-        Offset(to.x, to.y),
-        routePaint,
-      );
+      canvas.drawLine(Offset(from.x, from.y), Offset(to.x, to.y), routePaint);
     }
 
     // Draw cities

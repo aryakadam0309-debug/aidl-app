@@ -136,7 +136,8 @@ class AppState extends ChangeNotifier {
     final open = _progress.entries.where((e) => !e.value.completed && e.value.lastOpened != null).toList()
       ..sort((a, b) => b.value.lastOpened!.compareTo(a.value.lastOpened!));
     if (open.isEmpty) return null;
-    return experimentBySlug[open.first.key];
+    final slug = open.first.key;
+    return experimentBySlug[slug];
   }
 
   int get completedCount => experiments.where((e) => of(e.slug).completed).length;

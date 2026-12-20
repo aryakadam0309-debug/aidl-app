@@ -1,6 +1,8 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+
 import '../../utils/neural_network.dart';
 
 // DL-3: Optimization Algorithms
@@ -27,14 +29,15 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _regenerateTrajectories();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: _epochs * 50),
-    )..addListener(() {
-        setState(() {
-          _currentStep = (_animationController.value * _epochs).round();
+    _animationController =
+        AnimationController(
+          vsync: this,
+          duration: Duration(milliseconds: _epochs * 50),
+        )..addListener(() {
+          setState(() {
+            _currentStep = (_animationController.value * _epochs).round();
+          });
         });
-      });
   }
 
   @override
@@ -51,7 +54,10 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
   }
 
   List<OptimizerPoint> _trainOptimizer(
-      String optimizerName, double lr, int epochs) {
+    String optimizerName,
+    double lr,
+    int epochs,
+  ) {
     double x = -3.5;
     double y = 3.2;
 
@@ -73,14 +79,12 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
         optimizer = SGD();
     }
 
-    final points = <OptimizerPoint>[
-      OptimizerPoint(x, y, _lossFunction(x, y))
-    ];
+    final points = <OptimizerPoint>[OptimizerPoint(x, y, _lossFunction(x, y))];
 
     for (var t = 0; t < epochs; t++) {
       final grad = _gradient(x, y);
       final updated = optimizer.update([x, y], [grad.$1, grad.$2], lr);
-      
+
       x = max(-5, min(5, updated[0]));
       y = max(-5, min(5, updated[1]));
 
@@ -118,23 +122,21 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(),
-          const SizedBox(height: 16),
-          _buildVisualization(),
-          const SizedBox(height: 16),
-          _buildLossChart(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(),
+        const SizedBox(height: 16),
+        _buildVisualization(),
+        const SizedBox(height: 16),
+        _buildLossChart(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -146,17 +148,23 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('DEEP LEARNING · DL-3',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'DEEP LEARNING Â· DL-3',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Optimization Algorithms',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Optimization Algorithms',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Compare SGD, Momentum, RMSProp, and Adam optimizers on a loss landscape.',
@@ -175,8 +183,10 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Training Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Training Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -189,8 +199,12 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
                         value: _selectedOptimizer,
                         isExpanded: true,
                         items: _optimizers
-                            .map((opt) => DropdownMenuItem(
-                                value: opt, child: Text(opt)))
+                            .map(
+                              (opt) => DropdownMenuItem(
+                                value: opt,
+                                child: Text(opt),
+                              ),
+                            )
                             .toList(),
                         onChanged: (val) =>
                             setState(() => _selectedOptimizer = val!),
@@ -238,8 +252,9 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
                 _epochs = val.toInt();
                 _regenerateTrajectories();
                 _currentStep = 0;
-                _animationController.duration =
-                    Duration(milliseconds: _epochs * 50);
+                _animationController.duration = Duration(
+                  milliseconds: _epochs * 50,
+                );
               }),
             ),
             const SizedBox(height: 16),
@@ -289,8 +304,10 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Optimization Progress',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Optimization Progress',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -334,9 +351,10 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
           children: [
             Text(label, style: const TextStyle(fontSize: 11)),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -350,8 +368,10 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Loss Landscape',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Loss Landscape',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             const Text(
               'Watch how different optimizers navigate the loss landscape.',
@@ -405,8 +425,10 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Loss over Time',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Loss over Time',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 200,
@@ -448,8 +470,9 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
                             spots: trajectory
                                 .asMap()
                                 .entries
-                                .map((e) => FlSpot(
-                                    e.key.toDouble(), e.value.loss))
+                                .map(
+                                  (e) => FlSpot(e.key.toDouble(), e.value.loss),
+                                )
                                 .toList(),
                             isCurved: false,
                             color: _getOptimizerColor(opt),
@@ -462,8 +485,9 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
                             spots: _trajectories[_selectedOptimizer]!
                                 .asMap()
                                 .entries
-                                .map((e) => FlSpot(
-                                    e.key.toDouble(), e.value.loss))
+                                .map(
+                                  (e) => FlSpot(e.key.toDouble(), e.value.loss),
+                                )
                                 .toList(),
                             isCurved: false,
                             color: _getOptimizerColor(_selectedOptimizer),
@@ -488,14 +512,16 @@ class _Dl3SimState extends State<Dl3Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Optimizers',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About Optimizers',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
-              '• SGD: Basic gradient descent, can be slow and get stuck\n'
-              '• Momentum: Accelerates in consistent directions, smooths oscillations\n'
-              '• RMSProp: Adapts learning rate per parameter, good for non-stationary objectives\n'
-              '• Adam: Combines momentum and adaptive learning rates, generally most robust',
+              'â€¢ SGD: Basic gradient descent, can be slow and get stuck\n'
+              'â€¢ Momentum: Accelerates in consistent directions, smooths oscillations\n'
+              'â€¢ RMSProp: Adapts learning rate per parameter, good for non-stationary objectives\n'
+              'â€¢ Adam: Combines momentum and adaptive learning rates, generally most robust',
               style: TextStyle(fontSize: 14),
             ),
           ],
@@ -558,17 +584,33 @@ class _LossLandscapePainter extends CustomPainter {
     // Draw trajectories
     if (showComparison) {
       for (final entry in trajectories.entries) {
-        _drawTrajectory(canvas, entry.value, toX, toY,
-            _getColor(entry.key), currentStep);
+        _drawTrajectory(
+          canvas,
+          entry.value,
+          toX,
+          toY,
+          _getColor(entry.key),
+          currentStep,
+        );
       }
     } else {
-      _drawTrajectory(canvas, trajectories[selectedOptimizer]!, toX, toY,
-          _getColor(selectedOptimizer), currentStep);
+      _drawTrajectory(
+        canvas,
+        trajectories[selectedOptimizer]!,
+        toX,
+        toY,
+        _getColor(selectedOptimizer),
+        currentStep,
+      );
     }
   }
 
-  void _drawContours(Canvas canvas, Size size, double Function(double) toX,
-      double Function(double) toY) {
+  void _drawContours(
+    Canvas canvas,
+    Size size,
+    double Function(double) toX,
+    double Function(double) toY,
+  ) {
     const levels = [0.5, 1.0, 1.5, 2.0, 3.0];
 
     for (final level in levels) {
@@ -588,8 +630,14 @@ class _LossLandscapePainter extends CustomPainter {
     }
   }
 
-  void _drawTrajectory(Canvas canvas, List<OptimizerPoint> points,
-      double Function(double) toX, double Function(double) toY, Color color, int step) {
+  void _drawTrajectory(
+    Canvas canvas,
+    List<OptimizerPoint> points,
+    double Function(double) toX,
+    double Function(double) toY,
+    Color color,
+    int step,
+  ) {
     if (points.isEmpty) return;
 
     final paint = Paint()

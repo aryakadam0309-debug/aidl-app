@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'dart:math' as math;
 
 /// ST-8: Time Series Analysis and Forecasting
-/// 
+///
 /// Analyze time series data: decomposition, stationarity, ACF/PACF, and
 /// simple forecasting methods (moving average, exponential smoothing).
 class St8Sim extends StatefulWidget {
@@ -14,21 +15,21 @@ class St8Sim extends StatefulWidget {
 
 class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  
+
   // Time series data
   List<double> _timeSeries = [];
   int _seriesLength = 50;
-  
+
   // Components
   List<double> _trend = [];
   List<double> _seasonal = [];
   List<double> _residual = [];
-  
+
   // Forecasting
   int _forecastSteps = 10;
   List<double> _forecast = [];
   String _forecastMethod = 'ma'; // 'ma', 'ses', 'holt'
-  
+
   // ACF/PACF
   int _maxLag = 20;
   List<double> _acf = [];
@@ -56,28 +57,35 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
       _seasonal.clear();
       _residual.clear();
       _forecast.clear();
-      
+
       for (int t = 0; t < _seriesLength; t++) {
         double value = 0;
-        
+
         switch (pattern) {
           case 'trend':
             value = 50 + t * 0.5 + _random.nextGaussian() * 2;
             break;
           case 'seasonal':
-            value = 50 + 10 * math.sin(2 * math.pi * t / 12) + _random.nextGaussian() * 2;
+            value =
+                50 +
+                10 * math.sin(2 * math.pi * t / 12) +
+                _random.nextGaussian() * 2;
             break;
           case 'trend_seasonal':
-            value = 50 + t * 0.3 + 10 * math.sin(2 * math.pi * t / 12) + _random.nextGaussian() * 2;
+            value =
+                50 +
+                t * 0.3 +
+                10 * math.sin(2 * math.pi * t / 12) +
+                _random.nextGaussian() * 2;
             break;
           case 'stationary':
             value = 50 + _random.nextGaussian() * 5;
             break;
         }
-        
+
         _timeSeries.add(value);
       }
-      
+
       _performDecomposition();
       _calculateACF();
     });
@@ -85,39 +93,44 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
 
   void _performDecomposition() {
     if (_timeSeries.length < 12) return;
-    
+
     // Simple moving average for trend
     final windowSize = 12;
     _trend = List.filled(_timeSeries.length, 0);
-    
+
     for (int i = 0; i < _timeSeries.length; i++) {
       final start = math.max(0, i - windowSize ~/ 2);
       final end = math.min(_timeSeries.length, i + windowSize ~/ 2);
-      _trend[i] = _timeSeries.sublist(start, end).reduce((a, b) => a + b) / (end - start);
+      _trend[i] =
+          _timeSeries.sublist(start, end).reduce((a, b) => a + b) /
+          (end - start);
     }
-    
+
     // Detrended
-    final detrended = List.generate(_timeSeries.length, (i) => _timeSeries[i] - _trend[i]);
-    
+    final detrended = List.generate(
+      _timeSeries.length,
+      (i) => _timeSeries[i] - _trend[i],
+    );
+
     // Seasonal (simple averaging by period)
     _seasonal = List.filled(_timeSeries.length, 0);
     final seasonalPattern = List.filled(12, 0.0);
     final counts = List.filled(12, 0);
-    
+
     for (int i = 0; i < detrended.length; i++) {
       final season = i % 12;
       seasonalPattern[season] += detrended[i];
       counts[season]++;
     }
-    
+
     for (int i = 0; i < 12; i++) {
       if (counts[i] > 0) seasonalPattern[i] /= counts[i];
     }
-    
+
     for (int i = 0; i < _timeSeries.length; i++) {
       _seasonal[i] = seasonalPattern[i % 12];
     }
-    
+
     // Residual
     _residual = List.generate(
       _timeSeries.length,
@@ -128,14 +141,15 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
   void _calculateACF() {
     _acf.clear();
     final mean = _timeSeries.reduce((a, b) => a + b) / _timeSeries.length;
-    final variance = _timeSeries
-        .map((x) => math.pow(x - mean, 2))
-        .reduce((a, b) => a + b) / _timeSeries.length;
-    
+    final variance =
+        _timeSeries.map((x) => math.pow(x - mean, 2)).reduce((a, b) => a + b) /
+        _timeSeries.length;
+
     for (int lag = 0; lag <= _maxLag; lag++) {
       double autocovariance = 0;
       for (int t = lag; t < _timeSeries.length; t++) {
-        autocovariance += (_timeSeries[t] - mean) * (_timeSeries[t - lag] - mean);
+        autocovariance +=
+            (_timeSeries[t] - mean) * (_timeSeries[t - lag] - mean);
       }
       autocovariance /= _timeSeries.length;
       _acf.add(autocovariance / variance);
@@ -144,10 +158,10 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
 
   void _generateForecast() {
     if (_timeSeries.isEmpty) return;
-    
+
     setState(() {
       _forecast.clear();
-      
+
       switch (_forecastMethod) {
         case 'ma':
           _forecastMovingAverage();
@@ -172,51 +186,37 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
   void _forecastSimpleExponentialSmoothing() {
     const alpha = 0.3;
     double level = _timeSeries.first;
-    
+
     for (var value in _timeSeries) {
       level = alpha * value + (1 - alpha) * level;
     }
-    
+
     _forecast = List.filled(_forecastSteps, level);
   }
 
   void _forecastHoltLinear() {
     const alpha = 0.3;
     const beta = 0.1;
-    
+
     double level = _timeSeries.first;
     double trend = 0;
-    
+
     for (var value in _timeSeries) {
       final prevLevel = level;
       level = alpha * value + (1 - alpha) * (level + trend);
       trend = beta * (level - prevLevel) + (1 - beta) * trend;
     }
-    
+
     _forecast = List.generate(_forecastSteps, (h) => level + (h + 1) * trend);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ST-8: Time Series Analysis'),
-        backgroundColor: const Color(0xFF1565C0),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(text: 'Decomposition & ACF'),
-            Tab(text: 'Forecasting'),
-          ],
-        ),
-      ),
       body: SafeArea(
         child: TabBarView(
           controller: _tabController,
-          children: [
-            _buildDecompositionTab(),
-            _buildForecastingTab(),
-          ],
+          children: [_buildDecompositionTab(), _buildForecastingTab()],
         ),
       ),
     );
@@ -230,7 +230,11 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
         children: [
           const Text(
             'TIME SERIES GENERATION',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -261,7 +265,11 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
         children: [
           const Text(
             'FORECASTING METHOD',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -287,7 +295,10 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
           const SizedBox(height: 16),
           Row(
             children: [
-              const Text('Forecast Steps:', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Forecast Steps:',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Slider(
@@ -296,7 +307,8 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
                   max: 20,
                   divisions: 15,
                   label: '$_forecastSteps',
-                  onChanged: (value) => setState(() => _forecastSteps = value.toInt()),
+                  onChanged: (value) =>
+                      setState(() => _forecastSteps = value.toInt()),
                 ),
               ),
               Text('$_forecastSteps'),
@@ -339,7 +351,11 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
         children: [
           const Text(
             'ORIGINAL TIME SERIES',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -360,7 +376,11 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
       children: [
         const Text(
           'DECOMPOSITION',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 12),
         _buildSmallPlot('Trend', _trend, Colors.purple),
@@ -383,7 +403,10 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           Container(
             height: 80,
@@ -410,7 +433,11 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
         children: [
           const Text(
             'AUTOCORRELATION FUNCTION (ACF)',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -443,7 +470,11 @@ class _St8SimState extends State<St8Sim> with SingleTickerProviderStateMixin {
         children: [
           const Text(
             'FORECAST',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           Container(
@@ -486,7 +517,7 @@ class _TimeSeriesPlotPainter extends CustomPainter {
     for (int i = 0; i < data.length; i++) {
       final x = (i / (data.length - 1)) * size.width;
       final y = size.height - ((data[i] - minVal) / range) * size.height * 0.9;
-      
+
       if (i == 0) {
         path.moveTo(x, y);
       } else {
@@ -494,7 +525,13 @@ class _TimeSeriesPlotPainter extends CustomPainter {
       }
     }
 
-    canvas.drawPath(path, Paint()..color = color..strokeWidth = 2..style = PaintingStyle.stroke);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override
@@ -518,36 +555,43 @@ class _ACFPlotPainter extends CustomPainter {
     canvas.drawLine(
       Offset(0, bandY),
       Offset(size.width, bandY),
-      Paint()..color = Colors.blue.withOpacity(0.3)..strokeWidth = 1,
+      Paint()
+        ..color = Colors.blue.withOpacity(0.3)
+        ..strokeWidth = 1,
     );
     canvas.drawLine(
       Offset(0, size.height - bandY),
       Offset(size.width, size.height - bandY),
-      Paint()..color = Colors.blue.withOpacity(0.3)..strokeWidth = 1,
+      Paint()
+        ..color = Colors.blue.withOpacity(0.3)
+        ..strokeWidth = 1,
     );
 
     // Draw zero line
     canvas.drawLine(
       Offset(0, size.height / 2),
       Offset(size.width, size.height / 2),
-      Paint()..color = Colors.black26..strokeWidth = 1,
+      Paint()
+        ..color = Colors.black26
+        ..strokeWidth = 1,
     );
 
     // Draw bars
     for (int i = 0; i < acf.length; i++) {
       final x = i * barWidth;
       final barHeight = acf[i] * (size.height / 2);
-      
+
       final rect = Rect.fromLTWH(
         x + 2,
         size.height / 2 - barHeight,
         barWidth - 4,
         barHeight.abs(),
       );
-      
+
       canvas.drawRect(
         rect,
-        Paint()..color = acf[i].abs() > confidenceBand ? Colors.red : Colors.blue,
+        Paint()
+          ..color = acf[i].abs() > confidenceBand ? Colors.red : Colors.blue,
       );
     }
   }
@@ -576,21 +620,29 @@ class _ForecastPlotPainter extends CustomPainter {
     final histPath = Path();
     for (int i = 0; i < historical.length; i++) {
       final x = (i / combined.length) * size.width;
-      final y = size.height - ((historical[i] - minVal) / range) * size.height * 0.9;
+      final y =
+          size.height - ((historical[i] - minVal) / range) * size.height * 0.9;
       if (i == 0) {
         histPath.moveTo(x, y);
       } else {
         histPath.lineTo(x, y);
       }
     }
-    canvas.drawPath(histPath, Paint()..color = Colors.blue..strokeWidth = 2..style = PaintingStyle.stroke);
+    canvas.drawPath(
+      histPath,
+      Paint()
+        ..color = Colors.blue
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke,
+    );
 
     // Draw forecast
     if (forecast.isNotEmpty) {
       final forecastPath = Path();
       for (int i = 0; i < forecast.length; i++) {
         final x = ((historical.length + i) / combined.length) * size.width;
-        final y = size.height - ((forecast[i] - minVal) / range) * size.height * 0.9;
+        final y =
+            size.height - ((forecast[i] - minVal) / range) * size.height * 0.9;
         if (i == 0) {
           forecastPath.moveTo(x, y);
         } else {
@@ -612,7 +664,9 @@ class _ForecastPlotPainter extends CustomPainter {
     canvas.drawLine(
       Offset(sepX, 0),
       Offset(sepX, size.height),
-      Paint()..color = Colors.black26..strokeWidth = 1,
+      Paint()
+        ..color = Colors.black26
+        ..strokeWidth = 1,
     );
   }
 

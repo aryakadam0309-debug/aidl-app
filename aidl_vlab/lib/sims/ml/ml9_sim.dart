@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/ml_algorithms.dart';
 import '../../utils/ml_models.dart';
 
@@ -31,21 +33,25 @@ class _Ml9SimState extends State<Ml9Sim> {
     _data = [];
 
     for (var i = 0; i < 50; i++) {
-      _data.add(Point2D.named(
-        id: i,
-        x: random.nextDouble() * 4 - 2,
-        y: random.nextDouble() * 4 - 2,
-        cluster: 0,
-      ));
+      _data.add(
+        Point2D.named(
+          id: i,
+          x: random.nextDouble() * 4 - 2,
+          y: random.nextDouble() * 4 - 2,
+          cluster: 0,
+        ),
+      );
     }
 
     for (var i = 0; i < 50; i++) {
-      _data.add(Point2D.named(
-        id: i + 50,
-        x: random.nextDouble() * 4 + 1.5,
-        y: random.nextDouble() * 4 + 1.5,
-        cluster: 1,
-      ));
+      _data.add(
+        Point2D.named(
+          id: i + 50,
+          x: random.nextDouble() * 4 + 1.5,
+          y: random.nextDouble() * 4 + 1.5,
+          cluster: 1,
+        ),
+      );
     }
 
     _trainModel();
@@ -56,8 +62,13 @@ class _Ml9SimState extends State<Ml9Sim> {
     final X = _data.map((p) => [p.x, p.y]).toList();
     final y = _data.map((p) => p.cluster!).toList();
 
-    _model.fit(X, y,
-        learningRate: _learningRate, epochs: _epochs, lambda: _lambda);
+    _model.fit(
+      X,
+      y,
+      learningRate: _learningRate,
+      epochs: _epochs,
+      lambda: _lambda,
+    );
 
     int correct = 0;
     for (var i = 0; i < _data.length; i++) {
@@ -96,17 +107,23 @@ class _Ml9SimState extends State<Ml9Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('MACHINE LEARNING · ML-9',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'MACHINE LEARNING Â· ML-9',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Support Vector Machine (SVM)',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Support Vector Machine (SVM)',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Find the optimal hyperplane that maximizes the margin between classes.',
@@ -125,8 +142,10 @@ class _Ml9SimState extends State<Ml9Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Training Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Training Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Text('Learning Rate: ${_learningRate.toStringAsFixed(4)}'),
             Slider(
@@ -152,7 +171,7 @@ class _Ml9SimState extends State<Ml9Sim> {
               }),
             ),
             const SizedBox(height: 16),
-            Text('Regularization (λ): ${_lambda.toStringAsFixed(3)}'),
+            Text('Regularization (Î»): ${_lambda.toStringAsFixed(3)}'),
             Slider(
               value: _lambda,
               min: 0.001,
@@ -170,8 +189,12 @@ class _Ml9SimState extends State<Ml9Sim> {
   }
 
   Widget _buildMetrics() {
-    final margin = 2 / sqrt(_model.weights[0] * _model.weights[0] +
-        _model.weights[1] * _model.weights[1]);
+    final margin =
+        2 /
+        sqrt(
+          _model.weights[0] * _model.weights[0] +
+              _model.weights[1] * _model.weights[1],
+        );
 
     return Card(
       child: Padding(
@@ -179,24 +202,35 @@ class _Ml9SimState extends State<Ml9Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Model Performance',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Model Performance',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _buildMetricCard(
-                      'Accuracy', '${(_accuracy * 100).toStringAsFixed(1)}%', Colors.green),
+                    'Accuracy',
+                    '${(_accuracy * 100).toStringAsFixed(1)}%',
+                    Colors.green,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildMetricCard(
-                      'Margin', margin.toStringAsFixed(3), Colors.blue),
+                    'Margin',
+                    margin.toStringAsFixed(3),
+                    Colors.blue,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildMetricCard(
-                      'Bias', _model.bias.toStringAsFixed(3), Colors.orange),
+                    'Bias',
+                    _model.bias.toStringAsFixed(3),
+                    Colors.orange,
+                  ),
                 ),
               ],
             ),
@@ -215,9 +249,10 @@ class _Ml9SimState extends State<Ml9Sim> {
           children: [
             Text(label, style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -231,8 +266,10 @@ class _Ml9SimState extends State<Ml9Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Decision Boundary & Margin',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Decision Boundary & Margin',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 1,
@@ -259,8 +296,10 @@ class _Ml9SimState extends State<Ml9Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About SVM',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About SVM',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Support Vector Machines find the hyperplane that maximizes the margin between classes. The margin is the distance between the hyperplane and the nearest points from each class (support vectors).',
@@ -289,8 +328,12 @@ class _SVMPainter extends CustomPainter {
 
     // Draw margin boundaries
     if (model.weights[1] != 0) {
-      final margin = 1 / sqrt(model.weights[0] * model.weights[0] +
-          model.weights[1] * model.weights[1]);
+      final margin =
+          1 /
+          sqrt(
+            model.weights[0] * model.weights[0] +
+                model.weights[1] * model.weights[1],
+          );
 
       for (var x = -3.0; x <= 6.0; x += 0.1) {
         // Decision boundary
@@ -302,8 +345,7 @@ class _SVMPainter extends CustomPainter {
         );
 
         // Upper margin
-        final y1 =
-            -(model.weights[0] * x + model.bias + 1) / model.weights[1];
+        final y1 = -(model.weights[0] * x + model.bias + 1) / model.weights[1];
         canvas.drawCircle(
           Offset(toX(x), toY(y1)),
           1,
@@ -311,8 +353,7 @@ class _SVMPainter extends CustomPainter {
         );
 
         // Lower margin
-        final y2 =
-            -(model.weights[0] * x + model.bias - 1) / model.weights[1];
+        final y2 = -(model.weights[0] * x + model.bias - 1) / model.weights[1];
         canvas.drawCircle(
           Offset(toX(x), toY(y2)),
           1,

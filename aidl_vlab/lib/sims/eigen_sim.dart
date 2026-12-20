@@ -18,7 +18,10 @@ const _eigColor = Color(0xFF6BD968);
 
 class _Eigen {
   final double tr, det, disc;
-  _Eigen(Mat2 m) : tr = m.trace, det = m.det, disc = m.trace * m.trace - 4 * m.det;
+  _Eigen(Mat2 m)
+    : tr = m.trace,
+      det = m.det,
+      disc = m.trace * m.trace - 4 * m.det;
   bool get real => disc >= -1e-9;
   double get l1 => (tr + math.sqrt(math.max(0, disc))) / 2;
   double get l2 => (tr - math.sqrt(math.max(0, disc))) / 2;
@@ -41,7 +44,8 @@ Offset? _eigvec(Mat2 m, double l) {
   return n < 1e-12 ? null : v / n;
 }
 
-class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimLoop {
+class _EigenSimState extends State<EigenSim>
+    with TickerProviderStateMixin, SimLoop {
   static const _default = Mat2(2, 1, 1, 2);
   Mat2 A = _default;
   String? preset = 'Symmetric [2 1; 1 2]';
@@ -55,10 +59,11 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
     'Diagonal': const Mat2(2, 0, 0, 0.5),
     'Non-symmetric': const Mat2(3, 1, 0, 2),
     'Shear': const Mat2(1, 1, 0, 1),
-    'Rotate 90°': const Mat2(0, -1, 1, 0),
+    'Rotate 90Â°': const Mat2(0, -1, 1, 0),
   };
 
-  Offset get v => Offset(math.cos(theta * math.pi / 180), math.sin(theta * math.pi / 180));
+  Offset get v =>
+      Offset(math.cos(theta * math.pi / 180), math.sin(theta * math.pi / 180));
 
   @override
   void tick(double dt) => setState(() => theta = (theta + dt * 30) % 360);
@@ -115,7 +120,15 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
               return SimTouch(
                 onDown: (p) => _setTheta(p, size),
                 onMove: (p) => _setTheta(p, size),
-                child: CustomPaint(size: size, painter: _EigenPainter(A, v, aligned, reveal && e.real ? vecs : const [])),
+                child: CustomPaint(
+                  size: size,
+                  painter: _EigenPainter(
+                    A,
+                    v,
+                    aligned,
+                    reveal && e.real ? vecs : const [],
+                  ),
+                ),
               );
             },
           ),
@@ -133,7 +146,13 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
             reveal = false;
             running = false;
           }),
-          extra: [SimButton(icon: Icons.bolt_rounded, label: 'Power step', onTap: _powerStep)],
+          extra: [
+            SimButton(
+              icon: Icons.bolt_rounded,
+              label: 'Power step',
+              onTap: _powerStep,
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         SimSlider(
@@ -142,7 +161,7 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
           min: 0,
           max: 360,
           divisions: 360,
-          format: (x) => '${x.round()}°',
+          format: (x) => '${x.round()}Â°',
           onChanged: (x) => setState(() {
             theta = x.roundToDouble();
             running = false;
@@ -151,16 +170,30 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
         const SizedBox(height: 4),
         StatusBanner(
           aligned
-              ? 'Aligned: Av is parallel to v, so v is an eigenvector with λ = ${fixed(ratio, 2)}.'
-              : 'Not aligned: A turns v by ${fixed(math.atan2(cross, dot) * 180 / math.pi, 1)}°. Keep turning v.',
+              ? 'Aligned: Av is parallel to v, so v is an eigenvector with Î» = ${fixed(ratio, 2)}.'
+              : 'Not aligned: A turns v by ${fixed(math.atan2(cross, dot) * 180 / math.pi, 1)}Â°. Keep turning v.',
           color: aligned ? AppColors.right : AppColors.muted,
-          icon: aligned ? Icons.check_circle_rounded : Icons.rotate_right_rounded,
+          icon: aligned
+              ? Icons.check_circle_rounded
+              : Icons.rotate_right_rounded,
         ),
         const SizedBox(height: 8),
         MetricRow([
-          Metric('v', '(${fixed(v.dx, 2)}, ${fixed(v.dy, 2)})', color: AppColors.ink),
-          Metric('Av', '(${fixed(av.dx, 2)}, ${fixed(av.dy, 2)})', color: const Color(0xFFB7791F)),
-          Metric('±|Av|/|v|', fixed(ratio, 2), color: aligned ? AppColors.right : AppColors.maroon),
+          Metric(
+            'v',
+            '(${fixed(v.dx, 2)}, ${fixed(v.dy, 2)})',
+            color: AppColors.ink,
+          ),
+          Metric(
+            'Av',
+            '(${fixed(av.dx, 2)}, ${fixed(av.dy, 2)})',
+            color: const Color(0xFFB7791F),
+          ),
+          Metric(
+            'Â±|Av|/|v|',
+            fixed(ratio, 2),
+            color: aligned ? AppColors.right : AppColors.maroon,
+          ),
         ]),
         const SizedBox(height: 10),
         SizedBox(
@@ -171,7 +204,10 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
           ),
         ),
         const SimLabel('Matrix A'),
-        PresetChips([for (final p in _presets.entries) (p.key, () => _setA(p.value, name: p.key))], selected: preset),
+        PresetChips([
+          for (final p in _presets.entries)
+            (p.key, () => _setA(p.value, name: p.key)),
+        ], selected: preset),
         const SizedBox(height: 6),
         SimSwitch(
           label: 'Symmetric mode (c follows b)',
@@ -184,7 +220,11 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
             }
           }),
         ),
-        SimSwitch(label: 'Reveal eigenvector directions', value: reveal, onChanged: (on) => setState(() => reveal = on)),
+        SimSwitch(
+          label: 'Reveal eigenvector directions',
+          value: reveal,
+          onChanged: (on) => setState(() => reveal = on),
+        ),
         SimSlider(
           label: 'a',
           value: A.a,
@@ -201,7 +241,8 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
           max: 3,
           divisions: 60,
           format: fmtNum,
-          onChanged: (x) => _setA(Mat2(A.a, _snap(x), symmetric ? _snap(x) : A.c, A.d)),
+          onChanged: (x) =>
+              _setA(Mat2(A.a, _snap(x), symmetric ? _snap(x) : A.c, A.d)),
         ),
         if (!symmetric)
           SimSlider(
@@ -232,19 +273,32 @@ class _EigenSimState extends State<EigenSim> with TickerProviderStateMixin, SimL
             MathChip('det A =', fmtNum(e.det)),
             if (e.real) ...[
               MathChip(
-                repeated ? 'λ (repeated) =' : 'λ₁, λ₂ =',
+                repeated ? 'Î» (repeated) =' : 'Î»â‚, Î»â‚‚ =',
                 repeated ? fmtNum(e.l1) : '${fmtNum(e.l1)}, ${fmtNum(e.l2)}',
                 color: AppColors.right,
               ),
-              MathChip('λ₁ + λ₂ =', fmtNum(e.l1 + e.l2)),
-              MathChip('λ₁ · λ₂ =', fmtNum(e.l1 * e.l2)),
+              MathChip('Î»â‚ + Î»â‚‚ =', fmtNum(e.l1 + e.l2)),
+              MathChip('Î»â‚ Â· Î»â‚‚ =', fmtNum(e.l1 * e.l2)),
               if (!repeated && vecs.every((x) => x != null))
-                MathChip('eigenvectors ⟂ ?', perp ? 'yes' : 'no', color: perp ? AppColors.right : AppColors.ink),
-              if (repeated && A.b.abs() + A.c.abs() > 1e-9) const MathChip('directions', 'only one', color: AppColors.gold),
+                MathChip(
+                  'eigenvectors âŸ‚ ?',
+                  perp ? 'yes' : 'no',
+                  color: perp ? AppColors.right : AppColors.ink,
+                ),
+              if (repeated && A.b.abs() + A.c.abs() > 1e-9)
+                const MathChip('directions', 'only one', color: AppColors.gold),
               if ((A.b - A.c).abs() < 1e-9 && e.l1 > 0 && e.l2 > 0 && !repeated)
-                MathChip('PC1 share λ₁/(λ₁+λ₂) =', '${(e.l1 / (e.l1 + e.l2) * 100).toStringAsFixed(0)}%', color: AppColors.tip),
+                MathChip(
+                  'PC1 share Î»â‚/(Î»â‚+Î»â‚‚) =',
+                  '${(e.l1 / (e.l1 + e.l2) * 100).toStringAsFixed(0)}%',
+                  color: AppColors.tip,
+                ),
             ] else
-              MathChip('λ = ', '${fmtNum(e.re)} ± ${fmtNum(e.im)}i (complex, no real eigenvector)', color: AppColors.wrong),
+              MathChip(
+                'Î» = ',
+                '${fmtNum(e.re)} Â± ${fmtNum(e.im)}i (complex, no real eigenvector)',
+                color: AppColors.wrong,
+              ),
           ],
         ),
       ],
@@ -306,16 +360,33 @@ class _EigenPainter extends CustomPainter {
       w.toPx(-v * 6),
       w.toPx(v * 6),
       Paint()
-        ..color = (aligned ? _eigColor : Colors.white).withValues(alpha: aligned ? 0.8 : 0.18)
+        ..color = (aligned ? _eigColor : Colors.white).withValues(
+          alpha: aligned ? 0.8 : 0.18,
+        )
         ..strokeWidth = aligned ? 2 : 1,
     );
 
     final av = m.apply(v);
-    paintArrow(canvas, o, w.toPx(av), aligned ? _eigColor : _avColor, width: 3.4);
+    paintArrow(
+      canvas,
+      o,
+      w.toPx(av),
+      aligned ? _eigColor : _avColor,
+      width: 3.4,
+    );
     paintArrow(canvas, o, w.toPx(v), _vColor, width: 2.6);
-    canvas.drawCircle(w.toPx(v), 8, Paint()..color = Colors.white.withValues(alpha: 0.25));
+    canvas.drawCircle(
+      w.toPx(v),
+      8,
+      Paint()..color = Colors.white.withValues(alpha: 0.25),
+    );
     paintTag(canvas, 'v', w.toPx(v) + const Offset(6, -20), _vColor);
-    paintTag(canvas, 'Av', w.toPx(av) + const Offset(6, 4), aligned ? _eigColor : _avColor);
+    paintTag(
+      canvas,
+      'Av',
+      w.toPx(av) + const Offset(6, 4),
+      aligned ? _eigColor : _avColor,
+    );
     if (aligned) {
       canvas.drawRect(
         Offset.zero & size,
@@ -344,8 +415,19 @@ class _TurnPainter extends CustomPainter {
     double px(double deg) => left + deg / 360 * w;
     double py(double turn) => top + (1 - (turn + 180) / 360) * h;
     for (final t in [-180.0, -90.0, 0.0, 90.0, 180.0]) {
-      canvas.drawLine(Offset(left, py(t)), Offset(size.width - right, py(t)), Paint()..color = t == 0 ? Colors.white24 : AppColors.simGrid);
-      if (t % 180 == 0) paintLabel(canvas, '${t.round()}°', Offset(2, py(t) - 7), color: Colors.white38, size: 9);
+      canvas.drawLine(
+        Offset(left, py(t)),
+        Offset(size.width - right, py(t)),
+        Paint()..color = t == 0 ? Colors.white24 : AppColors.simGrid,
+      );
+      if (t % 180 == 0)
+        paintLabel(
+          canvas,
+          '${t.round()}Â°',
+          Offset(2, py(t) - 7),
+          color: Colors.white38,
+          size: 9,
+        );
     }
     paintLabel(
       canvas,
@@ -360,7 +442,10 @@ class _TurnPainter extends CustomPainter {
       final a = i * math.pi / 180;
       final v = Offset(math.cos(a), math.sin(a));
       final av = m.apply(v);
-      final turn = math.atan2(v.dx * av.dy - v.dy * av.dx, v.dx * av.dx + v.dy * av.dy) * 180 / math.pi;
+      final turn =
+          math.atan2(v.dx * av.dy - v.dy * av.dx, v.dx * av.dx + v.dy * av.dy) *
+          180 /
+          math.pi;
       final p = Offset(px(i.toDouble()), py(turn));
       if (prev != null && (p.dy - prev.dy).abs() < h * 0.5) {
         canvas.drawLine(
@@ -381,7 +466,13 @@ class _TurnPainter extends CustomPainter {
         ..color = Colors.white
         ..strokeWidth = 1.4,
     );
-    paintLabel(canvas, 'angle of v →', Offset(size.width - 72, size.height - 15), color: Colors.white38, size: 9.5);
+    paintLabel(
+      canvas,
+      'angle of v â†’',
+      Offset(size.width - 72, size.height - 15),
+      color: Colors.white38,
+      size: 9.5,
+    );
   }
 
   @override

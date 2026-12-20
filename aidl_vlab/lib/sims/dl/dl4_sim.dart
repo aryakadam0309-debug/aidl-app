@@ -1,6 +1,8 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+
 import '../../utils/neural_network.dart';
 
 // DL-4: Regularization Techniques
@@ -46,20 +48,23 @@ class _Dl4SimState extends State<Dl4Sim> {
 
     for (var epoch = 0; epoch < _epochs; epoch++) {
       // Training loss with overfitting tendency
-      final trainLoss = 0.5 * exp(-epoch / 20.0) + 
-                       reg.penalty([w1, w2, w3]) +
-                       random.nextDouble() * 0.05;
+      final trainLoss =
+          0.5 * exp(-epoch / 20.0) +
+          reg.penalty([w1, w2, w3]) +
+          random.nextDouble() * 0.05;
 
       // Validation loss (shows overfitting without regularization)
       var valLoss;
       if (reg.type == 'none' && dropout == 0) {
-        valLoss = 0.5 * exp(-epoch / 20.0) + 
-                  0.1 * epoch / _epochs +
-                  random.nextDouble() * 0.05;
+        valLoss =
+            0.5 * exp(-epoch / 20.0) +
+            0.1 * epoch / _epochs +
+            random.nextDouble() * 0.05;
       } else {
-        valLoss = 0.5 * exp(-epoch / 20.0) + 
-                  0.02 * epoch / _epochs +
-                  random.nextDouble() * 0.05;
+        valLoss =
+            0.5 * exp(-epoch / 20.0) +
+            0.02 * epoch / _epochs +
+            random.nextDouble() * 0.05;
       }
 
       trainLosses.add(trainLoss);
@@ -83,25 +88,24 @@ class _Dl4SimState extends State<Dl4Sim> {
   @override
   Widget build(BuildContext context) {
     final gap = (_noReg.valLosses.last - _noReg.trainLosses.last).abs();
-    final gapWithReg = (_withReg.valLosses.last - _withReg.trainLosses.last).abs();
+    final gapWithReg = (_withReg.valLosses.last - _withReg.trainLosses.last)
+        .abs();
 
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(gap, gapWithReg),
-          const SizedBox(height: 16),
-          _buildLossChart(),
-          const SizedBox(height: 16),
-          _buildWeightChart(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(gap, gapWithReg),
+        const SizedBox(height: 16),
+        _buildLossChart(),
+        const SizedBox(height: 16),
+        _buildWeightChart(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -113,17 +117,23 @@ class _Dl4SimState extends State<Dl4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('DEEP LEARNING · DL-4',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'DEEP LEARNING Â· DL-4',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Regularization Techniques',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Regularization Techniques',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Prevent overfitting with L1, L2 regularization, and Dropout.',
@@ -142,8 +152,10 @@ class _Dl4SimState extends State<Dl4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Regularization Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Regularization Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             const Text('Regularization Type'),
             DropdownButton<String>(
@@ -160,7 +172,7 @@ class _Dl4SimState extends State<Dl4Sim> {
               }),
             ),
             const SizedBox(height: 16),
-            Text('Lambda (λ): ${_lambda.toStringAsFixed(3)}'),
+            Text('Lambda (Î»): ${_lambda.toStringAsFixed(3)}'),
             Slider(
               value: _lambda,
               min: 0.001,
@@ -196,8 +208,10 @@ class _Dl4SimState extends State<Dl4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Overfitting Comparison',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Overfitting Comparison',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -239,13 +253,16 @@ class _Dl4SimState extends State<Dl4Sim> {
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            Text(label,
-                style: const TextStyle(fontSize: 10),
-                textAlign: TextAlign.center),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 10),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -259,8 +276,10 @@ class _Dl4SimState extends State<Dl4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Training vs Validation Loss',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Training vs Validation Loss',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 250,
@@ -347,9 +366,17 @@ class _Dl4SimState extends State<Dl4Sim> {
               spacing: 16,
               runSpacing: 8,
               children: const [
-                _LegendItem(color: Colors.blue, label: 'No Reg (Train)', dashed: true),
+                _LegendItem(
+                  color: Colors.blue,
+                  label: 'No Reg (Train)',
+                  dashed: true,
+                ),
                 _LegendItem(color: Colors.red, label: 'No Reg (Val)'),
-                _LegendItem(color: Colors.green, label: 'With Reg (Train)', dashed: true),
+                _LegendItem(
+                  color: Colors.green,
+                  label: 'With Reg (Train)',
+                  dashed: true,
+                ),
                 _LegendItem(color: Colors.purple, label: 'With Reg (Val)'),
               ],
             ),
@@ -366,8 +393,10 @@ class _Dl4SimState extends State<Dl4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Weight Magnitude',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Weight Magnitude',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
             const Text(
               'Regularization reduces weight magnitude, preventing overfitting.',
@@ -440,13 +469,15 @@ class _Dl4SimState extends State<Dl4Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Regularization',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About Regularization',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
-              '• L1 (Lasso): Adds sum of absolute weights to loss. Promotes sparsity.\n'
-              '• L2 (Ridge): Adds sum of squared weights to loss. Prevents large weights.\n'
-              '• Dropout: Randomly drops neurons during training, preventing co-adaptation.\n'
+              'â€¢ L1 (Lasso): Adds sum of absolute weights to loss. Promotes sparsity.\n'
+              'â€¢ L2 (Ridge): Adds sum of squared weights to loss. Prevents large weights.\n'
+              'â€¢ Dropout: Randomly drops neurons during training, preventing co-adaptation.\n'
               '\nRegularization helps models generalize better by preventing overfitting to training data.',
               style: TextStyle(fontSize: 14),
             ),

@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/ml_models.dart';
 
 // ML-7: Anomaly Detection
@@ -30,18 +32,12 @@ class _Ml7SimState extends State<Ml7Sim> {
 
     // Normal data cluster
     _normalData = List.generate(100, (i) {
-      return [
-        random.nextGaussian() * 2 + 5,
-        random.nextGaussian() * 2 + 5,
-      ];
+      return [random.nextGaussian() * 2 + 5, random.nextGaussian() * 2 + 5];
     });
 
     // Anomalies (scattered far from normal cluster)
     _anomalies = List.generate(_anomalyCount, (i) {
-      return [
-        random.nextDouble() * 15,
-        random.nextDouble() * 15,
-      ];
+      return [random.nextDouble() * 15, random.nextDouble() * 15];
     });
 
     final allData = [..._normalData, ..._anomalies];
@@ -55,21 +51,19 @@ class _Ml7SimState extends State<Ml7Sim> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(),
-          const SizedBox(height: 16),
-          _buildVisualization(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(),
+        const SizedBox(height: 16),
+        _buildVisualization(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -81,17 +75,23 @@ class _Ml7SimState extends State<Ml7Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('MACHINE LEARNING · ML-7',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'MACHINE LEARNING Â· ML-7',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Anomaly Detection',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Anomaly Detection',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Identify unusual patterns that deviate from normal behavior.',
@@ -110,8 +110,10 @@ class _Ml7SimState extends State<Ml7Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Detection Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Detection Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Text('Anomaly Threshold: ${_anomalyThreshold.toStringAsFixed(2)}'),
             Slider(
@@ -146,32 +148,45 @@ class _Ml7SimState extends State<Ml7Sim> {
   }
 
   Widget _buildMetrics() {
-    final precision = _detectedAnomalies > 0 ? _detectedAnomalies / _anomalyCount : 0;
-    
+    final precision = _detectedAnomalies > 0
+        ? _detectedAnomalies / _anomalyCount
+        : 0;
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Detection Metrics',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Detection Metrics',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: _buildMetricCard(
-                      'Detected', '$_detectedAnomalies', Colors.red),
+                    'Detected',
+                    '$_detectedAnomalies',
+                    Colors.red,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildMetricCard(
-                      'Actual', '$_anomalyCount', Colors.orange),
+                    'Actual',
+                    '$_anomalyCount',
+                    Colors.orange,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _buildMetricCard('Precision',
-                      '${(precision * 100).toStringAsFixed(1)}%', Colors.green),
+                  child: _buildMetricCard(
+                    'Precision',
+                    '${(precision * 100).toStringAsFixed(1)}%',
+                    Colors.green,
+                  ),
                 ),
               ],
             ),
@@ -190,9 +205,10 @@ class _Ml7SimState extends State<Ml7Sim> {
           children: [
             Text(label, style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -206,8 +222,10 @@ class _Ml7SimState extends State<Ml7Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Anomaly Visualization',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Anomaly Visualization',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 1,
@@ -239,8 +257,10 @@ class _Ml7SimState extends State<Ml7Sim> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About Anomaly Detection',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About Anomaly Detection',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Anomaly detection identifies rare items, events or observations which deviate significantly from the majority of the data. This implementation uses distance-based methods to compute anomaly scores.',

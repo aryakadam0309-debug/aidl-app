@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 // DL-9: Recurrent Neural Networks (RNN) Concepts
@@ -24,14 +25,16 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _regenerateSequence();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: _sequenceLength * 400),
-    )..addListener(() {
-        setState(() {
-          _currentStep = (_animationController.value * _sequenceLength).floor();
+    _animationController =
+        AnimationController(
+          vsync: this,
+          duration: Duration(milliseconds: _sequenceLength * 400),
+        )..addListener(() {
+          setState(() {
+            _currentStep = (_animationController.value * _sequenceLength)
+                .floor();
+          });
         });
-      });
   }
 
   @override
@@ -42,7 +45,7 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
 
   void _regenerateSequence() {
     final random = Random(42);
-    
+
     // Generate sine wave sequence
     _inputSequence = List.generate(
       _sequenceLength,
@@ -52,14 +55,14 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
     // Simulate RNN hidden states and outputs
     _hiddenStates = [];
     _outputs = [];
-    
+
     double h = 0.0; // Initial hidden state
-    
+
     for (var i = 0; i < _sequenceLength; i++) {
       // h_t = tanh(W_hh * h_{t-1} + W_xh * x_t + b_h)
       h = (0.9 * h + 0.5 * _inputSequence[i]).clamp(-1, 1);
       _hiddenStates.add(h);
-      
+
       // y_t = W_hy * h_t + b_y
       final output = h * 0.8;
       _outputs.add(output);
@@ -81,23 +84,21 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 16),
-          _buildControls(),
-          const SizedBox(height: 16),
-          _buildMetrics(),
-          const SizedBox(height: 16),
-          _buildRNNVisualization(),
-          const SizedBox(height: 16),
-          _buildSequenceChart(),
-          const SizedBox(height: 16),
-          _buildExplanation(),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        _buildControls(),
+        const SizedBox(height: 16),
+        _buildMetrics(),
+        const SizedBox(height: 16),
+        _buildRNNVisualization(),
+        const SizedBox(height: 16),
+        _buildSequenceChart(),
+        const SizedBox(height: 16),
+        _buildExplanation(),
+      ],
     );
   }
 
@@ -109,17 +110,23 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('DEEP LEARNING · DL-9',
-                style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'DEEP LEARNING Â· DL-9',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
-            Text('Recurrent Neural Networks',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Recurrent Neural Networks',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             SizedBox(height: 8),
             Text(
               'Process sequential data with memory and temporal dependencies.',
@@ -138,8 +145,10 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('RNN Controls',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'RNN Controls',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Text('Sequence Length: $_sequenceLength'),
             Slider(
@@ -150,8 +159,9 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
               onChanged: (val) => setState(() {
                 _sequenceLength = val.toInt();
                 _regenerateSequence();
-                _animationController.duration =
-                    Duration(milliseconds: _sequenceLength * 400);
+                _animationController.duration = Duration(
+                  milliseconds: _sequenceLength * 400,
+                );
                 _currentStep = 0;
               }),
             ),
@@ -207,8 +217,10 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('RNN State',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'RNN State',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -266,9 +278,10 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
           children: [
             Text(label, style: const TextStyle(fontSize: 11)),
             const SizedBox(height: 4),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -282,8 +295,10 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('RNN Unrolled Through Time',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'RNN Unrolled Through Time',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 200,
@@ -314,8 +329,10 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Sequence Processing',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Sequence Processing',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 2,
@@ -342,17 +359,19 @@ class _Dl9SimState extends State<Dl9Sim> with SingleTickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('About RNNs',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'About RNNs',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 8),
             Text(
               'Recurrent Neural Networks process sequences by maintaining hidden states:\n\n'
-              '• h_t = f(W_hh * h_{t-1} + W_xh * x_t + b_h)\n'
-              '• y_t = W_hy * h_t + b_y\n\n'
+              'â€¢ h_t = f(W_hh * h_{t-1} + W_xh * x_t + b_h)\n'
+              'â€¢ y_t = W_hy * h_t + b_y\n\n'
               'Key features:\n'
-              '• Memory: Hidden state carries information from previous steps\n'
-              '• Parameter sharing: Same weights used at each time step\n'
-              '• Variable length: Can process sequences of any length\n\n'
+              'â€¢ Memory: Hidden state carries information from previous steps\n'
+              'â€¢ Parameter sharing: Same weights used at each time step\n'
+              'â€¢ Variable length: Can process sequences of any length\n\n'
               'Applications: Language modeling, machine translation, speech recognition, time series prediction.\n\n'
               'Variants: LSTM and GRU solve the vanishing gradient problem in long sequences.',
               style: TextStyle(fontSize: 14),
@@ -387,22 +406,40 @@ class _RNNPainter extends CustomPainter {
       final isCurrent = t == currentStep;
 
       // Draw input
-      _drawNode(canvas, Offset(x, cellHeight * 0.5), 20,
-          isCurrent ? Colors.yellow : Colors.blue);
+      _drawNode(
+        canvas,
+        Offset(x, cellHeight * 0.5),
+        20,
+        isCurrent ? Colors.yellow : Colors.blue,
+      );
 
       // Draw hidden state
-      _drawNode(canvas, Offset(x, cellHeight * 1.5), 25,
-          isCurrent ? Colors.yellow : Colors.purple);
+      _drawNode(
+        canvas,
+        Offset(x, cellHeight * 1.5),
+        25,
+        isCurrent ? Colors.yellow : Colors.purple,
+      );
 
       // Draw output
-      _drawNode(canvas, Offset(x, cellHeight * 2.5), 20,
-          isCurrent ? Colors.yellow : Colors.green);
+      _drawNode(
+        canvas,
+        Offset(x, cellHeight * 2.5),
+        20,
+        isCurrent ? Colors.yellow : Colors.green,
+      );
 
       // Draw connections
       _drawConnection(
-          canvas, Offset(x, cellHeight * 0.5), Offset(x, cellHeight * 1.5));
+        canvas,
+        Offset(x, cellHeight * 0.5),
+        Offset(x, cellHeight * 1.5),
+      );
       _drawConnection(
-          canvas, Offset(x, cellHeight * 1.5), Offset(x, cellHeight * 2.5));
+        canvas,
+        Offset(x, cellHeight * 1.5),
+        Offset(x, cellHeight * 2.5),
+      );
 
       // Draw recurrent connection
       if (t < sequenceLength - 1) {
@@ -417,15 +454,15 @@ class _RNNPainter extends CustomPainter {
   }
 
   void _drawNode(Canvas canvas, Offset center, double radius, Color color) {
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()..color = color,
-    );
+    canvas.drawCircle(center, radius, Paint()..color = color);
   }
 
-  void _drawConnection(Canvas canvas, Offset start, Offset end,
-      {bool dashed = false}) {
+  void _drawConnection(
+    Canvas canvas,
+    Offset start,
+    Offset end, {
+    bool dashed = false,
+  }) {
     final paint = Paint()
       ..color = Colors.grey[600]!
       ..strokeWidth = 2;
@@ -448,7 +485,10 @@ class _RNNPainter extends CustomPainter {
     while (currentDistance < distance) {
       final dashEnd = min(currentDistance + dashWidth, distance);
       canvas.drawLine(
-        Offset(start.dx + dx * currentDistance, start.dy + dy * currentDistance),
+        Offset(
+          start.dx + dx * currentDistance,
+          start.dy + dy * currentDistance,
+        ),
         Offset(start.dx + dx * dashEnd, start.dy + dy * dashEnd),
         paint,
       );
@@ -490,8 +530,11 @@ class _SequenceChartPainter extends CustomPainter {
 
     for (var i = 0; i <= inputSequence.length; i += 5) {
       final x = toX(i);
-      canvas.drawLine(Offset(x, padding), Offset(x, size.height - padding),
-          gridPaint);
+      canvas.drawLine(
+        Offset(x, padding),
+        Offset(x, size.height - padding),
+        gridPaint,
+      );
     }
 
     // Draw sequences
@@ -511,8 +554,13 @@ class _SequenceChartPainter extends CustomPainter {
     }
   }
 
-  void _drawSequence(Canvas canvas, List<double> sequence,
-      double Function(int) toX, double Function(double) toY, Color color) {
+  void _drawSequence(
+    Canvas canvas,
+    List<double> sequence,
+    double Function(int) toX,
+    double Function(double) toY,
+    Color color,
+  ) {
     if (sequence.isEmpty) return;
 
     final path = Path();

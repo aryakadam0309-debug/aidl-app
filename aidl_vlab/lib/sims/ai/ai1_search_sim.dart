@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
 import 'dart:collection';
 import 'dart:math' as math;
 
 /// AI-1: Search Algorithms Visualizer (BFS, DFS, A*)
-/// 
+///
 /// Interactive visualization of graph search algorithms including
 /// Breadth-First Search, Depth-First Search, and A* pathfinding.
 class Ai1SearchSim extends StatefulWidget {
@@ -16,14 +17,14 @@ class Ai1SearchSim extends StatefulWidget {
 class _Ai1SearchSimState extends State<Ai1SearchSim> {
   String _algorithm = 'bfs'; // 'bfs', 'dfs', 'astar'
   String _gridType = 'empty'; // 'empty', 'maze', 'walls'
-  
+
   // Grid setup
   final int _gridSize = 15;
   late List<List<CellType>> _grid;
   late Point _start;
   late Point _goal;
   Set<Point> _walls = {};
-  
+
   // Search state
   bool _isSearching = false;
   Set<Point> _visited = {};
@@ -31,7 +32,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
   List<Point> _path = [];
   int _nodesExpanded = 0;
   int _pathLength = 0;
-  
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +52,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
     _path.clear();
     _nodesExpanded = 0;
     _pathLength = 0;
-    
+
     if (_gridType == 'maze') {
       _generateMaze();
     } else if (_gridType == 'walls') {
@@ -75,8 +76,8 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
     final random = math.Random(42);
     for (int i = 0; i < _gridSize; i++) {
       for (int j = 0; j < _gridSize; j++) {
-        if (random.nextDouble() < 0.25 && 
-            Point(i, j) != _start && 
+        if (random.nextDouble() < 0.25 &&
+            Point(i, j) != _start &&
             Point(i, j) != _goal) {
           _walls.add(Point(i, j));
         }
@@ -95,7 +96,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
     });
 
     List<Point>? result;
-    
+
     switch (_algorithm) {
       case 'bfs':
         result = await _bfs();
@@ -118,7 +119,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
   Future<List<Point>?> _bfs() async {
     final queue = Queue<Point>();
     final parent = <Point, Point?>{};
-    
+
     queue.add(_start);
     _visited.add(_start);
     parent[_start] = null;
@@ -126,7 +127,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
     while (queue.isNotEmpty) {
       final current = queue.removeFirst();
       _nodesExpanded++;
-      
+
       setState(() => _frontier = Set.from(queue));
       await Future.delayed(const Duration(milliseconds: 50));
 
@@ -141,7 +142,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
           queue.add(neighbor);
         }
       }
-      
+
       setState(() {});
     }
 
@@ -151,18 +152,18 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
   Future<List<Point>?> _dfs() async {
     final stack = <Point>[];
     final parent = <Point, Point?>{};
-    
+
     stack.add(_start);
     parent[_start] = null;
 
     while (stack.isNotEmpty) {
       final current = stack.removeLast();
-      
+
       if (_visited.contains(current)) continue;
-      
+
       _visited.add(current);
       _nodesExpanded++;
-      
+
       setState(() => _frontier = Set.from(stack));
       await Future.delayed(const Duration(milliseconds: 50));
 
@@ -176,7 +177,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
           stack.add(neighbor);
         }
       }
-      
+
       setState(() {});
     }
 
@@ -187,19 +188,19 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
     final openSet = PriorityQueue<_AStarNode>();
     final gScore = <Point, double>{};
     final parent = <Point, Point?>{};
-    
+
     gScore[_start] = 0;
     parent[_start] = null;
     openSet.add(_AStarNode(_start, 0, _heuristic(_start, _goal)));
 
     while (openSet.isNotEmpty) {
       final current = openSet.removeFirst();
-      
+
       if (_visited.contains(current.point)) continue;
-      
+
       _visited.add(current.point);
       _nodesExpanded++;
-      
+
       setState(() => _frontier = openSet.map((n) => n.point).toSet());
       await Future.delayed(const Duration(milliseconds: 50));
 
@@ -209,9 +210,9 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
 
       for (var neighbor in _getNeighbors(current.point)) {
         if (_visited.contains(neighbor) || _walls.contains(neighbor)) continue;
-        
+
         final tentativeG = gScore[current.point]! + 1;
-        
+
         if (!gScore.containsKey(neighbor) || tentativeG < gScore[neighbor]!) {
           gScore[neighbor] = tentativeG;
           parent[neighbor] = current.point;
@@ -219,7 +220,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
           openSet.add(_AStarNode(neighbor, tentativeG, f));
         }
       }
-      
+
       setState(() {});
     }
 
@@ -229,20 +230,22 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
   List<Point> _getNeighbors(Point p) {
     final neighbors = <Point>[];
     final directions = [
-      Point(0, 1),   // right
-      Point(1, 0),   // down
-      Point(0, -1),  // left
-      Point(-1, 0),  // up
+      Point(0, 1), // right
+      Point(1, 0), // down
+      Point(0, -1), // left
+      Point(-1, 0), // up
     ];
-    
+
     for (var dir in directions) {
       final neighbor = Point(p.x + dir.x, p.y + dir.y);
-      if (neighbor.x >= 0 && neighbor.x < _gridSize &&
-          neighbor.y >= 0 && neighbor.y < _gridSize) {
+      if (neighbor.x >= 0 &&
+          neighbor.x < _gridSize &&
+          neighbor.y >= 0 &&
+          neighbor.y < _gridSize) {
         neighbors.add(neighbor);
       }
     }
-    
+
     return neighbors;
   }
 
@@ -263,10 +266,6 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI-1: Search Algorithms'),
-        backgroundColor: const Color(0xFFE64A19),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -300,7 +299,7 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'EXPERIMENT AI-1 · SEARCH ALGORITHMS',
+            'EXPERIMENT AI-1 Â· SEARCH ALGORITHMS',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -329,7 +328,11 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
       children: [
         const Text(
           'ALGORITHM',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -338,24 +341,34 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
             ChoiceChip(
               label: const Text('BFS (Breadth-First)'),
               selected: _algorithm == 'bfs',
-              onSelected: _isSearching ? null : (_) => setState(() => _algorithm = 'bfs'),
+              onSelected: _isSearching
+                  ? null
+                  : (_) => setState(() => _algorithm = 'bfs'),
             ),
             ChoiceChip(
               label: const Text('DFS (Depth-First)'),
               selected: _algorithm == 'dfs',
-              onSelected: _isSearching ? null : (_) => setState(() => _algorithm = 'dfs'),
+              onSelected: _isSearching
+                  ? null
+                  : (_) => setState(() => _algorithm = 'dfs'),
             ),
             ChoiceChip(
               label: const Text('A* (Heuristic)'),
               selected: _algorithm == 'astar',
-              onSelected: _isSearching ? null : (_) => setState(() => _algorithm = 'astar'),
+              onSelected: _isSearching
+                  ? null
+                  : (_) => setState(() => _algorithm = 'astar'),
             ),
           ],
         ),
         const SizedBox(height: 16),
         const Text(
           'GRID TYPE',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -363,30 +376,36 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
           children: [
             ActionChip(
               label: const Text('Empty Grid'),
-              onPressed: _isSearching ? null : () {
-                setState(() {
-                  _gridType = 'empty';
-                  _initializeGrid();
-                });
-              },
+              onPressed: _isSearching
+                  ? null
+                  : () {
+                      setState(() {
+                        _gridType = 'empty';
+                        _initializeGrid();
+                      });
+                    },
             ),
             ActionChip(
               label: const Text('Maze'),
-              onPressed: _isSearching ? null : () {
-                setState(() {
-                  _gridType = 'maze';
-                  _initializeGrid();
-                });
-              },
+              onPressed: _isSearching
+                  ? null
+                  : () {
+                      setState(() {
+                        _gridType = 'maze';
+                        _initializeGrid();
+                      });
+                    },
             ),
             ActionChip(
               label: const Text('Random Walls'),
-              onPressed: _isSearching ? null : () {
-                setState(() {
-                  _gridType = 'walls';
-                  _initializeGrid();
-                });
-              },
+              onPressed: _isSearching
+                  ? null
+                  : () {
+                      setState(() {
+                        _gridType = 'walls';
+                        _initializeGrid();
+                      });
+                    },
             ),
           ],
         ),
@@ -396,11 +415,14 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
           children: [
             ElevatedButton.icon(
               onPressed: _isSearching ? null : _runSearch,
-              icon: _isSearching 
+              icon: _isSearching
                   ? const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(Icons.play_arrow),
               label: Text(_isSearching ? 'Searching...' : 'Run Search'),
@@ -410,7 +432,9 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
               ),
             ),
             OutlinedButton.icon(
-              onPressed: _isSearching ? null : () => setState(() => _initializeGrid()),
+              onPressed: _isSearching
+                  ? null
+                  : () => setState(() => _initializeGrid()),
               icon: const Icon(Icons.refresh),
               label: const Text('Reset'),
             ),
@@ -433,7 +457,11 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
         children: [
           const Text(
             'SEARCH VISUALIZATION',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.1),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(height: 12),
           AspectRatio(
@@ -487,12 +515,15 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
 
   Widget _buildTheorySection() {
     final Map<String, String> descriptions = {
-      'bfs': 'BFS explores level by level, guaranteeing the shortest path in unweighted graphs. '
-             'Uses a queue (FIFO). Time: O(V+E), Space: O(V).',
-      'dfs': 'DFS explores deeply before backtracking. Uses a stack (LIFO). '
-             'Does NOT guarantee shortest path. Time: O(V+E), Space: O(V).',
-      'astar': 'A* uses a heuristic (Manhattan distance) to guide search toward the goal. '
-               'Guarantees shortest path if heuristic is admissible. Time: O(b^d), Space: O(b^d).',
+      'bfs':
+          'BFS explores level by level, guaranteeing the shortest path in unweighted graphs. '
+          'Uses a queue (FIFO). Time: O(V+E), Space: O(V).',
+      'dfs':
+          'DFS explores deeply before backtracking. Uses a stack (LIFO). '
+          'Does NOT guarantee shortest path. Time: O(V+E), Space: O(V).',
+      'astar':
+          'A* uses a heuristic (Manhattan distance) to guide search toward the goal. '
+          'Guarantees shortest path if heuristic is admissible. Time: O(b^d), Space: O(b^d).',
     };
 
     return Container(
@@ -548,9 +579,15 @@ class _Ai1SearchSimState extends State<Ai1SearchSim> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, color: Colors.black54),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
         ],
       ),
     );
@@ -567,7 +604,10 @@ class Point {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Point && runtimeType == other.runtimeType && x == other.x && y == other.y;
+      other is Point &&
+          runtimeType == other.runtimeType &&
+          x == other.x &&
+          y == other.y;
 
   @override
   int get hashCode => x.hashCode ^ y.hashCode;
@@ -628,8 +668,13 @@ class _GridPainter extends CustomPainter {
     for (int i = 0; i < gridSize; i++) {
       for (int j = 0; j < gridSize; j++) {
         final point = Point(i, j);
-        final rect = Rect.fromLTWH(j * cellSize, i * cellSize, cellSize, cellSize);
-        
+        final rect = Rect.fromLTWH(
+          j * cellSize,
+          i * cellSize,
+          cellSize,
+          cellSize,
+        );
+
         Color color = Colors.white;
         if (walls.contains(point)) {
           color = Colors.black;
@@ -644,9 +689,14 @@ class _GridPainter extends CustomPainter {
         } else if (visited.contains(point)) {
           color = Colors.lightBlue.shade100;
         }
-        
+
         canvas.drawRect(rect, Paint()..color = color);
-        canvas.drawRect(rect, Paint()..color = Colors.grey.shade300..style = PaintingStyle.stroke);
+        canvas.drawRect(
+          rect,
+          Paint()
+            ..color = Colors.grey.shade300
+            ..style = PaintingStyle.stroke,
+        );
       }
     }
   }
